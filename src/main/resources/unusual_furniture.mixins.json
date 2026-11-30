@@ -11,5 +11,7 @@
     "BlockStateBaseMixin",
     "BushBlockMixin"
   ],
-  "client": []
+  "client": [
+    "CreativeModeInventoryScreenMixin"
+  ]
 }

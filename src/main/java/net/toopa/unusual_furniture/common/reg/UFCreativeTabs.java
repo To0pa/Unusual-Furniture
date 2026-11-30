@@ -1,17 +1,76 @@
 package net.toopa.unusual_furniture.common.reg;
 
 import net.toopa.unusual_furniture.common.UnusualFurniture;
+import net.toopa.unusual_furniture.common.util.RegistryGroup;
 
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ItemLike;
+
+import java.util.List;
+import java.util.Optional;
 
 public final class UFCreativeTabs {
 
 	private UFCreativeTabs() {}
+
+	public sealed interface TabEntry {
+		record Single(ItemLike item) implements TabEntry {}
+		record Group(RegistryGroup<Item> group) implements TabEntry {}
+	}
+
+	private static TabEntry single(ItemLike item) {
+		return new TabEntry.Single(item);
+	}
+
+	private static TabEntry group(RegistryGroup<Item> items) {
+		return new TabEntry.Group(items);
+	}
+
+	public static final List<TabEntry> FURNITURE_LAYOUT = List.of(
+			group(UFObjects.TABLE_ITEMS),
+			group(UFObjects.COFFEE_TABLE_ITEMS),
+			group(UFObjects.CHAIR_ITEMS),
+			group(UFObjects.STOOL_ITEMS),
+			group(UFObjects.SOFA_ITEMS),
+			group(UFObjects.CEILING_LAMP_ITEMS),
+			group(UFObjects.DRAWER_ITEMS),
+			group(UFObjects.BENCH_ITEMS),
+			group(UFObjects.CURTAIN_ITEMS),
+			group(UFObjects.SHELF_ITEMS)
+	);
+
+	public static final List<TabEntry> PROPS_LAYOUT = List.of(
+			group(UFObjects.BAG_ITEMS),
+			group(UFObjects.POT_ITEMS),
+			single(UFObjects.POSTER),
+			single(UFObjects.TRASH),
+			group(UFObjects.FIRE_HYDRANT_ITEMS),
+			single(UFObjects.MANHOLE),
+			single(UFObjects.TOOLBOX),
+			group(UFObjects.BARRIER_ITEMS),
+			single(UFObjects.WOODEN_CLOCK),
+			group(UFObjects.TABLE_LAMP_ITEMS),
+			group(UFObjects.PLUSH_ITEMS),
+			single(UFObjects.BROOM),
+			single(UFObjects.RAKE),
+			group(UFObjects.GRAVE_ITEMS)
+	);
+
+	public static final List<TabEntry> BUILDING_LAYOUT = List.of(
+			group(UFObjects.CARVED_PLANK_ITEMS),
+			group(UFObjects.OPEN_RISER_STAIR_ITEMS),
+			group(UFObjects.RAILING_ITEMS),
+			group(UFObjects.BEAM_ITEMS),
+			group(UFObjects.FLOOR_LAMP_ITEMS),
+			group(UFObjects.LAMP_ITEMS)
+	);
 
 	private static CreativeModeTab.Builder creativeModeTabBuilder() {
 		return	//? fabric {
@@ -25,48 +84,54 @@ public final class UFCreativeTabs {
 	public static final CreativeModeTab FURNITURE_TAB = creativeModeTabBuilder()
 			.title(Component.translatable("item_group.unusual_furniture.unusual_furniture"))
 			.icon(() -> new ItemStack(UFObjects.WOOD_SETS.get("oak").chair()))
-			.displayItems((itemDisplayParameters, output) -> {
-				UFObjects.FURNITURE_ITEMS.forEachEntry((item, reLo) -> output.accept(item));
-			})
+			.displayItems((itemDisplayParameters, output) -> collectItems(FURNITURE_LAYOUT, output))
 			.build();
 
 	public static final ResourceKey<CreativeModeTab> PROPS_TAB_KEY = ResourceKey.create(BuiltInRegistries.CREATIVE_MODE_TAB.key(), UnusualFurniture.id("02_props"));
 	public static final CreativeModeTab PROPS_TAB = creativeModeTabBuilder()
 			.title(Component.translatable("item_group.unusual_furniture.unusual_furniture_props"))
 			.icon(() -> new ItemStack(UFObjects.HUGE_POT))
-			.displayItems((itemDisplayParameters, output) -> {
-				UFObjects.BAG_ITEMS.forEachEntry((item, reLo) -> output.accept(item));
-				UFObjects.POT_ITEMS.forEachEntry((item, reLo) -> output.accept(item));
-				output.accept(UFObjects.POSTER);
-				output.accept(UFObjects.TRASH);
-				UFObjects.FIRE_HYDRANT_ITEMS.forEachEntry((item, reLo) -> output.accept(item));
-				output.accept(UFObjects.MANHOLE);
-				output.accept(UFObjects.TOOLBOX);
-				UFObjects.BARRIER_ITEMS.forEachEntry((item, reLo) -> output.accept(item));
-				output.accept(UFObjects.WOODEN_CLOCK);
-				UFObjects.TABLE_LAMP_ITEMS.forEachEntry((item, reLo) -> output.accept(item));
-				UFObjects.PLUSH_ITEMS.forEachEntry((item, reLo) -> output.accept(item));
-				output.accept(UFObjects.BROOM);
-				output.accept(UFObjects.RAKE);
-				UFObjects.GRAVE_ITEMS.forEachEntry((item, reLo) -> output.accept(item));
-			})
+			.displayItems((itemDisplayParameters, output) -> collectItems(PROPS_LAYOUT, output))
 			.build();
 
 	public static final ResourceKey<CreativeModeTab> BUILDING_TAB_KEY = ResourceKey.create(BuiltInRegistries.CREATIVE_MODE_TAB.key(), UnusualFurniture.id("03_building"));
 	public static final CreativeModeTab BUILDING_TAB = creativeModeTabBuilder()
 			.title(Component.translatable("item_group.unusual_furniture.unusual_tab_2"))
 			.icon(() -> new ItemStack(UFObjects.WOOD_SETS.get("acacia").open_riser_stairs()))
-			.displayItems((itemDisplayParameters, output) -> {
-				UFObjects.CARVED_PLANK_ITEMS.forEachEntry((item, reLo) -> output.accept(item));
-				UFObjects.OPEN_RISER_STAIR_ITEMS.forEachEntry((item, reLo) -> output.accept(item));
-				UFObjects.RAILING_BLOCKS.forEachEntry((item, reLo) -> output.accept(item));
-				UFObjects.WOODEN_BEAM_ITEMS.forEachEntry((item, reLo) -> output.accept(item));
-				output.accept(UFObjects.DECORATED_IRON_BEAM);
-				output.accept(UFObjects.IRON_BEAM);
-				UFObjects.FLOOR_LAMP_ITEMS.forEachEntry((item, reLo) -> output.accept(item));
-				UFObjects.LAMP_ITEMS.forEachEntry((item, reLo) -> output.accept(item));
-			})
+			.displayItems((itemDisplayParameters, output) -> collectItems(BUILDING_LAYOUT, output))
 			.build();
+
+	public static Optional<List<TabEntry>> layoutFor(CreativeModeTab tab) {
+		ResourceLocation id = BuiltInRegistries.CREATIVE_MODE_TAB.getKey(tab);
+		if (FURNITURE_TAB_KEY.location().equals(id)) {
+			return Optional.of(FURNITURE_LAYOUT);
+		}
+		if (PROPS_TAB_KEY.location().equals(id)) {
+			return Optional.of(PROPS_LAYOUT);
+		}
+		if (BUILDING_TAB_KEY.location().equals(id)) {
+			return Optional.of(BUILDING_LAYOUT);
+		}
+		return Optional.empty();
+	}
+
+	private static void collectItems(List<TabEntry> layout, CreativeModeTab.Output output) {
+		for (TabEntry entry : layout) {
+			collectEntry(entry, output);
+		}
+	}
+
+	private static void collectEntry(TabEntry entry, CreativeModeTab.Output output) {
+		switch (entry) {
+			case TabEntry.Single single -> output.accept(single.item());
+			case TabEntry.Group group -> collectGroup(group.group(), output);
+		}
+	}
+
+	private static void collectGroup(RegistryGroup<Item> group, CreativeModeTab.Output output) {
+		group.entries().keySet().forEach(output::accept);
+		group.children().forEach(child -> collectGroup(child, output));
+	}
 
 	public static void init() {
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, FURNITURE_TAB_KEY, FURNITURE_TAB);

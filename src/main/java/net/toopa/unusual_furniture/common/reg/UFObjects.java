@@ -121,85 +121,85 @@ public final class UFObjects {
 	/* --------------------------------------------------------------------- */
 
 	public static final RegistryGroup<Block> TABLE_BLOCKS = FURNITURE_BLOCKS.child();
-	public static final RegistryGroup<Item> TABLE_ITEMS = FURNITURE_ITEMS.child();
+	public static final RegistryGroup<Item> TABLE_ITEMS = FURNITURE_ITEMS.child("tables");
 
 	public static final RegistryGroup<Block> WOODEN_TABLE_BLOCKS = TABLE_BLOCKS.child();
-	public static final RegistryGroup<Item> WOODEN_TABLE_ITEMS = TABLE_ITEMS.child();
+	public static final RegistryGroup<Item> WOODEN_TABLE_ITEMS = TABLE_ITEMS.child("wooden_tables");
 
 	public static final RegistryGroup<Block> COFFEE_TABLE_BLOCKS = FURNITURE_BLOCKS.child();
-	public static final RegistryGroup<Item> COFFEE_TABLE_ITEMS = FURNITURE_ITEMS.child();
+	public static final RegistryGroup<Item> COFFEE_TABLE_ITEMS = FURNITURE_ITEMS.child("coffee_tables");
 
-	public static final RegistryGroup<Block> WOODEN_COFFEE_TABLE_BLOCKS = TABLE_BLOCKS.child();
-	public static final RegistryGroup<Item> WOODEN_COFFEE_TABLE_ITEMS = TABLE_ITEMS.child();
+	public static final RegistryGroup<Block> WOODEN_COFFEE_TABLE_BLOCKS = COFFEE_TABLE_BLOCKS.child();
+	public static final RegistryGroup<Item> WOODEN_COFFEE_TABLE_ITEMS = COFFEE_TABLE_ITEMS.child("wooden_coffee_tables");
 
 	public static final RegistryGroup<Block> CHAIR_BLOCKS = FURNITURE_BLOCKS.child();
-	public static final RegistryGroup<Item> CHAIR_ITEMS = FURNITURE_ITEMS.child();
+	public static final RegistryGroup<Item> CHAIR_ITEMS = FURNITURE_ITEMS.child("chairs");
 
 	public static final RegistryGroup<Block> STOOL_BLOCKS = FURNITURE_BLOCKS.child();
-	public static final RegistryGroup<Item> STOOL_ITEMS = FURNITURE_ITEMS.child();
+	public static final RegistryGroup<Item> STOOL_ITEMS = FURNITURE_ITEMS.child("stools");
 
 	public static final RegistryGroup<Block> SOFA_BLOCKS = FURNITURE_BLOCKS.child();
-	public static final RegistryGroup<Item> SOFA_ITEMS = FURNITURE_ITEMS.child();
+	public static final RegistryGroup<Item> SOFA_ITEMS = FURNITURE_ITEMS.child("sofas");
 
 	public static final RegistryGroup<Block> CEILING_LAMP_BLOCKS = FURNITURE_BLOCKS.child();
-	public static final RegistryGroup<Item> CEILING_LAMP_ITEMS = FURNITURE_ITEMS.child();
+	public static final RegistryGroup<Item> CEILING_LAMP_ITEMS = FURNITURE_ITEMS.child("ceiling_lamps");
 
 	public static final RegistryGroup<Block> WOODEN_CEILING_LAMP_BLOCKS = CEILING_LAMP_BLOCKS.child();
-	public static final RegistryGroup<Item> WOODEN_CEILING_LAMP_ITEMS = CEILING_LAMP_ITEMS.child();
+	public static final RegistryGroup<Item> WOODEN_CEILING_LAMP_ITEMS = CEILING_LAMP_ITEMS.child("wooden_ceiling_lamps");
 
 	public static final RegistryGroup<Block> DRAWER_BLOCKS = FURNITURE_BLOCKS.child();
-	public static final RegistryGroup<Item> DRAWER_ITEMS = FURNITURE_ITEMS.child();
+	public static final RegistryGroup<Item> DRAWER_ITEMS = FURNITURE_ITEMS.child("drawers");
 
 	public static final RegistryGroup<Block> BENCH_BLOCKS = FURNITURE_BLOCKS.child();
-	public static final RegistryGroup<Item> BENCH_ITEMS = FURNITURE_ITEMS.child();
+	public static final RegistryGroup<Item> BENCH_ITEMS = FURNITURE_ITEMS.child("benches");
 
 	public static final RegistryGroup<Block> CURTAIN_BLOCKS = FURNITURE_BLOCKS.child();
-	public static final RegistryGroup<Item> CURTAIN_ITEMS = FURNITURE_ITEMS.child();
+	public static final RegistryGroup<Item> CURTAIN_ITEMS = FURNITURE_ITEMS.child("curtains");
 
 	public static final RegistryGroup<Block> SHELF_BLOCKS = FURNITURE_BLOCKS.child();
-	public static final RegistryGroup<Item> SHELF_ITEMS = FURNITURE_ITEMS.child();
+	public static final RegistryGroup<Item> SHELF_ITEMS = FURNITURE_ITEMS.child("shelves");
 
 	public static final RegistryGroup<Block> BAG_BLOCKS = PROPS_BLOCKS.child();
-	public static final RegistryGroup<Item> BAG_ITEMS = PROPS_ITEMS.child();
+	public static final RegistryGroup<Item> BAG_ITEMS = PROPS_ITEMS.child("bags");
 
 	public static final RegistryGroup<Block> POT_BLOCKS = PROPS_BLOCKS.child();
-	public static final RegistryGroup<Item> POT_ITEMS = PROPS_ITEMS.child();
+	public static final RegistryGroup<Item> POT_ITEMS = PROPS_ITEMS.child("pots");
 
 	public static final RegistryGroup<Block> FIRE_HYDRANT_BLOCKS = PROPS_BLOCKS.child();
-	public static final RegistryGroup<Item> FIRE_HYDRANT_ITEMS = PROPS_ITEMS.child();
+	public static final RegistryGroup<Item> FIRE_HYDRANT_ITEMS = PROPS_ITEMS.child("fire_hydrants");
 
 	public static final RegistryGroup<Block> BARRIER_BLOCKS = PROPS_BLOCKS.child();
-	public static final RegistryGroup<Item> BARRIER_ITEMS = PROPS_ITEMS.child();
+	public static final RegistryGroup<Item> BARRIER_ITEMS = PROPS_ITEMS.child("barriers");
 
 	public static final RegistryGroup<Block> TABLE_LAMP_BLOCKS = PROPS_BLOCKS.child();
-	public static final RegistryGroup<Item> TABLE_LAMP_ITEMS = PROPS_ITEMS.child();
+	public static final RegistryGroup<Item> TABLE_LAMP_ITEMS = PROPS_ITEMS.child("table_lamps");
 
 	public static final RegistryGroup<Block> PLUSH_BLOCKS = PROPS_BLOCKS.child();
-	public static final RegistryGroup<Item> PLUSH_ITEMS = PROPS_ITEMS.child();
+	public static final RegistryGroup<Item> PLUSH_ITEMS = PROPS_ITEMS.child("plushes");
 
 	public static final RegistryGroup<Block> GRAVE_BLOCKS = PROPS_BLOCKS.child();
-	public static final RegistryGroup<Item> GRAVE_ITEMS = PROPS_ITEMS.child();
+	public static final RegistryGroup<Item> GRAVE_ITEMS = PROPS_ITEMS.child("graves");
 
 	public static final RegistryGroup<Block> CARVED_PLANK_BLOCKS = BUILDING_BLOCKS.child();
-	public static final RegistryGroup<Item> CARVED_PLANK_ITEMS = BUILDING_ITEMS.child();
+	public static final RegistryGroup<Item> CARVED_PLANK_ITEMS = BUILDING_ITEMS.child("carved_planks");
 
 	public static final RegistryGroup<Block> OPEN_RISER_STAIR_BLOCKS = BUILDING_BLOCKS.child();
-	public static final RegistryGroup<Item> OPEN_RISER_STAIR_ITEMS = BUILDING_ITEMS.child();
+	public static final RegistryGroup<Item> OPEN_RISER_STAIR_ITEMS = BUILDING_ITEMS.child("open_riser_stairs");
 
 	public static final RegistryGroup<Block> RAILING_BLOCKS = BUILDING_BLOCKS.child();
-	public static final RegistryGroup<Item> RAILING_ITEMS = BUILDING_ITEMS.child();
+	public static final RegistryGroup<Item> RAILING_ITEMS = BUILDING_ITEMS.child("railings");
 
 	public static final RegistryGroup<Block> BEAM_BLOCKS = BUILDING_BLOCKS.child();
-	public static final RegistryGroup<Item> BEAM_ITEMS = BUILDING_ITEMS.child();
+	public static final RegistryGroup<Item> BEAM_ITEMS = BUILDING_ITEMS.child("beams");
 
 	public static final RegistryGroup<Block> WOODEN_BEAM_BLOCKS = BEAM_BLOCKS.child();
-	public static final RegistryGroup<Item> WOODEN_BEAM_ITEMS = BEAM_ITEMS.child();
+	public static final RegistryGroup<Item> WOODEN_BEAM_ITEMS = BEAM_ITEMS.child("wooden_beams");
 
 	public static final RegistryGroup<Block> FLOOR_LAMP_BLOCKS = BUILDING_BLOCKS.child();
-	public static final RegistryGroup<Item> FLOOR_LAMP_ITEMS = BUILDING_ITEMS.child();
+	public static final RegistryGroup<Item> FLOOR_LAMP_ITEMS = BUILDING_ITEMS.child("floor_lamps");
 
 	public static final RegistryGroup<Block> LAMP_BLOCKS = BUILDING_BLOCKS.child();
-	public static final RegistryGroup<Item> LAMP_ITEMS = BUILDING_ITEMS.child();
+	public static final RegistryGroup<Item> LAMP_ITEMS = BUILDING_ITEMS.child("lamps");
 
 	/* --------------------------------------------------------------------- */
 	/* Variant definitions                                                   */

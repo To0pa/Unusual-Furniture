@@ -31,6 +31,40 @@ public class UFLanguageProvider extends FabricLanguageProvider {
 		translationBuilder.add("item_group.unusual_furniture.unusual_furniture_props", "§f\ue800§r - Props");
 		translationBuilder.add("item_group.unusual_furniture.unusual_tab_2", "§f\ue800§r - Building Blocks");
 
+		Map<String, String> creativeGroupNames = Map.ofEntries(
+				Map.entry("tables", "Tables"),
+				Map.entry("wooden_tables", "Wooden Tables"),
+				Map.entry("coffee_tables", "Coffee Tables"),
+				Map.entry("wooden_coffee_tables", "Wooden Coffee Tables"),
+				Map.entry("chairs", "Chairs"),
+				Map.entry("stools", "Stools"),
+				Map.entry("sofas", "Sofas"),
+				Map.entry("ceiling_lamps", "Ceiling Lamps"),
+				Map.entry("wooden_ceiling_lamps", "Wooden Ceiling Lamps"),
+				Map.entry("drawers", "Drawers"),
+				Map.entry("benches", "Benches"),
+				Map.entry("curtains", "Curtains"),
+				Map.entry("shelves", "Shelves"),
+				Map.entry("bags", "Bags"),
+				Map.entry("pots", "Pots"),
+				Map.entry("fire_hydrants", "Fire Hydrants"),
+				Map.entry("barriers", "Barriers"),
+				Map.entry("table_lamps", "Table Lamps"),
+				Map.entry("plushes", "Plushes"),
+				Map.entry("graves", "Graves"),
+				Map.entry("carved_planks", "Carved Planks"),
+				Map.entry("open_riser_stairs", "Open Riser Stairs"),
+				Map.entry("railings", "Railings"),
+				Map.entry("beams", "Beams"),
+				Map.entry("wooden_beams", "Wooden Beams"),
+				Map.entry("floor_lamps", "Floor Lamps"),
+				Map.entry("lamps", "Lamps")
+		);
+		creativeGroupNames.forEach((key, name) -> translationBuilder.add("item_group.unusual_furniture.group." + key, name));
+
+		translationBuilder.add("gui.unusual_furniture.group.expand", "Click to expand");
+		translationBuilder.add("gui.unusual_furniture.group.collapse", "Click to collapse");
+
 		translationBuilder.add("gui.unusual_furniture.drawer_gui.label_inventory", "Drawer");
 
 		translationBuilder.add("subtitles.squeak", "squeak");
