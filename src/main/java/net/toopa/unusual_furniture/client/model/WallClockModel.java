@@ -14,11 +14,9 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
 
 public class WallClockModel extends Model {
 	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(UnusualFurniture.id("wall_clock"), "main_layer");
-	public static final ResourceLocation TEXTURE_LOCATION = UnusualFurniture.id("textures/block/animclock.png");
 
 	private final ModelPart main;
 	private final ModelPart minute;

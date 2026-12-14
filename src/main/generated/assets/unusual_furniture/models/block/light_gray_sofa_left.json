@@ -1,7 +1,0 @@
-{
-  "parent": "unusual_furniture:custom/sofa_left",
-  "textures": {
-    "0": "unusual_furniture:block/light_gray_sofa",
-    "particle": "unusual_furniture:block/carved_oak"
-  }
-}

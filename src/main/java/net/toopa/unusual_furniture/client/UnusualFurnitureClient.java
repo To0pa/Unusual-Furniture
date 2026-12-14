@@ -25,6 +25,8 @@ public class UnusualFurnitureClient {
 		CommonAbstraction.INSTANCE.registerLayerDefinition(DrawerModel.LAYER_LOCATION, DrawerModel::createBodyLayer);
 		CommonAbstraction.INSTANCE.registerLayerDefinition(WallClockModel.LAYER_LOCATION, WallClockModel::createBodyLayer);
 		CommonAbstraction.INSTANCE.registerClientParticleType(UFParticleTypes.FURNITURE_SMOKE, FurnitureSmokeParticle.FurnitureSmokeParticleProvider::new);
+		// NeoForge registers GUI layers before client setup
+		CommonAbstraction.INSTANCE.registerHudRenderer(PlacingHintOverlay.ID, PlacingHintOverlay::render);
 	}
 
 	public static void init() {
@@ -43,9 +45,9 @@ public class UnusualFurnitureClient {
 				UFObjects.WOOD_SETS.get("bamboo").chair(),
 				UFObjects.WATER_PLANTS,
 				BuiltInRegistries.BLOCK.get(UnusualFurniture.id("water_plant")),
-				UFObjects.POSTER,
-				UFObjects.TRASH
+				UFObjects.POSTER
 		);
+		UFObjects.TRASH_BLOCKS.forEachEntry((block, reLo) -> CommonAbstraction.INSTANCE.registerRenderType(RenderType.cutoutMipped(), block));
 		UFObjects.TABLE_LAMP_BLOCKS.forEachEntry((block, reLo) -> CommonAbstraction.INSTANCE.registerRenderType(RenderType.cutoutMipped(), block));
 		CommonAbstraction.INSTANCE.registerRenderType(RenderType.cutoutMipped(),
 				UFObjects.MANHOLE,

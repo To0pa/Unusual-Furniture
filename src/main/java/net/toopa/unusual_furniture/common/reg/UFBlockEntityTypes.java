@@ -19,7 +19,7 @@ public final class UFBlockEntityTypes {
 
 	public static final BlockEntityType<WallClockBlockEntity> WALL_CLOCK_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
 			"wall_clock", BlockEntityType.Builder.of(WallClockBlockEntity::new,
-					UFObjects.WOODEN_CLOCK).build(null));
+					UFObjects.CLOCK_BLOCKS.keys(Block[]::new)).build(null));
 
 	public static void init() {
 	}

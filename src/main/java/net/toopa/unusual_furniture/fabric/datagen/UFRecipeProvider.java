@@ -143,14 +143,17 @@ public class UFRecipeProvider extends FabricRecipeProvider {
 		UFObjects.SOFA_BLOCKS.forEachEntry((block, reLo) -> {
 			DyeSet dyeSet = UFObjects.getDyeSet(block);
 			if (dyeSet == null) throw new AssertionError("DyeSet is null");
+			WoodSet woodSet = UFObjects.getWoodSet(block);
+			if (woodSet == null) throw new AssertionError("WoodSet is null");
 			var wool = dyeSet.base();
+			var planks = woodSet.plank();
 			ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, block)
 					.pattern("a  ")
 					.pattern("aaa")
 					.pattern("b b")
 					.define('a', wool)
-					.define('b', ItemTags.PLANKS)
-					.unlockedBy("has_planks", has(ItemTags.PLANKS))
+					.define('b', planks)
+					.unlockedBy(getHasName(planks), has(planks))
 					.unlockedBy(getHasName(wool), has(wool))
 					.save(exporter);
 		});
@@ -366,16 +369,26 @@ public class UFRecipeProvider extends FabricRecipeProvider {
 				.unlockedBy(getHasName(Items.PAPER), has(Items.PAPER))
 				.save(exporter);
 
-		ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, UFObjects.TRASH)
-				.pattern("aba")
-				.pattern("aca")
-				.pattern("aca")
-				.define('a', Items.IRON_NUGGET)
-				.define('b', UFObjects.SCREW)
-				.define('c', ItemTags.WOODEN_SLABS)
-				.unlockedBy(getHasName(Items.IRON_NUGGET), has(Items.IRON_NUGGET))
-				.unlockedBy(getHasName(UFObjects.SCREW), has(UFObjects.SCREW))
-				.save(exporter);
+		UFObjects.TRASH_BLOCKS.forEachEntry((block, reLo) -> {
+			WoodSet woodSet = UFObjects.getWoodSet(block);
+			if (woodSet == null) throw new AssertionError("WoodSet is null");
+			var plankSlab = BlockFamilies.getAllFamilies()
+					.filter(f -> f.getBaseBlock() == woodSet.plank())
+					.findFirst()
+					.orElseThrow()
+					.get(BlockFamily.Variant.SLAB);
+			ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, block)
+					.pattern("aba")
+					.pattern("aca")
+					.pattern("aca")
+					.define('a', Items.IRON_NUGGET)
+					.define('b', UFObjects.SCREW)
+					.define('c', plankSlab)
+					.unlockedBy(getHasName(Items.IRON_NUGGET), has(Items.IRON_NUGGET))
+					.unlockedBy(getHasName(UFObjects.SCREW), has(UFObjects.SCREW))
+					.unlockedBy(getHasName(plankSlab), has(plankSlab))
+					.save(exporter);
+		});
 
 		ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, UFObjects.FIRE_HYDRANT)
 				.pattern(" a ")
@@ -458,15 +471,25 @@ public class UFRecipeProvider extends FabricRecipeProvider {
 				.unlockedBy(getHasName(Items.IRON_INGOT), has(Items.IRON_INGOT))
 				.save(exporter);
 
-		ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, UFObjects.WOODEN_BARRIER, 4)
-				.pattern("aba")
-				.pattern("c c")
-				.define('a', UFObjects.SCREW)
-				.define('b', ItemTags.WOODEN_SLABS)
-				.define('c', Items.IRON_INGOT)
-				.unlockedBy(getHasName(UFObjects.SCREW), has(UFObjects.SCREW))
-				.unlockedBy(getHasName(Items.IRON_INGOT), has(Items.IRON_INGOT))
-				.save(exporter);
+		UFObjects.WOODEN_BARRIER_BLOCKS.forEachEntry((block, reLo) -> {
+			WoodSet woodSet = UFObjects.getWoodSet(block);
+			if (woodSet == null) throw new AssertionError("WoodSet is null");
+			var plankSlab = BlockFamilies.getAllFamilies()
+					.filter(f -> f.getBaseBlock() == woodSet.plank())
+					.findFirst()
+					.orElseThrow()
+					.get(BlockFamily.Variant.SLAB);
+			ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, block, 4)
+					.pattern("aba")
+					.pattern("c c")
+					.define('a', UFObjects.SCREW)
+					.define('b', plankSlab)
+					.define('c', Items.IRON_INGOT)
+					.unlockedBy(getHasName(UFObjects.SCREW), has(UFObjects.SCREW))
+					.unlockedBy(getHasName(plankSlab), has(plankSlab))
+					.unlockedBy(getHasName(Items.IRON_INGOT), has(Items.IRON_INGOT))
+					.save(exporter);
+		});
 
 		ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, UFObjects.BLACKBOARD_MENU)
 				.pattern("aba")
@@ -480,16 +503,26 @@ public class UFRecipeProvider extends FabricRecipeProvider {
 				.unlockedBy(getHasName(Items.STICK), has(Items.STICK))
 				.save(exporter);
 
-		ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, UFObjects.WOODEN_CLOCK)
-				.pattern(" a ")
-				.pattern("bcb")
-				.pattern(" a ")
-				.define('a', ItemTags.SLABS)
-				.define('b', UFObjects.SCREW)
-				.define('c', Items.CLOCK)
-				.unlockedBy(getHasName(UFObjects.SCREW), has(UFObjects.SCREW))
-				.unlockedBy(getHasName(Items.CLOCK), has(Items.CLOCK))
-				.save(exporter);
+		UFObjects.CLOCK_BLOCKS.forEachEntry((block, reLo) -> {
+			WoodSet woodSet = UFObjects.getWoodSet(block);
+			if (woodSet == null) throw new AssertionError("WoodSet is null");
+			var plankSlab = BlockFamilies.getAllFamilies()
+					.filter(f -> f.getBaseBlock() == woodSet.plank())
+					.findFirst()
+					.orElseThrow()
+					.get(BlockFamily.Variant.SLAB);
+			ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, block)
+					.pattern(" a ")
+					.pattern("bcb")
+					.pattern(" a ")
+					.define('a', plankSlab)
+					.define('b', UFObjects.SCREW)
+					.define('c', Items.CLOCK)
+					.unlockedBy(getHasName(UFObjects.SCREW), has(UFObjects.SCREW))
+					.unlockedBy(getHasName(Items.CLOCK), has(Items.CLOCK))
+					.unlockedBy(getHasName(plankSlab), has(plankSlab))
+					.save(exporter);
+		});
 
 		ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, UFObjects.PIG_PLUSH)
 				.pattern("aaa")

@@ -2,8 +2,11 @@ package net.toopa.unusual_furniture;
 
 import java.nio.file.Path;
 import java.util.Objects;
+import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.color.block.BlockColor;
 import net.minecraft.client.color.item.ItemColor;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -15,7 +18,11 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ItemLike;
@@ -58,6 +65,13 @@ public interface CommonAbstraction {
 	<T extends Entity> void registerEntityRenderer(EntityType<? extends T> type, EntityRendererProvider<T> provider);
 
 	void registerLayerDefinition(ModelLayerLocation modelLayer, CommonTexturedModelDataProvider provider);
+
+	void registerHudRenderer(ResourceLocation id, BiConsumer<GuiGraphics, DeltaTracker> renderer);
+
+	/** The handler runs on the server thread. */
+	<T extends CustomPacketPayload> void registerServerboundPayload(CustomPacketPayload.Type<T> type, StreamCodec<RegistryFriendlyByteBuf, T> codec, BiConsumer<T, ServerPlayer> handler);
+
+	void sendToServer(CustomPacketPayload payload);
 
 	void addRegistryAlias(Registry<?> registry, ResourceLocation oldId, ResourceLocation newId);
 

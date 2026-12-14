@@ -1,5 +1,8 @@
 package net.toopa.unusual_furniture.client.renderer;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.toopa.unusual_furniture.client.model.WallClockModel;
@@ -10,6 +13,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 
@@ -19,6 +23,7 @@ public class WallClockRenderer implements BlockEntityRenderer<WallClockBlockEnti
 	private static final long CLOCK_FACE_OFFSET_TICKS = 6000L;
 
 	private final WallClockModel model;
+	private static final Map<WallClockBlock, ResourceLocation> TEXTURE_CACHE = new ConcurrentHashMap<>();
 
 	public WallClockRenderer(BlockEntityRendererProvider.Context context) {
 		this.model = new WallClockModel(context.bakeLayer(WallClockModel.LAYER_LOCATION));
@@ -52,7 +57,13 @@ public class WallClockRenderer implements BlockEntityRenderer<WallClockBlockEnti
 			default -> 0;
 		}));
 
-		this.model.renderToBuffer(poseStack, bufferSource.getBuffer(RenderType.entityTranslucent(WallClockModel.TEXTURE_LOCATION)), packedLight, packedOverlay);
+		if (blockEntity.getBlockState().getBlock() instanceof WallClockBlock clockBlock) {
+			this.model.renderToBuffer(poseStack, bufferSource.getBuffer(RenderType.entityTranslucent(getTexture(clockBlock))), packedLight, packedOverlay);
+		}
 		poseStack.popPose();
+	}
+
+	private static ResourceLocation getTexture(WallClockBlock block) {
+		return TEXTURE_CACHE.computeIfAbsent(block, WallClockBlock::getClockTexture);
 	}
 }

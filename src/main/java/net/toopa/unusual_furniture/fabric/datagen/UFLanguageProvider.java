@@ -3,6 +3,7 @@ package net.toopa.unusual_furniture.fabric.datagen;
 //? fabric {
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider;
+import net.toopa.unusual_furniture.common.reg.UFObjects;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -49,6 +50,9 @@ public class UFLanguageProvider extends FabricLanguageProvider {
 				Map.entry("pots", "Pots"),
 				Map.entry("fire_hydrants", "Fire Hydrants"),
 				Map.entry("barriers", "Barriers"),
+				Map.entry("wooden_barriers", "Wooden Barriers"),
+				Map.entry("trash_cans", "Trash Cans"),
+				Map.entry("clocks", "Clocks"),
 				Map.entry("table_lamps", "Table Lamps"),
 				Map.entry("plushes", "Plushes"),
 				Map.entry("graves", "Graves"),
@@ -61,9 +65,16 @@ public class UFLanguageProvider extends FabricLanguageProvider {
 				Map.entry("lamps", "Lamps")
 		);
 		creativeGroupNames.forEach((key, name) -> translationBuilder.add("item_group.unusual_furniture.group." + key, name));
+		UFObjects.DYES.forEach(dye -> translationBuilder.add(
+				"item_group.unusual_furniture.group." + dye.name() + "_sofas",
+				capitalizeString(dye.name().replace("_", " ")) + " Sofas"
+		));
 
 		translationBuilder.add("gui.unusual_furniture.group.expand", "Click to expand");
 		translationBuilder.add("gui.unusual_furniture.group.collapse", "Click to collapse");
+		translationBuilder.add("gui.unusual_furniture.placing.finish", "Click again to finish placing");
+		translationBuilder.add("gui.unusual_furniture.placing.arms", "Scroll to change the number of arms");
+		translationBuilder.add("gui.unusual_furniture.placing.not_enough", "Not enough items: %s needed, %s in inventory");
 
 		translationBuilder.add("gui.unusual_furniture.drawer_gui.label_inventory", "Drawer");
 
@@ -101,8 +112,8 @@ public class UFLanguageProvider extends FabricLanguageProvider {
 				Map.entry("bag_of_pebbles", "§7Placeable on dirt, pots and walls"),
 				Map.entry("street_lantern", "§7Reacts to the day cycle"),
 				Map.entry("sphere_lantern", "§7Reacts to the day cycle"),
-				Map.entry("floor_lamp_decoration_bat", "§7Right-click to change the number of arms"),
-				Map.entry("floor_lamp_decoration_villager", "§7Right-click to change the number of arms"),
+				Map.entry("floor_lamp_decoration_bat", "§7Scroll while placing to change the number of arms"),
+				Map.entry("floor_lamp_decoration_villager", "§7Scroll while placing to change the number of arms"),
 				Map.entry("broom", "§7Right-click to change position"),
 				Map.entry("rake", "§7Right-click to change position"),
 				Map.entry("grave_broken", "§7Broken"),
@@ -127,7 +138,7 @@ public class UFLanguageProvider extends FabricLanguageProvider {
 
 			String description = blockDescriptions.get(path);
 			if (description == null && path.endsWith("_table_lamp")) {
-				description = "§7Stackable";
+				description = "§7Look up or down while placing to choose its height";
 			}
 
 			if (description != null) {

@@ -22,7 +22,10 @@ public final class UFCreativeTabs {
 
 	public sealed interface TabEntry {
 		record Single(ItemLike item) implements TabEntry {}
-		record Group(RegistryGroup<Item> group) implements TabEntry {}
+		/**
+		 * @param subFolders whether the keyed children of the group are shown as folders of their own when it is open
+		 */
+		record Group(RegistryGroup<Item> group, boolean subFolders) implements TabEntry {}
 	}
 
 	private static TabEntry single(ItemLike item) {
@@ -30,7 +33,11 @@ public final class UFCreativeTabs {
 	}
 
 	private static TabEntry group(RegistryGroup<Item> items) {
-		return new TabEntry.Group(items);
+		return new TabEntry.Group(items, false);
+	}
+
+	private static TabEntry groupWithSubFolders(RegistryGroup<Item> items) {
+		return new TabEntry.Group(items, true);
 	}
 
 	public static final List<TabEntry> FURNITURE_LAYOUT = List.of(
@@ -38,7 +45,7 @@ public final class UFCreativeTabs {
 			group(UFObjects.COFFEE_TABLE_ITEMS),
 			group(UFObjects.CHAIR_ITEMS),
 			group(UFObjects.STOOL_ITEMS),
-			group(UFObjects.SOFA_ITEMS),
+			groupWithSubFolders(UFObjects.SOFA_ITEMS),
 			group(UFObjects.CEILING_LAMP_ITEMS),
 			group(UFObjects.DRAWER_ITEMS),
 			group(UFObjects.BENCH_ITEMS),
@@ -46,21 +53,23 @@ public final class UFCreativeTabs {
 			group(UFObjects.SHELF_ITEMS)
 	);
 
+	// Folders first, then the items that are not in a folder
 	public static final List<TabEntry> PROPS_LAYOUT = List.of(
 			group(UFObjects.BAG_ITEMS),
 			group(UFObjects.POT_ITEMS),
-			single(UFObjects.POSTER),
-			single(UFObjects.TRASH),
+			group(UFObjects.TRASH_ITEMS),
 			group(UFObjects.FIRE_HYDRANT_ITEMS),
-			single(UFObjects.MANHOLE),
-			single(UFObjects.TOOLBOX),
 			group(UFObjects.BARRIER_ITEMS),
-			single(UFObjects.WOODEN_CLOCK),
+			group(UFObjects.CLOCK_ITEMS),
 			group(UFObjects.TABLE_LAMP_ITEMS),
 			group(UFObjects.PLUSH_ITEMS),
+			group(UFObjects.GRAVE_ITEMS),
+			single(UFObjects.POSTER),
+			single(UFObjects.MANHOLE),
+			single(UFObjects.TOOLBOX),
+			single(UFObjects.BLACKBOARD_MENU),
 			single(UFObjects.BROOM),
-			single(UFObjects.RAKE),
-			group(UFObjects.GRAVE_ITEMS)
+			single(UFObjects.RAKE)
 	);
 
 	public static final List<TabEntry> BUILDING_LAYOUT = List.of(

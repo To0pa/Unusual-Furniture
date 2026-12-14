@@ -5,8 +5,6 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -30,11 +28,9 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class CeilingLampBlock extends Block implements SimpleWaterloggedBlock {
+public class CeilingLampBlock extends Block implements SimpleWaterloggedBlock, IToggleableLamp {
 
 	public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
-	public static final BooleanProperty REDSTONE_MODE = BooleanProperty.create("redstone_mode");
-	public static final BooleanProperty LIT = BlockStateProperties.LIT;
 	private static final VoxelShape SHAPE = Shapes.or(
 			box(0.0, 7.0, 0.0, 16.0, 12.0, 16.0),
 			box(3.0, 12.0, 3.0, 13.0, 16.0, 13.0)
@@ -71,38 +67,16 @@ public class CeilingLampBlock extends Block implements SimpleWaterloggedBlock {
 				.setValue(WATERLOGGED, context.getLevel().getFluidState(context.getClickedPos()).getType() == Fluids.WATER);
 	}
 
-	protected void playSound(Level level, Player player, BlockPos pos) {
-		BlockState state = level.getBlockState(pos);
-		level.playSound(player, pos, SoundEvents.WOODEN_BUTTON_CLICK_ON, SoundSource.BLOCKS, 1F, state.getValue(LIT) ? 3F : 2F);
-	}
-
 	@Override
 	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-		if (!state.getValue(REDSTONE_MODE)) {
-			level.setBlock(
-					pos,
-					state.cycle(LIT),
-					Block.UPDATE_ALL
-			);
-			playSound(level, player, pos);
-			return InteractionResult.SUCCESS_NO_ITEM_USED;
-		}
-
-		return InteractionResult.PASS;
+		return toggle(state, level, pos, player);
 	}
 
 	@Override
 	public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving) {
 		if (level.isClientSide) return;
 
-		if (state.getValue(REDSTONE_MODE)) {
-			boolean powered = level.hasNeighborSignal(pos);
-
-			if (state.getValue(LIT) != powered) {
-				level.setBlock(pos, state.setValue(LIT, powered), Block.UPDATE_ALL);
-			}
-		}
-
+		updateFromRedstone(state, level, pos);
 		super.neighborChanged(state, level, pos, block, fromPos, isMoving);
 	}
 

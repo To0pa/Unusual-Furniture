@@ -1,16 +1,28 @@
 {
   "variants": {
-    "shape=bottom": {
+    "lit=false,shape=bottom": {
       "model": "unusual_furniture:block/light_gray_table_lamp_down"
     },
-    "shape=middle": {
+    "lit=false,shape=middle": {
       "model": "unusual_furniture:block/light_gray_table_lamp_middle"
     },
-    "shape=single": {
+    "lit=false,shape=single": {
       "model": "unusual_furniture:block/light_gray_table_lamp_base"
     },
-    "shape=top": {
+    "lit=false,shape=top": {
       "model": "unusual_furniture:block/light_gray_table_lamp_top"
+    },
+    "lit=true,shape=bottom": {
+      "model": "unusual_furniture:block/light_gray_table_lamp_down"
+    },
+    "lit=true,shape=middle": {
+      "model": "unusual_furniture:block/light_gray_table_lamp_middle"
+    },
+    "lit=true,shape=single": {
+      "model": "unusual_furniture:block/light_gray_table_lamp_base_on"
+    },
+    "lit=true,shape=top": {
+      "model": "unusual_furniture:block/light_gray_table_lamp_top_on"
     }
   }
 }

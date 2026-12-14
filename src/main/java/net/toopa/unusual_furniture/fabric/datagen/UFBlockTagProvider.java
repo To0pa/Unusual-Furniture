@@ -83,7 +83,7 @@ public class UFBlockTagProvider extends FabricTagProvider.BlockTagProvider {
 				.add(UFObjects.SPHERE_LAMP)
 				.add(UFObjects.MANHOLE)
 				.add(UFObjects.FIRE_HYDRANT)
-				.add(UFObjects.TRASH)
+				.add(UFObjects.TRASH_BLOCKS.keys(Block[]::new))
 				.add(UFObjects.GRAVE_BLOCKS.keys(Block[]::new))
 				.add(UFObjects.IRON_BEAM)
 				.add(UFObjects.DECORATED_IRON_BEAM)
@@ -107,6 +107,8 @@ public class UFBlockTagProvider extends FabricTagProvider.BlockTagProvider {
 				.add(UFObjects.OPEN_RISER_STAIR_BLOCKS.keys(Block[]::new))
 				.add(UFObjects.RAILING_BLOCKS.keys(Block[]::new))
 				.add(UFObjects.WOODEN_BEAM_BLOCKS.keys(Block[]::new))
+				.add(UFObjects.WOODEN_BARRIER_BLOCKS.keys(Block[]::new))
+				.add(UFObjects.CLOCK_BLOCKS.keys(Block[]::new))
 				.add(UFObjects.BROOM)
 				.add(UFObjects.RAKE);
 
@@ -125,6 +127,7 @@ public class UFBlockTagProvider extends FabricTagProvider.BlockTagProvider {
 				.add(UFObjects.FIRE_HYDRANT_BLOCKS.keys(Block[]::new))
 				.add(UFObjects.TOOLBOX)
 				.add(UFObjects.BARRIER_BLOCKS.keys(Block[]::new))
+				.add(UFObjects.BLACKBOARD_MENU)
 				.addTag(UFBlockTags.TABLE_LAMP)
 				.add(UFObjects.PLUSH_BLOCKS.keys(Block[]::new))
 				.add(UFObjects.BROOM)
@@ -134,13 +137,14 @@ public class UFBlockTagProvider extends FabricTagProvider.BlockTagProvider {
 
 		getOrCreateTagBuilder(createTag("offgrid", "facing_attaching"))
 				.addTag(UFBlockTags.SHELF)
-				.add(UFObjects.WOODEN_CLOCK)
+				.add(UFObjects.CLOCK_BLOCKS.keys(Block[]::new))
 				.add(UFObjects.POSTER);
 
 		getOrCreateTagBuilder(UFBlockTags.SITTABLE_BLOCKS);
 
 		getOrCreateTagBuilder(UFBlockTags.EMITS_DUST_PARTICLES)
 				.add(UFObjects.BARRIER_BLOCKS.keys(Block[]::new))
+				.add(UFObjects.BLACKBOARD_MENU)
 				.add(UFObjects.FIRE_HYDRANT_BLOCKS.keys(Block[]::new))
 				.add(UFObjects.PLUSH_BLOCKS.keys(Block[]::new))
 				.add(UFObjects.GRAVE_BLOCKS.keys(Block[]::new))

@@ -8,9 +8,9 @@ import org.jspecify.annotations.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -29,14 +29,14 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.pathfinder.PathComputationType;
-import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public abstract class AbstractFloorLampDecorationBlock extends HorizontalDirectionalBlock implements SimpleWaterloggedBlock {
+public abstract class AbstractFloorLampDecorationBlock extends HorizontalDirectionalBlock implements SimpleWaterloggedBlock, ITwoStepPlaceableBlock {
 
-	private static final int MAX_NUMBER_OF_ARMS = 2;
+	public static final int MAX_NUMBER_OF_ARMS = 2;
 	// 0 = 1 arm, 1 = 2 arms, 2 = 4 arms
 	public static final IntegerProperty NUMBER_OF_ARMS = IntegerProperty.create("number_of_arms", 0, MAX_NUMBER_OF_ARMS);
 	public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
@@ -46,13 +46,14 @@ public abstract class AbstractFloorLampDecorationBlock extends HorizontalDirecti
 		registerDefaultState(defaultBlockState()
 				.setValue(FACING, Direction.NORTH)
 				.setValue(NUMBER_OF_ARMS, 0)
-				.setValue(WATERLOGGED, false));
+				.setValue(WATERLOGGED, false)
+				.setValue(PLACING, false));
 	}
 
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		super.createBlockStateDefinition(builder);
-		builder.add(FACING, NUMBER_OF_ARMS, WATERLOGGED);
+		builder.add(FACING, NUMBER_OF_ARMS, WATERLOGGED, PLACING);
 	}
 
 	@Override
@@ -88,22 +89,34 @@ public abstract class AbstractFloorLampDecorationBlock extends HorizontalDirecti
 		list.add(Component.translatable(this.getDescriptionId() + ".description_0"));
 	}
 
+	/** 0 = 1 arm, 1 = 2 arms, 2 = 4 arms. Returns false if they do not fit. */
+	public boolean setArms(Level level, BlockPos pos, BlockState state, int arms) {
+		if (!canPlaceArms(level, pos, state, arms)) return false;
+
+		BlockState newState = state.setValue(NUMBER_OF_ARMS, arms);
+		level.setBlock(pos, newState, Block.UPDATE_CLIENTS);
+		removeArms(level, pos, Block.UPDATE_CLIENTS);
+		placeArms(level, pos, newState, arms, Block.UPDATE_CLIENTS);
+		return true;
+	}
+
 	@Override
-	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-		int nextArms = (state.getValue(NUMBER_OF_ARMS) + 1) % (MAX_NUMBER_OF_ARMS + 1);
+	protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+		// Not paid for yet while placing
+		if (state.getValue(PLACING)) return List.of();
+		return super.getDrops(state, params);
+	}
 
-		if (!level.isClientSide) {
-			if (!canPlaceArms(level, pos, state, nextArms)) {
-				return InteractionResult.FAIL;
-			}
+	@Override
+	protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+		super.onPlace(state, level, pos, oldState, movedByPiston);
+		schedulePlacingCheck(state, level, pos);
+	}
 
-			BlockState newState = state.setValue(NUMBER_OF_ARMS, nextArms);
-
-			level.setBlock(pos, newState, Block.UPDATE_CLIENTS);
-			removeArms(level, pos, Block.UPDATE_CLIENTS);
-			placeArms(level, pos, newState, nextArms, Block.UPDATE_CLIENTS);
-		}
-		return InteractionResult.SUCCESS;
+	@Override
+	protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+		super.tick(state, level, pos, random);
+		checkPlacing(state, level, pos);
 	}
 
 	@Override

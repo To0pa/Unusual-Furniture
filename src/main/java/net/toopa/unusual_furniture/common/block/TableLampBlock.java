@@ -1,30 +1,43 @@
 package net.toopa.unusual_furniture.common.block;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
 import net.toopa.unusual_furniture.common.block.properties.FloorLampProperty;
+import net.toopa.unusual_furniture.common.item.TableLampBlockItem;
+import net.toopa.unusual_furniture.common.item.TwoStepPlacementBlockItem;
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class TableLampBlock extends Block {
+/** Column lamp (base, pole, shade): switched from the shade, broken together, drops one lamp. */
+public class TableLampBlock extends Block implements IToggleableLamp, ITwoStepPlaceableBlock {
 
 	public static final EnumProperty<FloorLampProperty> SHAPE = EnumProperty.create("shape", FloorLampProperty.class);
 	private static final Map<FloorLampProperty, VoxelShape> SHAPE_MAP = Map.of(
@@ -50,16 +63,46 @@ public class TableLampBlock extends Block {
 			FloorLampProperty.MIDDLE, box(7.0F, 0.0F, 7.0F, 9.0F, 16.0F, 9.0F)
 	);
 
+
 	public TableLampBlock(Properties properties) {
-		super(properties);
+		super(properties.lightLevel(state ->
+				state.getValue(LIT) && hasShade(state) ? 15 : 0
+		));
 		registerDefaultState(defaultBlockState()
-				.setValue(SHAPE, FloorLampProperty.SINGLE));
+				.setValue(SHAPE, FloorLampProperty.SINGLE)
+				.setValue(LIT, false)
+				.setValue(REDSTONE_MODE, false)
+				.setValue(PLACING, false));
 	}
 
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		super.createBlockStateDefinition(builder);
-		builder.add(SHAPE);
+		builder.add(SHAPE, LIT, REDSTONE_MODE, PLACING);
+	}
+
+	public static boolean hasShade(BlockState state) {
+		FloorLampProperty shape = state.getValue(SHAPE);
+		return shape == FloorLampProperty.SINGLE || shape == FloorLampProperty.TOP;
+	}
+
+	public BlockPos getBase(BlockGetter level, BlockPos pos) {
+		BlockPos.MutableBlockPos cursor = pos.mutable();
+		while (level.getBlockState(cursor.below()).is(this)) {
+			cursor.move(Direction.DOWN);
+		}
+		return cursor.immutable();
+	}
+
+	/** Bottom to top. */
+	public List<BlockPos> getColumn(BlockGetter level, BlockPos pos) {
+		List<BlockPos> column = new ArrayList<>();
+		BlockPos.MutableBlockPos cursor = getBase(level, pos).mutable();
+		while (level.getBlockState(cursor).is(this)) {
+			column.add(cursor.immutable());
+			cursor.move(Direction.UP);
+		}
+		return column;
 	}
 
 	@Override
@@ -126,6 +169,73 @@ public class TableLampBlock extends Block {
 		BlockState state = super.getStateForPlacement(context);
 		if (state == null) return null;
 		return state.setValue(SHAPE, type);
+	}
+
+	@Override
+	protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+		// Clicking a lamp being placed confirms it
+		if (TwoStepPlacementBlockItem.isPlacing(stack)) {
+			return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+		}
+		return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
+	}
+
+	@Override
+	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+		// Only the shade is a switch
+		if (!hasShade(state)) return InteractionResult.PASS;
+		return toggle(state, level, pos, player);
+	}
+
+	@Override
+	public void setLit(Level level, BlockPos pos, BlockState state, boolean lit) {
+		for (BlockPos part : getColumn(level, pos)) {
+			BlockState partState = level.getBlockState(part);
+			level.setBlock(part, partState.setValue(LIT, lit), Block.UPDATE_ALL);
+		}
+	}
+
+	@Override
+	protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving) {
+		updateFromRedstone(state, level, pos);
+		super.neighborChanged(state, level, pos, block, fromPos, isMoving);
+	}
+
+	@Override
+	public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+		if (!level.isClientSide) {
+			// Only the broken block drops the lamp
+			for (BlockPos part : getColumn(level, pos)) {
+				if (!part.equals(pos)) {
+					level.destroyBlock(part, false, player);
+				}
+			}
+		}
+		return super.playerWillDestroy(level, pos, state, player);
+	}
+
+	@Override
+	protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+		// Not paid for yet while placing
+		if (state.getValue(PLACING)) return List.of();
+		return super.getDrops(state, params);
+	}
+
+	@Override
+	protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+		super.onPlace(state, level, pos, oldState, movedByPiston);
+		schedulePlacingCheck(state, level, pos);
+	}
+
+	@Override
+	protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+		super.tick(state, level, pos, random);
+		checkPlacing(state, level, pos);
+	}
+
+	@Override
+	public BlockPos getPlacingOrigin(BlockGetter level, BlockPos pos) {
+		return getBase(level, pos);
 	}
 
 	@Override

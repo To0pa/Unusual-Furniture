@@ -14,6 +14,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -26,6 +27,7 @@ public final class UFCreativeTabGrouping {
 
 	private static final Set<String> expandedGroupKeys = new HashSet<>();
 	private static final IdentityHashMap<ItemStack, String> groupKeyByIcon = new IdentityHashMap<>();
+	private static final Set<ItemStack> groupMembers = Collections.newSetFromMap(new IdentityHashMap<>());
 
 	public static boolean isGroupedTab(CreativeModeTab tab) {
 		return tab.getType() == CreativeModeTab.Type.CATEGORY && UFCreativeTabs.layoutFor(tab).isPresent();
@@ -33,6 +35,7 @@ public final class UFCreativeTabGrouping {
 
 	public static List<ItemStack> buildDisplayItems(CreativeModeTab tab) {
 		groupKeyByIcon.clear();
+		groupMembers.clear();
 		List<ItemStack> items = new ArrayList<>();
 		UFCreativeTabs.layoutFor(tab).ifPresent(layout -> layout.forEach(entry -> appendEntry(entry, items)));
 		return items;
@@ -40,6 +43,13 @@ public final class UFCreativeTabGrouping {
 
 	public static Optional<String> groupKeyFor(ItemStack stack) {
 		return Optional.ofNullable(groupKeyByIcon.get(stack));
+	}
+
+	/**
+	 * Whether the stack is an item shown because its group is expanded (not a group icon itself).
+	 */
+	public static boolean isGroupMember(ItemStack stack) {
+		return groupMembers.contains(stack);
 	}
 
 	public static boolean isExpanded(String groupKey) {
@@ -64,11 +74,11 @@ public final class UFCreativeTabGrouping {
 	private static void appendEntry(TabEntry entry, List<ItemStack> items) {
 		switch (entry) {
 			case TabEntry.Single single -> items.add(new ItemStack(single.item()));
-			case TabEntry.Group group -> appendGroup(group.group(), items);
+			case TabEntry.Group group -> appendGroup(group.group(), group.subFolders(), items);
 		}
 	}
 
-	private static void appendGroup(RegistryGroup<Item> group, List<ItemStack> items) {
+	private static void appendGroup(RegistryGroup<Item> group, boolean subFolders, List<ItemStack> items) {
 		Optional<Item> iconItem = group.flatten().keySet().stream().findFirst();
 		if (iconItem.isEmpty()) {
 			return;
@@ -78,9 +88,22 @@ public final class UFCreativeTabGrouping {
 		icon.set(DataComponents.CREATIVE_SLOT_LOCK, Unit.INSTANCE);
 		groupKeyByIcon.put(icon, groupKey);
 		items.add(icon);
-		if (isExpanded(groupKey)) {
-			group.entries().keySet().forEach(item -> items.add(new ItemStack(item)));
-			group.children().forEach(child -> appendGroup(child, items));
+		if (!isExpanded(groupKey)) {
+			return;
 		}
+		if (subFolders) {
+			// Own items first, then each sub group as a folder of its own (one level deep)
+			group.entries().keySet().forEach(item -> addMember(item, items));
+			group.children().forEach(child -> appendGroup(child, false, items));
+		} else {
+			// Sub groups are not shown as folders of their own: their items are listed directly in this one
+			group.flatten().keySet().forEach(item -> addMember(item, items));
+		}
+	}
+
+	private static void addMember(Item item, List<ItemStack> items) {
+		ItemStack member = new ItemStack(item);
+		groupMembers.add(member);
+		items.add(member);
 	}
 }

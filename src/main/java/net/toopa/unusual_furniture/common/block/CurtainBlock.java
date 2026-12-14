@@ -1,19 +1,28 @@
 package net.toopa.unusual_furniture.common.block;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import com.mojang.serialization.MapCodec;
 import net.toopa.unusual_furniture.common.block.properties.ModularCurtainProperty;
+import net.toopa.unusual_furniture.common.item.CurtainBlockItem;
+import net.toopa.unusual_furniture.common.item.TwoStepPlacementBlockItem;
 import net.toopa.unusual_furniture.common.reg.UFBlockTags;
 import net.toopa.unusual_furniture.common.util.VoxelShapeUtils;
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -32,16 +41,19 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.pathfinder.PathComputationType;
+import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class CurtainBlock extends HorizontalDirectionalBlock implements SimpleWaterloggedBlock {
+public class CurtainBlock extends HorizontalDirectionalBlock implements SimpleWaterloggedBlock, ITwoStepPlaceableBlock {
 
 	public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 	public static final EnumProperty<ModularCurtainProperty> SHAPE = EnumProperty.create("shape", ModularCurtainProperty.class);
 	private static final MapCodec<CurtainBlock> CODEC = simpleCodec(CurtainBlock::new);
+	/** Caps group collection on huge walls. */
+	private static final int MAX_STRUCTURE_SIZE = 4096;
 
 	// Base shapes
 	private static final VoxelShape VOXEL_SHAPE = box(0.0F, 0.0F, 14.0F, 16.0F, 16.0F, 15.0F);
@@ -54,7 +66,8 @@ public class CurtainBlock extends HorizontalDirectionalBlock implements SimpleWa
 		registerDefaultState(defaultBlockState()
 				.setValue(FACING, Direction.NORTH)
 				.setValue(SHAPE, ModularCurtainProperty.SINGLE_CLOSED)
-				.setValue(WATERLOGGED, false));
+				.setValue(WATERLOGGED, false)
+				.setValue(PLACING, false));
 	}
 
 	@Override
@@ -70,7 +83,16 @@ public class CurtainBlock extends HorizontalDirectionalBlock implements SimpleWa
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		super.createBlockStateDefinition(builder);
-		builder.add(FACING, SHAPE, WATERLOGGED);
+		builder.add(FACING, SHAPE, WATERLOGGED, PLACING);
+	}
+
+	@Override
+	protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+		// Clicking a curtain being placed confirms it
+		if (TwoStepPlacementBlockItem.isPlacing(stack)) {
+			return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+		}
+		return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
 	}
 
 	@Override
@@ -130,15 +152,108 @@ public class CurtainBlock extends HorizontalDirectionalBlock implements SimpleWa
 	}
 
 	private void collectConnectedCurtains(Level level, BlockPos pos, Direction facing, List<BlockPos> group) {
-		if (group.contains(pos)) return;
+		Set<BlockPos> seen = new HashSet<>(group);
+		if (!seen.add(pos)) return;
+		ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+		queue.add(pos);
 		group.add(pos);
-
-		for (Direction dir : new Direction[]{Direction.UP, Direction.DOWN, facing.getClockWise(), facing.getCounterClockWise()}) {
-			BlockPos neighbor = pos.relative(dir);
-			if (isSameCurtain(level, neighbor, facing)) {
-				collectConnectedCurtains(level, neighbor, facing, group);
+		while (!queue.isEmpty() && group.size() < MAX_STRUCTURE_SIZE) {
+			BlockPos current = queue.poll();
+			for (Direction dir : new Direction[]{Direction.UP, Direction.DOWN, facing.getClockWise(), facing.getCounterClockWise()}) {
+				BlockPos neighbor = current.relative(dir);
+				if (isSameCurtain(level, neighbor, facing) && seen.add(neighbor)) {
+					group.add(neighbor);
+					queue.add(neighbor);
+				}
 			}
 		}
+	}
+
+	/** Recomputes the whole connected curtain, after silent block changes. */
+	public void refreshShapes(Level level, BlockPos origin) {
+		BlockState originState = level.getBlockState(origin);
+		if (!originState.is(UFBlockTags.CURTAIN) || !(originState.getBlock() instanceof CurtainBlock)) return;
+
+		List<BlockPos> group = new ArrayList<>();
+		collectConnectedCurtains(level, origin, originState.getValue(FACING), group);
+		for (BlockPos p : group) {
+			BlockState oldState = level.getBlockState(p);
+			if (oldState.getBlock() instanceof CurtainBlock cBlock) {
+				ModularCurtainProperty newShape = cBlock.computeShape(oldState, level, p);
+				if (oldState.getValue(SHAPE) != newShape) {
+					// Whole group handled here: no neighbour updates needed
+					level.setBlock(p, oldState.setValue(SHAPE, newShape), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+				}
+			}
+		}
+	}
+
+	/** Connected blocks of the same colour and facing, {@code pos} first. */
+	public List<BlockPos> getStructure(BlockGetter level, BlockPos pos, Direction facing) {
+		List<BlockPos> structure = new ArrayList<>();
+		Set<BlockPos> seen = new HashSet<>();
+		ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+		queue.add(pos);
+		seen.add(pos);
+		while (!queue.isEmpty() && structure.size() < MAX_STRUCTURE_SIZE) {
+			BlockPos current = queue.poll();
+			structure.add(current);
+			for (Direction dir : new Direction[]{Direction.UP, Direction.DOWN, facing.getClockWise(), facing.getCounterClockWise()}) {
+				BlockPos neighbor = current.relative(dir);
+				BlockState neighborState = level.getBlockState(neighbor);
+				if (neighborState.is(this) && neighborState.getValue(FACING) == facing && seen.add(neighbor)) {
+					queue.add(neighbor);
+				}
+			}
+		}
+		return structure;
+	}
+
+	@Override
+	public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+		if (!level.isClientSide) {
+			// Each block cost one item, so each drops one
+			for (BlockPos part : getStructure(level, pos, state.getValue(FACING))) {
+				if (!part.equals(pos)) {
+					level.destroyBlock(part, !player.isCreative(), player);
+				}
+			}
+		}
+		return super.playerWillDestroy(level, pos, state, player);
+	}
+
+	@Override
+	protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+		// Not paid for yet while placing
+		if (state.getValue(PLACING)) return List.of();
+		return super.getDrops(state, params);
+	}
+
+	@Override
+	protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+		super.onPlace(state, level, pos, oldState, movedByPiston);
+		schedulePlacingCheck(state, level, pos);
+	}
+
+	@Override
+	protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+		super.tick(state, level, pos, random);
+		checkPlacing(state, level, pos);
+	}
+
+	@Override
+	public boolean isPartOf(BlockGetter level, BlockPos pos, BlockPos origin) {
+		// Hot path: only check the origin's plane and distance
+		BlockState state = level.getBlockState(pos);
+		BlockState originState = level.getBlockState(origin);
+		if (!state.is(this) || !originState.is(this) || !ITwoStepPlaceableBlock.isPlacing(originState)) return false;
+		Direction facing = state.getValue(FACING);
+		if (originState.getValue(FACING) != facing) return false;
+		int depth = (pos.getX() - origin.getX()) * facing.getStepX() + (pos.getZ() - origin.getZ()) * facing.getStepZ();
+		return depth == 0
+				&& Math.abs(pos.getX() - origin.getX()) < CurtainBlockItem.MAX_SIZE
+				&& Math.abs(pos.getY() - origin.getY()) < CurtainBlockItem.MAX_SIZE
+				&& Math.abs(pos.getZ() - origin.getZ()) < CurtainBlockItem.MAX_SIZE;
 	}
 
 	private boolean isSameCurtain(Level level, BlockPos pos, Direction facing) {

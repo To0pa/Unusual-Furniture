@@ -1,6 +1,7 @@
 package net.toopa.unusual_furniture.common.reg;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -65,8 +66,11 @@ import net.toopa.unusual_furniture.common.block.WaterPlantsBlock;
 import net.toopa.unusual_furniture.common.block.WaterPlantsLandBlock;
 import net.toopa.unusual_furniture.common.block.WoodenHangingPotBlock;
 import net.toopa.unusual_furniture.common.item.BagBlockItem;
+import net.toopa.unusual_furniture.common.item.CurtainBlockItem;
+import net.toopa.unusual_furniture.common.item.FloorLampDecorationBlockItem;
 import net.toopa.unusual_furniture.common.item.HangingPotBlockItem;
 import net.toopa.unusual_furniture.common.item.OpenRiserStairBlockItem;
+import net.toopa.unusual_furniture.common.item.TableLampBlockItem;
 import net.toopa.unusual_furniture.common.item.WaterBagBlockItem;
 import net.toopa.unusual_furniture.common.util.DyeSet;
 import net.toopa.unusual_furniture.common.util.RegistryGroup;
@@ -170,6 +174,15 @@ public final class UFObjects {
 
 	public static final RegistryGroup<Block> BARRIER_BLOCKS = PROPS_BLOCKS.child();
 	public static final RegistryGroup<Item> BARRIER_ITEMS = PROPS_ITEMS.child("barriers");
+
+	public static final RegistryGroup<Block> WOODEN_BARRIER_BLOCKS = BARRIER_BLOCKS.child();
+	public static final RegistryGroup<Item> WOODEN_BARRIER_ITEMS = BARRIER_ITEMS.child("wooden_barriers");
+
+	public static final RegistryGroup<Block> TRASH_BLOCKS = PROPS_BLOCKS.child();
+	public static final RegistryGroup<Item> TRASH_ITEMS = PROPS_ITEMS.child("trash_cans");
+
+	public static final RegistryGroup<Block> CLOCK_BLOCKS = PROPS_BLOCKS.child();
+	public static final RegistryGroup<Item> CLOCK_ITEMS = PROPS_ITEMS.child("clocks");
 
 	public static final RegistryGroup<Block> TABLE_LAMP_BLOCKS = PROPS_BLOCKS.child();
 	public static final RegistryGroup<Item> TABLE_LAMP_ITEMS = PROPS_ITEMS.child("table_lamps");
@@ -328,12 +341,27 @@ public final class UFObjects {
 							.noOcclusion()
 							.ignitedByLava()
 							.instrument(NoteBlockInstrument.BASS));
+			BarrierBlock barrier = registerWoodenBarrier(w + "_barrier", wood.plank(),
+					p -> p.strength(1.0F, 10.0F)
+							.noOcclusion()
+							.ignitedByLava()
+							.instrument(NoteBlockInstrument.BASS));
+			TrashBlock trash = registerTrashBlock(w + "_trash", wood.plank(),
+					p -> p.sound(SoundType.METAL)
+							.strength(1.0F, 10.0F)
+							.noOcclusion()
+							.dynamicShape()
+							.mapColor(MapColor.METAL));
+			WallClockBlock clock = registerWallClockBlock(w + "_clock", wood.plank(),
+					p -> p.sound(SoundType.WOOD)
+							.strength(1.0F, 10.0F)
+							.noOcclusion());
 
 			WoodSet set = new WoodSet(
 					wood.plank(), wood.log(), wood.wood(),
 					table, coffee, chair, stool, lamp,
 					drawer, bench, shelf, carved, stairs,
-					railing, beam
+					railing, beam, barrier, trash, clock
 			);
 
 			WOOD_SETS.put(w, set);
@@ -346,13 +374,22 @@ public final class UFObjects {
 		/* ---------- Dye furniture ---------- */
 
 		for (DyeDef dye : DYES) {
-			SofaBlock sofa = registerSofa(dye.name() + "_sofa", dye.wool(),
-					p -> p.sound(SoundType.WOOD)
-							.strength(1.0F, 10.0F)
-							.noOcclusion()
-							.dynamicShape()
-							.ignitedByLava()
-							.instrument(NoteBlockInstrument.BASS));
+			// One sofa per wood, in a sub group (creative folder) per colour
+			RegistryGroup<Block> dyeSofaBlocks = SOFA_BLOCKS.child();
+			RegistryGroup<Item> dyeSofaItems = SOFA_ITEMS.child(dye.name() + "_sofas");
+			Map<String, SofaBlock> sofas = new LinkedHashMap<>();
+			for (WoodDef wood : WOODS) {
+				SofaBlock sofa = registerSofa(wood.name() + "_" + dye.name() + "_sofa", dye.wool(),
+						p -> p.sound(SoundType.WOOD)
+								.strength(1.0F, 10.0F)
+								.noOcclusion()
+								.dynamicShape()
+								.ignitedByLava()
+								.instrument(NoteBlockInstrument.BASS),
+						dyeSofaBlocks, dyeSofaItems);
+				sofas.put(wood.name(), sofa);
+				BLOCK_TO_WOODSET.put(sofa, WOOD_SETS.get(wood.name()));
+			}
 			CurtainBlock curtain = registerCurtain(dye.name() + "_curtain", dye.wool(),
 					p -> p.sound(SoundType.WOOL)
 							.strength(0.5F, 10.0F)
@@ -364,7 +401,7 @@ public final class UFObjects {
 							.noOcclusion()
 							.dynamicShape());
 
-			DyeSet set = new DyeSet(dye.wool(), sofa, curtain, floorLamp);
+			DyeSet set = new DyeSet(dye.wool(), Collections.unmodifiableMap(sofas), curtain, floorLamp);
 			for (Block b : set.stream().toList()) {
 				BLOCK_TO_DYESET.put(b, set);
 			}
@@ -528,12 +565,6 @@ public final class UFObjects {
 					.noOcclusion()
 					.dynamicShape()
 					.instrument(NoteBlockInstrument.BASEDRUM));
-	public static final TrashBlock TRASH = registerTrashBlock("trash",
-			p -> p.sound(SoundType.METAL)
-					.strength(1.0F, 10.0F)
-					.noOcclusion()
-					.dynamicShape()
-					.mapColor(MapColor.METAL));
 	public static final FireHydrantBlock FIRE_HYDRANT = registerFireHydrantBlock("fire_hydrant",
 			p -> p.sound(SoundType.NETHERITE_BLOCK)
 					.strength(1.0F, 10.0F)
@@ -571,16 +602,7 @@ public final class UFObjects {
 					.strength(1.0F, 10.0F)
 					.noOcclusion()
 					.mapColor(MapColor.METAL));
-	public static final BarrierBlock WOODEN_BARRIER = registerBarrierBlock("wooden_barrier",
-			p -> p.sound(SoundType.NETHERITE_BLOCK)
-					.strength(1.0F, 10.0F)
-					.noOcclusion()
-					.mapColor(MapColor.METAL));
 	public static final BlackboardMenuBlock BLACKBOARD_MENU = registerBlackboardMenuBlock("blackboard_menu",
-			p -> p.sound(SoundType.WOOD)
-					.strength(1.0F, 10.0F)
-					.noOcclusion());
-	public static final WallClockBlock WOODEN_CLOCK = registerWallClockBlock("wooden_clock",
 			p -> p.sound(SoundType.WOOD)
 					.strength(1.0F, 10.0F)
 					.noOcclusion());
@@ -720,12 +742,12 @@ public final class UFObjects {
 	private static ChairBlock registerChair(String n, Block b, UnaryOperator<BlockBehaviour.Properties> modifier) { return simple(n, ChairBlock::new, b, modifier, CHAIR_BLOCKS, CHAIR_ITEMS); }
 	private static StoolBlock registerStool(String n, Block b) { return simple(n, StoolBlock::new, b, STOOL_BLOCKS, STOOL_ITEMS); }
 	private static StoolBlock registerStool(String n, Block b, UnaryOperator<BlockBehaviour.Properties> modifier) { return simple(n, StoolBlock::new, b, modifier, STOOL_BLOCKS, STOOL_ITEMS); }
-	private static SofaBlock registerSofa(String n, Block b) { return simple(n, SofaBlock::new, b, SOFA_BLOCKS, SOFA_ITEMS); }
-	private static SofaBlock registerSofa(String n, Block b, UnaryOperator<BlockBehaviour.Properties> modifier) { return simple(n, SofaBlock::new, b, modifier, SOFA_BLOCKS, SOFA_ITEMS); }
-	private static CurtainBlock registerCurtain(String n, Block b) { return simple(n, CurtainBlock::new, b, CURTAIN_BLOCKS, CURTAIN_ITEMS); }
-	private static CurtainBlock registerCurtain(String n, Block b, UnaryOperator<BlockBehaviour.Properties> modifier) { return simple(n, CurtainBlock::new, b, modifier, CURTAIN_BLOCKS, CURTAIN_ITEMS); }
-	private static TableLampBlock registerTableLamp(String n, Block b) { return simple(n, TableLampBlock::new, b, TABLE_LAMP_BLOCKS, TABLE_LAMP_ITEMS); }
-	private static TableLampBlock registerTableLamp(String n, Block b, UnaryOperator<BlockBehaviour.Properties> modifier) { return simple(n, TableLampBlock::new, b, modifier, TABLE_LAMP_BLOCKS, TABLE_LAMP_ITEMS); }
+	private static SofaBlock registerSofa(String n, Block b, RegistryGroup<Block> blockGroup, RegistryGroup<Item> itemGroup) { return simple(n, SofaBlock::new, b, blockGroup, itemGroup); }
+	private static SofaBlock registerSofa(String n, Block b, UnaryOperator<BlockBehaviour.Properties> modifier, RegistryGroup<Block> blockGroup, RegistryGroup<Item> itemGroup) { return simple(n, SofaBlock::new, b, modifier, blockGroup, itemGroup); }
+	private static CurtainBlock registerCurtain(String n, Block b) { return registerWithItem(n, CurtainBlock::new, BlockBehaviour.Properties.ofFullCopy(b).mapColor(b.defaultMapColor()), CurtainBlockItem::new, CURTAIN_BLOCKS, CURTAIN_ITEMS); }
+	private static CurtainBlock registerCurtain(String n, Block b, UnaryOperator<BlockBehaviour.Properties> modifier) { return registerWithItem(n, CurtainBlock::new, modifier.apply(BlockBehaviour.Properties.ofFullCopy(b).mapColor(b.defaultMapColor())), CurtainBlockItem::new, CURTAIN_BLOCKS, CURTAIN_ITEMS); }
+	private static TableLampBlock registerTableLamp(String n, Block b) { return registerWithItem(n, TableLampBlock::new, BlockBehaviour.Properties.ofFullCopy(b).mapColor(b.defaultMapColor()), TableLampBlockItem::new, TABLE_LAMP_BLOCKS, TABLE_LAMP_ITEMS); }
+	private static TableLampBlock registerTableLamp(String n, Block b, UnaryOperator<BlockBehaviour.Properties> modifier) { return registerWithItem(n, TableLampBlock::new, modifier.apply(BlockBehaviour.Properties.ofFullCopy(b).mapColor(b.defaultMapColor())), TableLampBlockItem::new, TABLE_LAMP_BLOCKS, TABLE_LAMP_ITEMS); }
 	private static CeilingLampBlock registerCeilingLamp(String n, Block b) { return simple(n, CeilingLampBlock::new, b, WOODEN_CEILING_LAMP_BLOCKS, WOODEN_CEILING_LAMP_ITEMS); }
 	private static CeilingLampBlock registerCeilingLamp(String n, Block b, UnaryOperator<BlockBehaviour.Properties> modifier) { return simple(n, CeilingLampBlock::new, b, modifier, WOODEN_CEILING_LAMP_BLOCKS, WOODEN_CEILING_LAMP_ITEMS); }
 	private static DrawerBlock registerDrawer(String n, Block b) { return simple(n, DrawerBlock::new, b, DRAWER_BLOCKS, DRAWER_ITEMS); }
@@ -753,10 +775,10 @@ public final class UFObjects {
 	private static IronBeamBlock registerIronBeam(String n, UnaryOperator<BlockBehaviour.Properties> modifier) { return simple(n, IronBeamBlock::new, Blocks.IRON_BLOCK, modifier, BEAM_BLOCKS, BEAM_ITEMS); }
 	private static DecoratedIronBeamBlock registerDecoratedIronBeam(String n) { return simple(n, DecoratedIronBeamBlock::new, Blocks.IRON_BLOCK, BEAM_BLOCKS, BEAM_ITEMS); }
 	private static DecoratedIronBeamBlock registerDecoratedIronBeam(String n, UnaryOperator<BlockBehaviour.Properties> modifier) { return simple(n, DecoratedIronBeamBlock::new, Blocks.IRON_BLOCK, modifier, BEAM_BLOCKS, BEAM_ITEMS); }
-	private static FloorLampDecorationBatBlock registerFloorLampDecorationBatBlock(String n) { return simple(n, FloorLampDecorationBatBlock::new, Blocks.DIRT, FLOOR_LAMP_BLOCKS, FLOOR_LAMP_ITEMS); }
-	private static FloorLampDecorationBatBlock registerFloorLampDecorationBatBlock(String n, UnaryOperator<BlockBehaviour.Properties> modifier) { return simple(n, FloorLampDecorationBatBlock::new, Blocks.DIRT, modifier, FLOOR_LAMP_BLOCKS, FLOOR_LAMP_ITEMS); }
-	private static FloorLampDecorationVillagerBlock registerFloorLampDecorationVillagerBlock(String n) { return simple(n, FloorLampDecorationVillagerBlock::new, Blocks.DIRT, FLOOR_LAMP_BLOCKS, FLOOR_LAMP_ITEMS); }
-	private static FloorLampDecorationVillagerBlock registerFloorLampDecorationVillagerBlock(String n, UnaryOperator<BlockBehaviour.Properties> modifier) { return simple(n, FloorLampDecorationVillagerBlock::new, Blocks.DIRT, modifier, FLOOR_LAMP_BLOCKS, FLOOR_LAMP_ITEMS); }
+	private static FloorLampDecorationBatBlock registerFloorLampDecorationBatBlock(String n) { return registerWithItem(n, FloorLampDecorationBatBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.DIRT).mapColor(Blocks.DIRT.defaultMapColor()), FloorLampDecorationBlockItem::new, FLOOR_LAMP_BLOCKS, FLOOR_LAMP_ITEMS); }
+	private static FloorLampDecorationBatBlock registerFloorLampDecorationBatBlock(String n, UnaryOperator<BlockBehaviour.Properties> modifier) { return registerWithItem(n, FloorLampDecorationBatBlock::new, modifier.apply(BlockBehaviour.Properties.ofFullCopy(Blocks.DIRT).mapColor(Blocks.DIRT.defaultMapColor())), FloorLampDecorationBlockItem::new, FLOOR_LAMP_BLOCKS, FLOOR_LAMP_ITEMS); }
+	private static FloorLampDecorationVillagerBlock registerFloorLampDecorationVillagerBlock(String n) { return registerWithItem(n, FloorLampDecorationVillagerBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.DIRT).mapColor(Blocks.DIRT.defaultMapColor()), FloorLampDecorationBlockItem::new, FLOOR_LAMP_BLOCKS, FLOOR_LAMP_ITEMS); }
+	private static FloorLampDecorationVillagerBlock registerFloorLampDecorationVillagerBlock(String n, UnaryOperator<BlockBehaviour.Properties> modifier) { return registerWithItem(n, FloorLampDecorationVillagerBlock::new, modifier.apply(BlockBehaviour.Properties.ofFullCopy(Blocks.DIRT).mapColor(Blocks.DIRT.defaultMapColor())), FloorLampDecorationBlockItem::new, FLOOR_LAMP_BLOCKS, FLOOR_LAMP_ITEMS); }
 	private static IronLampBlock registerIronLampBlock(String n) { return simple(n, IronLampBlock::new, Blocks.DIRT, LAMP_BLOCKS, LAMP_ITEMS); }
 	private static IronLampBlock registerIronLampBlock(String n, UnaryOperator<BlockBehaviour.Properties> modifier) { return simple(n, IronLampBlock::new, Blocks.DIRT, modifier, LAMP_BLOCKS, LAMP_ITEMS); }
 	private static SphereLampBlock registerSphereLampBlock(String n) { return simple(n, SphereLampBlock::new, Blocks.GLASS, LAMP_BLOCKS, LAMP_ITEMS); }
@@ -815,8 +837,8 @@ public final class UFObjects {
 	private static WoodenHangingPotBlock registerWoodenHangingPotBlock(String n, UnaryOperator<BlockBehaviour.Properties> modifier) { return registerWithItem(n, WoodenHangingPotBlock::new, modifier.apply(BlockBehaviour.Properties.ofFullCopy(Blocks.DECORATED_POT).mapColor(Blocks.DECORATED_POT.defaultMapColor())), HangingPotBlockItem::new, POT_BLOCKS, POT_ITEMS); }
 	private static PosterBlock registerPosterBlock(String n) { return simple(n, PosterBlock::new, Blocks.DIRT, PROPS_BLOCKS, PROPS_ITEMS); }
 	private static PosterBlock registerPosterBlock(String n, UnaryOperator<BlockBehaviour.Properties> modifier) { return simple(n, PosterBlock::new, Blocks.DIRT, modifier, PROPS_BLOCKS, PROPS_ITEMS); }
-	private static TrashBlock registerTrashBlock(String n) { return simple(n, TrashBlock::new, Blocks.DIRT, PROPS_BLOCKS, PROPS_ITEMS); }
-	private static TrashBlock registerTrashBlock(String n, UnaryOperator<BlockBehaviour.Properties> modifier) { return simple(n, TrashBlock::new, Blocks.DIRT, modifier, PROPS_BLOCKS, PROPS_ITEMS); }
+	private static TrashBlock registerTrashBlock(String n, Block b) { return simple(n, TrashBlock::new, b, TRASH_BLOCKS, TRASH_ITEMS); }
+	private static TrashBlock registerTrashBlock(String n, Block b, UnaryOperator<BlockBehaviour.Properties> modifier) { return simple(n, TrashBlock::new, b, modifier, TRASH_BLOCKS, TRASH_ITEMS); }
 	private static FireHydrantBlock registerFireHydrantBlock(String n) { return simple(n, FireHydrantBlock::new, Blocks.DIRT, FIRE_HYDRANT_BLOCKS, FIRE_HYDRANT_ITEMS); }
 	private static FireHydrantBlock registerFireHydrantBlock(String n, UnaryOperator<BlockBehaviour.Properties> modifier) { return simple(n, FireHydrantBlock::new, Blocks.DIRT, modifier, FIRE_HYDRANT_BLOCKS, FIRE_HYDRANT_ITEMS); }
 	private static ManholeBlock registerManholeBlock(String n) { return simple(n, ManholeBlock::new, Blocks.DIRT, PROPS_BLOCKS, PROPS_ITEMS); }
@@ -825,12 +847,14 @@ public final class UFObjects {
 	private static ToolboxBlock registerToolboxBlock(String n, UnaryOperator<BlockBehaviour.Properties> modifier) { return simple(n, ToolboxBlock::new, Blocks.DIRT, modifier, PROPS_BLOCKS, PROPS_ITEMS); }
 	private static BarrierBlock registerBarrierBlock(String n) { return simple(n, BarrierBlock::new, Blocks.DIRT, BARRIER_BLOCKS, BARRIER_ITEMS); }
 	private static BarrierBlock registerBarrierBlock(String n, UnaryOperator<BlockBehaviour.Properties> modifier) { return simple(n, BarrierBlock::new, Blocks.DIRT, modifier, BARRIER_BLOCKS, BARRIER_ITEMS); }
-	private static BlackboardMenuBlock registerBlackboardMenuBlock(String n) { return simple(n, BlackboardMenuBlock::new, Blocks.DIRT, BARRIER_BLOCKS, BARRIER_ITEMS); }
-	private static BlackboardMenuBlock registerBlackboardMenuBlock(String n, UnaryOperator<BlockBehaviour.Properties> modifier) { return simple(n, BlackboardMenuBlock::new, Blocks.DIRT, modifier, BARRIER_BLOCKS, BARRIER_ITEMS); }
-	private static WallClockBlock registerWallClockBlock(String n) { return simple(n, WallClockBlock::new, Blocks.DIRT, PROPS_BLOCKS, PROPS_ITEMS); }
-	private static WallClockBlock registerWallClockBlock(String n, UnaryOperator<BlockBehaviour.Properties> modifier) { return simple(n, WallClockBlock::new, Blocks.DIRT, modifier, PROPS_BLOCKS, PROPS_ITEMS); }
-	private static TableLampBlock registerFloorLampBlock(String n) { return simple(n, TableLampBlock::new, Blocks.OAK_PLANKS, TABLE_LAMP_BLOCKS, TABLE_LAMP_ITEMS); }
-	private static TableLampBlock registerFloorLampBlock(String n, UnaryOperator<BlockBehaviour.Properties> modifier) { return simple(n, TableLampBlock::new, Blocks.OAK_PLANKS, modifier, TABLE_LAMP_BLOCKS, TABLE_LAMP_ITEMS); }
+	private static BarrierBlock registerWoodenBarrier(String n, Block b) { return simple(n, BarrierBlock::new, b, WOODEN_BARRIER_BLOCKS, WOODEN_BARRIER_ITEMS); }
+	private static BarrierBlock registerWoodenBarrier(String n, Block b, UnaryOperator<BlockBehaviour.Properties> modifier) { return simple(n, BarrierBlock::new, b, modifier, WOODEN_BARRIER_BLOCKS, WOODEN_BARRIER_ITEMS); }
+	private static BlackboardMenuBlock registerBlackboardMenuBlock(String n) { return simple(n, BlackboardMenuBlock::new, Blocks.DIRT, PROPS_BLOCKS, PROPS_ITEMS); }
+	private static BlackboardMenuBlock registerBlackboardMenuBlock(String n, UnaryOperator<BlockBehaviour.Properties> modifier) { return simple(n, BlackboardMenuBlock::new, Blocks.DIRT, modifier, PROPS_BLOCKS, PROPS_ITEMS); }
+	private static WallClockBlock registerWallClockBlock(String n, Block b) { return simple(n, WallClockBlock::new, b, CLOCK_BLOCKS, CLOCK_ITEMS); }
+	private static WallClockBlock registerWallClockBlock(String n, Block b, UnaryOperator<BlockBehaviour.Properties> modifier) { return simple(n, WallClockBlock::new, b, modifier, CLOCK_BLOCKS, CLOCK_ITEMS); }
+	private static TableLampBlock registerFloorLampBlock(String n) { return registerTableLamp(n, Blocks.OAK_PLANKS); }
+	private static TableLampBlock registerFloorLampBlock(String n, UnaryOperator<BlockBehaviour.Properties> modifier) { return registerTableLamp(n, Blocks.OAK_PLANKS, modifier); }
 	private static PlushBlock registerPlushBlock(String n) { return simple(n, PlushBlock::new, Blocks.WHITE_WOOL, PLUSH_BLOCKS, PLUSH_ITEMS); }
 	private static PlushBlock registerPlushBlock(String n, UnaryOperator<BlockBehaviour.Properties> modifier) { return simple(n, PlushBlock::new, Blocks.WHITE_WOOL, modifier, PLUSH_BLOCKS, PLUSH_ITEMS); }
 	private static CatPlushBlock registerCatPlushBlock(String n) { return simple(n, CatPlushBlock::new, Blocks.WHITE_WOOL, PLUSH_BLOCKS, PLUSH_ITEMS); }

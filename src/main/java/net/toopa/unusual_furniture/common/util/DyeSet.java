@@ -1,5 +1,6 @@
 package net.toopa.unusual_furniture.common.util;
 
+import java.util.Map;
 import java.util.stream.Stream;
 
 import net.toopa.unusual_furniture.common.block.CurtainBlock;
@@ -8,18 +9,20 @@ import net.toopa.unusual_furniture.common.block.TableLampBlock;
 
 import net.minecraft.world.level.block.Block;
 
+/**
+ * @param sofas one sofa per wood, keyed by wood name (in {@code UFObjects.WOODS} order)
+ */
 public record DyeSet(
 		Block base,
-		SofaBlock sofa,
+		Map<String, SofaBlock> sofas,
 		CurtainBlock curtain,
 		TableLampBlock floorLamp
 ) {
 	public Stream<? extends Block> stream() {
 		return Stream.of(
-				base,
-				sofa,
-				curtain,
-				floorLamp
-		);
+				Stream.of(base),
+				sofas.values().stream(),
+				Stream.of(curtain, floorLamp)
+		).flatMap(s -> s);
 	}
 }

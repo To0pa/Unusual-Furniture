@@ -4,13 +4,16 @@ package net.toopa.unusual_furniture.neoforge;
 /*import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 import net.toopa.unusual_furniture.CommonAbstraction;
 import org.jetbrains.annotations.Nullable;
 
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.color.block.BlockColor;
 import net.minecraft.client.color.item.ItemColor;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -21,7 +24,11 @@ import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ItemLike;
@@ -34,7 +41,11 @@ import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 public record NeoCommonAbstraction(List<Consumer<IEventBus>> lateActions) implements CommonAbstraction {
 	public static @Nullable IEventBus EVENT_BUS = null;
@@ -91,6 +102,29 @@ public record NeoCommonAbstraction(List<Consumer<IEventBus>> lateActions) implem
 				e.registerLayerDefinition(modelLayer, provider::createModelData);
 			});
 		});
+	}
+
+	@Override
+	public void registerHudRenderer(ResourceLocation id, BiConsumer<GuiGraphics, DeltaTracker> renderer) {
+		addLateAction(bus -> {
+			bus.addListener(RegisterGuiLayersEvent.class, e -> {
+				e.registerAbove(VanillaGuiLayers.CROSSHAIR, id, renderer::accept);
+			});
+		});
+	}
+
+	@Override
+	public <T extends CustomPacketPayload> void registerServerboundPayload(CustomPacketPayload.Type<T> type, StreamCodec<RegistryFriendlyByteBuf, T> codec, BiConsumer<T, ServerPlayer> handler) {
+		addLateAction(bus -> {
+			bus.addListener(RegisterPayloadHandlersEvent.class, e -> {
+				e.registrar("1").playToServer(type, codec, (payload, context) -> handler.accept(payload, (ServerPlayer) context.player()));
+			});
+		});
+	}
+
+	@Override
+	public void sendToServer(CustomPacketPayload payload) {
+		PacketDistributor.sendToServer(payload);
 	}
 
 	@Override

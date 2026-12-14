@@ -12,6 +12,7 @@
     "BushBlockMixin"
   ],
   "client": [
-    "CreativeModeInventoryScreenMixin"
+    "CreativeModeInventoryScreenMixin",
+    "MouseHandlerMixin"
   ]
 }

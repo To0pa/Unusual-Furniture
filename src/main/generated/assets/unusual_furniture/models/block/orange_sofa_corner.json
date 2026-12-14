@@ -1,7 +1,0 @@
-{
-  "parent": "unusual_furniture:custom/sofa_corner",
-  "textures": {
-    "0": "unusual_furniture:block/orange_sofa",
-    "particle": "unusual_furniture:block/carved_oak"
-  }
-}

@@ -19,6 +19,11 @@ public final class UFRegistryAliases {
 			"mangrove", "cherry", "bamboo", "crimson", "warped"
 	);
 
+	private static final List<String> DYES = List.of(
+			"white", "light_gray", "gray", "black", "brown", "red", "orange", "yellow",
+			"lime", "green", "cyan", "light_blue", "blue", "purple", "magenta", "pink"
+	);
+
 	private static final Map<String, String> BLOCK_ALIASES = blockAliases();
 	private static final Map<String, String> ITEM_ALIASES = itemAliases();
 
@@ -46,6 +51,11 @@ public final class UFRegistryAliases {
 		}
 		alias(aliases, "copper_celling_lamp", "copper_ceiling_lamp");
 
+		// Sofas used to exist per colour only, with oak legs
+		for (String dye : DYES) {
+			alias(aliases, dye + "_sofa", "oak_" + dye + "_sofa");
+		}
+
 		alias(aliases, "wall_tropical_plant", "tropical_plant_wall");
 		alias(aliases, "wall_mushroom_patch", "mushroom_patch_wall");
 
@@ -71,6 +81,9 @@ public final class UFRegistryAliases {
 		alias(aliases, "iron_lamp", "street_lantern");
 		alias(aliases, "sphere_lamp", "sphere_lantern");
 		alias(aliases, "rakes", "rake");
+		alias(aliases, "wooden_barrier", "spruce_barrier");
+		alias(aliases, "trash", "spruce_trash");
+		alias(aliases, "wooden_clock", "spruce_clock");
 
 		return Map.copyOf(aliases);
 	}

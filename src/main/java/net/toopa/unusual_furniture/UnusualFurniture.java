@@ -1,5 +1,6 @@
 package net.toopa.unusual_furniture;
 
+import net.toopa.unusual_furniture.common.network.UFNetworking;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -10,6 +11,7 @@ public class UnusualFurniture {
 
 	public static void init() {
 		LOG.info("Initializing {} on {}", MOD_ID, CommonAbstraction.INSTANCE.loader());
+		UFNetworking.init();
 	}
 
 }

@@ -110,11 +110,14 @@ public class UFModelProvider extends FabricModelProvider {
 							.put(TextureSlot.PARTICLE, carvedParticle(reLo, "_stool")));
 		});
 		UFObjects.SOFA_BLOCKS.forEachEntry((block, reLo) -> {
+			WoodSet woodSet = UFObjects.getWoodSet(block);
+			if (woodSet == null) throw new AssertionError("WoodSet is null");
+			ResourceLocation particle = TextureMapping.getBlockTexture(woodSet.plank());
 			registerSofa(blockModelGenerators, block,
 					new TextureMapping().put(SLOT_0, TextureMapping.getBlockTexture(block))
-							.put(TextureSlot.PARTICLE, UnusualFurniture.id("block/carved_oak")),
+							.put(TextureSlot.PARTICLE, particle),
 					new TextureMapping().put(SLOT_1, TextureMapping.getBlockTexture(block))
-							.put(TextureSlot.PARTICLE, UnusualFurniture.id("block/carved_oak")));
+							.put(TextureSlot.PARTICLE, particle));
 		});
 		UFObjects.CEILING_LAMP_BLOCKS.forEachEntry((block, reLo) -> {
 			ResourceLocation particle = UFObjects.getWoodSet(block) != null
@@ -159,7 +162,11 @@ public class UFModelProvider extends FabricModelProvider {
 			if (dyeSet == null) throw new AssertionError("DyeSet is null");
 			Block wool = dyeSet.base();
 			registerFloorLamp(blockModelGenerators, block,
+					// Unlit: same texture with a grey bulb
+					new TextureMapping().put(SLOT_2, TextureMapping.getBlockTexture(block, "_off"))
+							.put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(wool)),
 					new TextureMapping().put(SLOT_2, TextureMapping.getBlockTexture(block))
+							.put(SLOT_1, UnusualFurniture.id("block/light"))
 							.put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(wool)));
 		});
 		UFObjects.SHELF_BLOCKS.forEachEntry((block, reLo) -> {
@@ -344,9 +351,13 @@ public class UFModelProvider extends FabricModelProvider {
 						.put(TextureSlot.PARTICLE, UnusualFurniture.id("block/poster6")),
 				new TextureMapping().put(SLOT_0, UnusualFurniture.id("block/poster7"))
 						.put(TextureSlot.PARTICLE, UnusualFurniture.id("block/poster7")));
-		registerTrash(blockModelGenerators, UFObjects.TRASH,
-				new TextureMapping().put(SLOT_0, UnusualFurniture.id("block/trash_can"))
-						.put(TextureSlot.PARTICLE, UnusualFurniture.id("block/carved_spruce_alternate")));
+		UFObjects.TRASH_BLOCKS.forEachEntry((block, reLo) -> {
+			WoodSet woodSet = UFObjects.getWoodSet(block);
+			if (woodSet == null) throw new AssertionError("WoodSet is null");
+			registerTrash(blockModelGenerators, block,
+					new TextureMapping().put(SLOT_0, TextureMapping.getBlockTexture(block))
+							.put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(woodSet.plank())));
+		});
 		registerFireHydrant(blockModelGenerators, UFObjects.FIRE_HYDRANT,
 				new TextureMapping().put(SLOT_0, TextureMapping.getBlockTexture(UFObjects.FIRE_HYDRANT))
 						.put(TextureSlot.PARTICLE, UnusualFurniture.id("block/metal_particle")));
@@ -369,15 +380,19 @@ public class UFModelProvider extends FabricModelProvider {
 		registerBarrier(blockModelGenerators, UFObjects.DANGER_BARRIER,
 				new TextureMapping().put(SLOT_1, TextureMapping.getBlockTexture(UFObjects.DANGER_BARRIER))
 						.put(TextureSlot.PARTICLE, UnusualFurniture.id("block/metal_particle")));
-		registerBarrier(blockModelGenerators, UFObjects.WOODEN_BARRIER,
-				new TextureMapping().put(SLOT_1, TextureMapping.getBlockTexture(UFObjects.WOODEN_BARRIER))
-						.put(TextureSlot.PARTICLE, UnusualFurniture.id("block/metal_particle")));
+		UFObjects.WOODEN_BARRIER_BLOCKS.forEachEntry((block, reLo) -> {
+			WoodSet woodSet = UFObjects.getWoodSet(block);
+			if (woodSet == null) throw new AssertionError("WoodSet is null");
+			registerBarrier(blockModelGenerators, block,
+					new TextureMapping().put(SLOT_1, TextureMapping.getBlockTexture(block))
+							.put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(woodSet.plank())));
+		});
 		registerMenu(blockModelGenerators, UFObjects.BLACKBOARD_MENU,
 				new TextureMapping().put(SLOT_0, TextureMapping.getBlockTexture(UFObjects.BLACKBOARD_MENU))
 						.put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(UFObjects.DECORATED_IRON_BEAM)));
-		registerWallClock(blockModelGenerators, UFObjects.WOODEN_CLOCK,
-				new TextureMapping().put(SLOT_0, UnusualFurniture.id("block/clock"))
-						.put(TextureSlot.PARTICLE, UnusualFurniture.id("block/clock")));
+		UFObjects.CLOCK_BLOCKS.forEachEntry((block, reLo) -> registerWallClock(blockModelGenerators, block,
+				new TextureMapping().put(SLOT_0, TextureMapping.getBlockTexture(block))
+						.put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(block))));
 //		registerFloorLamp(blockModelGenerators, UFObjects.SPRUCE_FLOOR_LAMP,
 //				new TextureMapping().put(SLOT_2, UnusualFurniture.id("block/table_lamp"))
 //						.put(TextureSlot.PARTICLE, UnusualFurniture.id("block/table_lamp")));
@@ -891,6 +906,11 @@ public class UFModelProvider extends FabricModelProvider {
 			Optional.of("_base"),
 			SLOT_2, TextureSlot.PARTICLE);
 
+	private static final ModelTemplate LAMP_BASE_ON = new ModelTemplate(
+			Optional.of(UnusualFurniture.id("custom/lamp_base_on")),
+			Optional.of("_base_on"),
+			SLOT_1, SLOT_2, TextureSlot.PARTICLE);
+
 	private static final ModelTemplate LAMP_DOWN = new ModelTemplate(
 			Optional.of(UnusualFurniture.id("custom/lamp_down")),
 			Optional.of("_down"),
@@ -905,6 +925,11 @@ public class UFModelProvider extends FabricModelProvider {
 			Optional.of(UnusualFurniture.id("custom/lamp_top")),
 			Optional.of("_top"),
 			SLOT_2, TextureSlot.PARTICLE);
+
+	private static final ModelTemplate LAMP_TOP_ON = new ModelTemplate(
+			Optional.of(UnusualFurniture.id("custom/lamp_top_on")),
+			Optional.of("_top_on"),
+			SLOT_1, SLOT_2, TextureSlot.PARTICLE);
 
 	private static final ModelTemplate CAT_PLUSH = new ModelTemplate(
 			Optional.of(UnusualFurniture.id("custom/cat_plush")),
@@ -1521,17 +1546,23 @@ public class UFModelProvider extends FabricModelProvider {
 		blockModelGenerators.delegateItemModel(block, model);
 	}
 
-	private void registerFloorLamp(BlockModelGenerators blockModelGenerators, Block block, TextureMapping tm) {
+	private void registerFloorLamp(BlockModelGenerators blockModelGenerators, Block block, TextureMapping tm, TextureMapping tmOn) {
 		ResourceLocation modelSingle = LAMP_BASE.create(block, tm, blockModelGenerators.modelOutput);
+		ResourceLocation modelSingleOn = LAMP_BASE_ON.create(block, tmOn, blockModelGenerators.modelOutput);
 		ResourceLocation modelTop = LAMP_TOP.create(block, tm, blockModelGenerators.modelOutput);
+		ResourceLocation modelTopOn = LAMP_TOP_ON.create(block, tmOn, blockModelGenerators.modelOutput);
 		ResourceLocation modelBottom = LAMP_DOWN.create(block, tm, blockModelGenerators.modelOutput);
 		ResourceLocation modelMiddle = LAMP_MIDDLE.create(block, tm, blockModelGenerators.modelOutput);
 
-		PropertyDispatch map = PropertyDispatch.property(TableLampBlock.SHAPE)
-				.select(FloorLampProperty.SINGLE, Variant.variant().with(VariantProperties.MODEL, modelSingle))
-				.select(FloorLampProperty.TOP, Variant.variant().with(VariantProperties.MODEL, modelTop))
-				.select(FloorLampProperty.BOTTOM, Variant.variant().with(VariantProperties.MODEL, modelBottom))
-				.select(FloorLampProperty.MIDDLE, Variant.variant().with(VariantProperties.MODEL, modelMiddle));
+		PropertyDispatch map = PropertyDispatch.properties(TableLampBlock.SHAPE, TableLampBlock.LIT)
+				.select(FloorLampProperty.SINGLE, false, Variant.variant().with(VariantProperties.MODEL, modelSingle))
+				.select(FloorLampProperty.SINGLE, true, Variant.variant().with(VariantProperties.MODEL, modelSingleOn))
+				.select(FloorLampProperty.TOP, false, Variant.variant().with(VariantProperties.MODEL, modelTop))
+				.select(FloorLampProperty.TOP, true, Variant.variant().with(VariantProperties.MODEL, modelTopOn))
+				.select(FloorLampProperty.BOTTOM, false, Variant.variant().with(VariantProperties.MODEL, modelBottom))
+				.select(FloorLampProperty.BOTTOM, true, Variant.variant().with(VariantProperties.MODEL, modelBottom))
+				.select(FloorLampProperty.MIDDLE, false, Variant.variant().with(VariantProperties.MODEL, modelMiddle))
+				.select(FloorLampProperty.MIDDLE, true, Variant.variant().with(VariantProperties.MODEL, modelMiddle));
 
 		blockModelGenerators.blockStateOutput
 				.accept(MultiVariantGenerator.multiVariant(block)

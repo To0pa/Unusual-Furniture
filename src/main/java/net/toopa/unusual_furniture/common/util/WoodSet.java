@@ -3,6 +3,9 @@ package net.toopa.unusual_furniture.common.util;
 import java.util.Objects;
 import java.util.stream.Stream;
 
+import net.toopa.unusual_furniture.common.block.BarrierBlock;
+import net.toopa.unusual_furniture.common.block.TrashBlock;
+import net.toopa.unusual_furniture.common.block.WallClockBlock;
 import net.toopa.unusual_furniture.common.block.BeamBlock;
 import net.toopa.unusual_furniture.common.block.BenchBlock;
 import net.toopa.unusual_furniture.common.block.CarvedPlanksBlock;
@@ -33,7 +36,10 @@ public record WoodSet(
 		CarvedPlanksBlock carved_planks,
 		OpenRiserStairBlock open_riser_stairs,
 		RailingBlock railing,
-		BeamBlock beam
+		BeamBlock beam,
+		BarrierBlock barrier,
+		TrashBlock trash,
+		WallClockBlock clock
 ) {
 	public Stream<? extends Block> stream() {
 		return Stream.of(
@@ -51,7 +57,10 @@ public record WoodSet(
 				carved_planks,
 				open_riser_stairs,
 				railing,
-				beam
+				beam,
+				barrier,
+				trash,
+				clock
 		).filter(Objects::nonNull);
 	}
 }

@@ -1,7 +1,17 @@
 {
   "values": [
     "#unusual_furniture:shelf",
-    "unusual_furniture:wooden_clock",
+    "unusual_furniture:oak_clock",
+    "unusual_furniture:spruce_clock",
+    "unusual_furniture:birch_clock",
+    "unusual_furniture:jungle_clock",
+    "unusual_furniture:acacia_clock",
+    "unusual_furniture:dark_oak_clock",
+    "unusual_furniture:mangrove_clock",
+    "unusual_furniture:cherry_clock",
+    "unusual_furniture:bamboo_clock",
+    "unusual_furniture:crimson_clock",
+    "unusual_furniture:warped_clock",
     "unusual_furniture:poster"
   ]
 }
