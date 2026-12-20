@@ -2,6 +2,7 @@ package net.toopa.unusual_furniture.neoforge;
 
 //? neoforge {
 /*import net.minecraft.core.registries.Registries;
+import net.minecraft.world.InteractionResult;
 
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.loading.FMLEnvironment;
@@ -75,7 +76,12 @@ public class NeoforgeEntrypoint {
 
 	@SubscribeEvent
 	static void onUseBlock(PlayerInteractEvent.RightClickBlock event) {
-		UFEventHandler.onBlockClick(event.getEntity(), event.getLevel(), event.getHand(), event.getHitVec());
+		InteractionResult result = UFEventHandler.onBlockClick(event.getEntity(), event.getLevel(), event.getHand(), event.getHitVec());
+		if (result != InteractionResult.PASS) {
+			// Like Fabric's UseBlockCallback: stop the block and the item from being used too
+			event.setCanceled(true);
+			event.setCancellationResult(result);
+		}
 	}
 
 	@SubscribeEvent

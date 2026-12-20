@@ -10,9 +10,9 @@
     }
   },
   "pattern": [
-    "aaa",
-    "b b",
-    "b b"
+    "aa",
+    "bb",
+    "bb"
   ],
   "result": {
     "count": 1,

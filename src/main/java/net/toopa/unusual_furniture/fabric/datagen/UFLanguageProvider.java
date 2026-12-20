@@ -3,6 +3,10 @@ package net.toopa.unusual_furniture.fabric.datagen;
 //? fabric {
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider;
+import net.toopa.unusual_furniture.common.item.FrostBagItem;
+import net.toopa.unusual_furniture.common.item.TableclothItem;
+import net.toopa.unusual_furniture.common.item.PlushItem;
+import net.toopa.unusual_furniture.common.reg.UFEntityTypes;
 import net.toopa.unusual_furniture.common.reg.UFObjects;
 
 import net.minecraft.core.HolderLookup;
@@ -35,16 +39,16 @@ public class UFLanguageProvider extends FabricLanguageProvider {
 		Map<String, String> creativeGroupNames = Map.ofEntries(
 				Map.entry("tables", "Tables"),
 				Map.entry("wooden_tables", "Wooden Tables"),
-				Map.entry("coffee_tables", "Coffee Tables"),
-				Map.entry("wooden_coffee_tables", "Wooden Coffee Tables"),
 				Map.entry("chairs", "Chairs"),
 				Map.entry("stools", "Stools"),
 				Map.entry("sofas", "Sofas"),
 				Map.entry("ceiling_lamps", "Ceiling Lamps"),
 				Map.entry("wooden_ceiling_lamps", "Wooden Ceiling Lamps"),
+				Map.entry("copper_ceiling_lamps", "Copper Ceiling Lamps"),
 				Map.entry("drawers", "Drawers"),
 				Map.entry("benches", "Benches"),
 				Map.entry("curtains", "Curtains"),
+				Map.entry("tablecloths", "Tablecloths"),
 				Map.entry("shelves", "Shelves"),
 				Map.entry("bags", "Bags"),
 				Map.entry("pots", "Pots"),
@@ -55,6 +59,7 @@ public class UFLanguageProvider extends FabricLanguageProvider {
 				Map.entry("clocks", "Clocks"),
 				Map.entry("table_lamps", "Table Lamps"),
 				Map.entry("plushes", "Plushes"),
+				Map.entry("blackboard_menus", "Blackboard Menus"),
 				Map.entry("graves", "Graves"),
 				Map.entry("carved_planks", "Carved Planks"),
 				Map.entry("open_riser_stairs", "Open Riser Stairs"),
@@ -74,11 +79,18 @@ public class UFLanguageProvider extends FabricLanguageProvider {
 		translationBuilder.add("gui.unusual_furniture.group.collapse", "Click to collapse");
 		translationBuilder.add("gui.unusual_furniture.placing.finish", "Click again to finish placing");
 		translationBuilder.add("gui.unusual_furniture.placing.arms", "Scroll to change the number of arms");
+		translationBuilder.add("gui.unusual_furniture.placing.position", "Scroll to change the position");
 		translationBuilder.add("gui.unusual_furniture.placing.not_enough", "Not enough items: %s needed, %s in inventory");
 
 		translationBuilder.add("gui.unusual_furniture.drawer_gui.label_inventory", "Drawer");
 
 		translationBuilder.add("subtitles.squeak", "squeak");
+
+		translationBuilder.add(UFEntityTypes.PLUSH, "Plush");
+		translationBuilder.add(UFEntityTypes.TABLE_ITEM, "Table Item");
+		translationBuilder.add(FrostBagItem.DESCRIPTION_KEY, "§7Right-click a block to cover it in frost, right-click it with an empty hand to scrape it off");
+		translationBuilder.add(TableclothItem.DESCRIPTION_KEY, "§7Right-click a table to cover it, right-click it with an empty hand to take it back");
+		translationBuilder.add(PlushItem.DESCRIPTION_KEY, "§7Sneak + right-click to rotate it once placed");
 
 		// These blocks intentionally share display names, so their names cannot be generated from the registry id.
 		Map<String, String> blockOverrides = Map.of(
@@ -114,8 +126,8 @@ public class UFLanguageProvider extends FabricLanguageProvider {
 				Map.entry("sphere_lantern", "§7Reacts to the day cycle"),
 				Map.entry("floor_lamp_decoration_bat", "§7Scroll while placing to change the number of arms"),
 				Map.entry("floor_lamp_decoration_villager", "§7Scroll while placing to change the number of arms"),
-				Map.entry("broom", "§7Right-click to change position"),
-				Map.entry("rake", "§7Right-click to change position"),
+				Map.entry("broom", "§7Scroll while placing to change the position"),
+				Map.entry("rake", "§7Scroll while placing to change the position"),
 				Map.entry("grave_broken", "§7Broken"),
 				Map.entry("grave_skeleton", "§7Skeleton"),
 				Map.entry("grave_creeper", "§7Creeper")
@@ -139,6 +151,9 @@ public class UFLanguageProvider extends FabricLanguageProvider {
 			String description = blockDescriptions.get(path);
 			if (description == null && path.endsWith("_table_lamp")) {
 				description = "§7Look up or down while placing to choose its height";
+			}
+			if (description == null && path.endsWith("_copper_ceiling_lamp")) {
+				description = "§7Right-click with a Wrench to toggle redstone mode";
 			}
 
 			if (description != null) {

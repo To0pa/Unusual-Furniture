@@ -31,6 +31,10 @@ public final class UFBlockTags {
 	public static final TagKey<Block> SITTABLE_BLOCKS = createTag("sittable_blocks");
 	public static final TagKey<Block> EMITS_DUST_PARTICLES = createTag("emits_dust_particles");
 	public static final TagKey<Block> POT_PLANTABLE = createTag("pot_plantable");
+	/** Blocks whose top holds items laid flat with a right-click (sneak to place blocks instead). */
+	public static final TagKey<Block> ALLOWS_PLACING_ITEMS = createTag("allows_placing_items");
+	/** Tables that take a tablecloth on their top. */
+	public static final TagKey<Block> TABLECLOTH_TABLES = createTag("tablecloth_tables");
 
 	public static final TagKey<Block> COMMON_WATER_BUCKETS = createTag("buckets/water");
 

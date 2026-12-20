@@ -1,23 +1,24 @@
 package net.toopa.unusual_furniture.common.block;
 
-import java.util.List;
 import java.util.Map;
 
 import com.mojang.serialization.MapCodec;
+import net.toopa.unusual_furniture.common.entity.PlushEntity;
 import net.toopa.unusual_furniture.common.reg.UFSoundEvents;
 import net.toopa.unusual_furniture.common.util.VoxelShapeUtils;
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -30,7 +31,13 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+/**
+ * Legacy plush block. Plushes are entities now ({@link PlushEntity}): the block stays registered so that
+ * worlds keep loading, and turns itself into a plush entity as soon as it ticks or is used.
+ */
 public class PlushBlock extends HorizontalDirectionalBlock {
+
+	private @Nullable Item item;
 
 	private static final MapCodec<PlushBlock> CODEC = simpleCodec(PlushBlock::new);
 	private static final VoxelShape DEFAULT_SHAPE = box(3.0F, 0.0F, 2.0F, 14.0F, 12.0F, 15.0F);
@@ -69,8 +76,70 @@ public class PlushBlock extends HorizontalDirectionalBlock {
 		level.playSound(null, pos, UFSoundEvents.SQUEAK, SoundSource.NEUTRAL, 0.2F, 1.0F);
 		if (level instanceof ServerLevel serverLevel) {
 			serverLevel.sendParticles(ParticleTypes.HEART, pos.getX() + (double) 0.5F, pos.getY() + (double) 1.0F, pos.getZ() + (double) 0.5F, 2, 0.2, 0.2, 0.2, 1.0F);
+			convertToEntity(state, serverLevel, pos);
 		}
 		return InteractionResult.SUCCESS;
+	}
+
+	/* --------------------------------------------------------------------- */
+	/* Conversion to the plush entity                                        */
+	/* --------------------------------------------------------------------- */
+
+	@Override
+	protected boolean isRandomlyTicking(BlockState state) {
+		return true;
+	}
+
+	@Override
+	protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+		convertToEntity(state, level, pos);
+	}
+
+	@Override
+	protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+		convertToEntity(state, level, pos);
+	}
+
+	@Override
+	protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+		super.onPlace(state, level, pos, oldState, movedByPiston);
+		// Placed by a command or a structure: convert right away
+		if (!oldState.is(state.getBlock())) {
+			level.scheduleTick(pos, this, 1);
+		}
+	}
+
+	@Override
+	protected void attack(BlockState state, Level level, BlockPos pos, Player player) {
+		if (level instanceof ServerLevel serverLevel) {
+			convertToEntity(state, serverLevel, pos);
+		}
+	}
+
+	/** Replaces the block with a plush entity holding the plush item, facing the same way. */
+	public static void convertToEntity(BlockState state, ServerLevel level, BlockPos pos) {
+		if (!(state.getBlock() instanceof PlushBlock block) || !level.getBlockState(pos).is(block)) {
+			return;
+		}
+		ItemStack stack = new ItemStack(block.asItem());
+		int rotation = PlushEntity.rotationFromFacing(state.getValue(FACING));
+
+		level.removeBlock(pos, false);
+
+		// Rest on what was under the block, so the plush does not float above slabs and the like
+		Double surface = PlushEntity.findSurface(level, pos);
+		double y = surface != null && surface > pos.getY() - 1 ? surface : pos.getY();
+		PlushEntity plush = new PlushEntity(level, pos.getX() + 0.5, y, pos.getZ() + 0.5, stack, rotation);
+		level.addFreshEntity(plush);
+	}
+
+	/** The plush item has the id of the block, but is not a block item. */
+	@Override
+	public Item asItem() {
+		if (item == null) {
+			item = BuiltInRegistries.ITEM.get(BuiltInRegistries.BLOCK.getKey(this));
+		}
+		return item;
 	}
 
 	@Override

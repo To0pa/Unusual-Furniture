@@ -1,7 +1,9 @@
 package net.toopa.unusual_furniture.common.reg;
 
 import net.toopa.unusual_furniture.common.UnusualFurniture;
+import net.toopa.unusual_furniture.common.entity.PlushEntity;
 import net.toopa.unusual_furniture.common.entity.SeatEntity;
+import net.toopa.unusual_furniture.common.entity.TableItemEntity;
 
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -21,6 +23,24 @@ public final class UFEntityTypes {
 					.fireImmune()
 					.noSummon()
 					.build("seat"));
+
+	public static final EntityType<PlushEntity> PLUSH = Registry.register(BuiltInRegistries.ENTITY_TYPE, UnusualFurniture.id("plush"),
+			EntityType.Builder.<PlushEntity>of(PlushEntity::new, MobCategory.MISC)
+					.sized(0.75f, 0.75f)
+					.clientTrackingRange(10)
+					.updateInterval(Integer.MAX_VALUE)
+					.fireImmune()
+					.build("plush"));
+
+	public static final EntityType<TableItemEntity> TABLE_ITEM = Registry.register(BuiltInRegistries.ENTITY_TYPE, UnusualFurniture.id("table_item"),
+			EntityType.Builder.<TableItemEntity>of(TableItemEntity::new, MobCategory.MISC)
+					// 6 pixels wide: a bit smaller than the drawn item (8)
+					.sized(0.375f, 0.0625f)
+					.clientTrackingRange(10)
+					.updateInterval(Integer.MAX_VALUE)
+					.fireImmune()
+					.noSummon()
+					.build("table_item"));
 
 	public static void init() {
 	}

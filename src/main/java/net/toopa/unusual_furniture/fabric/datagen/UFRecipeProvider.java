@@ -8,6 +8,8 @@ import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
 import net.fabricmc.fabric.mixin.content.registry.AxeItemAccessor;
 
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.data.BlockFamilies;
 import net.minecraft.data.BlockFamily;
 import net.minecraft.data.recipes.RecipeCategory;
@@ -44,37 +46,8 @@ public class UFRecipeProvider extends FabricRecipeProvider {
 				.unlockedBy(getHasName(Items.IRON_NUGGET), has(Items.IRON_NUGGET))
 				.save(exporter);
 
+		// The legacy tables have no recipe
 		UFObjects.WOODEN_TABLE_BLOCKS.forEachEntry((block, reLo) -> {
-			WoodSet woodSet = UFObjects.getWoodSet(block);
-			if (woodSet == null) throw new AssertionError("WoodSet is null");
-			var plankSlab = BlockFamilies.getAllFamilies()
-					.filter(f -> f.getBaseBlock() == woodSet.plank())
-					.findFirst()
-					.orElseThrow()
-					.get(BlockFamily.Variant.SLAB);
-			var strippedLog = AxeItemAccessor.getStrippedBlocks().get(woodSet.log());
-			ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, block)
-					.pattern("aaa")
-					.pattern("b b")
-					.pattern("b b")
-					.define('a', plankSlab)
-					.define('b', strippedLog)
-					.unlockedBy(getHasName(strippedLog), has(strippedLog))
-					.unlockedBy(getHasName(plankSlab), has(plankSlab))
-					.save(exporter);
-		});
-
-		ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, UFObjects.INDUSTRIAL_TABLE)
-				.pattern("aaa")
-				.pattern(" a ")
-				.pattern(" b ")
-				.define('a', Items.IRON_NUGGET)
-				.define('b', Items.IRON_INGOT)
-				.unlockedBy(getHasName(Items.IRON_NUGGET), has(Items.IRON_NUGGET))
-				.unlockedBy(getHasName(Items.IRON_INGOT), has(Items.IRON_INGOT))
-				.save(exporter);
-
-		UFObjects.WOODEN_COFFEE_TABLE_BLOCKS.forEachEntry((block, reLo) -> {
 			WoodSet woodSet = UFObjects.getWoodSet(block);
 			if (woodSet == null) throw new AssertionError("WoodSet is null");
 			var plankSlab = BlockFamilies.getAllFamilies()
@@ -94,7 +67,7 @@ public class UFRecipeProvider extends FabricRecipeProvider {
 					.save(exporter);
 		});
 
-		ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, UFObjects.INDUSTRIAL_COFFEE_TABLE)
+		ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, UFObjects.COFFEE_TABLE)
 				.pattern("aaa")
 				.pattern(" b ")
 				.define('a', Items.IRON_NUGGET)
@@ -180,6 +153,15 @@ public class UFRecipeProvider extends FabricRecipeProvider {
 				.unlockedBy(getHasName(Items.TORCH), has(Items.TORCH))
 				.unlockedBy(getHasName(Items.COPPER_INGOT), has(Items.COPPER_INGOT))
 				.save(exporter);
+
+		// Waxing with honeycomb, like the vanilla copper blocks
+		UFObjects.COPPER_WAXING.forEach((unwaxed, waxed) ->
+				ShapelessRecipeBuilder.shapeless(RecipeCategory.DECORATIONS, waxed)
+						.requires(unwaxed)
+						.requires(Items.HONEYCOMB)
+						.group(getItemName(waxed))
+						.unlockedBy(getHasName(unwaxed), has(unwaxed))
+						.save(exporter, getConversionRecipeName(waxed, Items.HONEYCOMB)));
 
 		UFObjects.DRAWER_BLOCKS.forEachEntry((block, reLo) -> {
 			WoodSet woodSet = UFObjects.getWoodSet(block);
@@ -268,6 +250,20 @@ public class UFRecipeProvider extends FabricRecipeProvider {
 				.requires(Items.COBBLESTONE)
 				.unlockedBy(getHasName(Items.COBBLESTONE), has(Items.COBBLESTONE))
 				.save(exporter);
+
+		ShapelessRecipeBuilder.shapeless(RecipeCategory.DECORATIONS, UFObjects.FROST_BAG)
+				.requires(Items.SNOWBALL)
+				.unlockedBy(getHasName(Items.SNOWBALL), has(Items.SNOWBALL))
+				.save(exporter);
+
+		// Two carpets of the same colour
+		UFObjects.TABLECLOTHS.forEach((color, tablecloth) -> {
+			var carpet = BuiltInRegistries.ITEM.get(ResourceLocation.withDefaultNamespace(color.getName() + "_carpet"));
+			ShapelessRecipeBuilder.shapeless(RecipeCategory.DECORATIONS, tablecloth)
+					.requires(carpet, 2)
+					.unlockedBy(getHasName(carpet), has(carpet))
+					.save(exporter);
+		});
 
 		ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, UFObjects.GREEK_POT)
 				.pattern(" a ")
@@ -491,17 +487,26 @@ public class UFRecipeProvider extends FabricRecipeProvider {
 					.save(exporter);
 		});
 
-		ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, UFObjects.BLACKBOARD_MENU)
-				.pattern("aba")
-				.pattern("cbc")
-				.pattern("c c")
-				.define('a', UFObjects.SCREW)
-				.define('b', Items.COBBLED_DEEPSLATE_SLAB)
-				.define('c', Items.STICK)
-				.unlockedBy(getHasName(UFObjects.SCREW), has(UFObjects.SCREW))
-				.unlockedBy(getHasName(Items.COBBLED_DEEPSLATE_SLAB), has(Items.COBBLED_DEEPSLATE_SLAB))
-				.unlockedBy(getHasName(Items.STICK), has(Items.STICK))
-				.save(exporter);
+		UFObjects.BLACKBOARD_MENU_BLOCKS.forEachEntry((block, reLo) -> {
+			WoodSet woodSet = UFObjects.getWoodSet(block);
+			if (woodSet == null) throw new AssertionError("WoodSet is null");
+			var plankSlab = BlockFamilies.getAllFamilies()
+					.filter(f -> f.getBaseBlock() == woodSet.plank())
+					.findFirst()
+					.orElseThrow()
+					.get(BlockFamily.Variant.SLAB);
+			ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, block)
+					.pattern("aba")
+					.pattern("cbc")
+					.pattern("c c")
+					.define('a', UFObjects.SCREW)
+					.define('b', Items.COBBLED_DEEPSLATE_SLAB)
+					.define('c', plankSlab)
+					.unlockedBy(getHasName(UFObjects.SCREW), has(UFObjects.SCREW))
+					.unlockedBy(getHasName(Items.COBBLED_DEEPSLATE_SLAB), has(Items.COBBLED_DEEPSLATE_SLAB))
+					.unlockedBy(getHasName(plankSlab), has(plankSlab))
+					.save(exporter);
+		});
 
 		UFObjects.CLOCK_BLOCKS.forEachEntry((block, reLo) -> {
 			WoodSet woodSet = UFObjects.getWoodSet(block);

@@ -1,19 +1,976 @@
 {
-  "variants": {
-    "facing=east": {
-      "model": "unusual_furniture:block/crimson_table",
-      "y": 90
+  "multipart": [
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_0"
+      },
+      "when": {
+        "east": "false",
+        "north": "false",
+        "north_east": "false",
+        "north_west": "false",
+        "south": "false",
+        "south_east": "false",
+        "south_west": "false",
+        "west": "false"
+      }
     },
-    "facing=north": {
-      "model": "unusual_furniture:block/crimson_table"
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_2"
+      },
+      "when": {
+        "east": "false",
+        "north": "true",
+        "north_east": "false",
+        "north_west": "false",
+        "south": "false",
+        "south_east": "false",
+        "south_west": "false",
+        "west": "false"
+      }
     },
-    "facing=south": {
-      "model": "unusual_furniture:block/crimson_table",
-      "y": 180
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_8"
+      },
+      "when": {
+        "east": "true",
+        "north": "false",
+        "north_east": "false",
+        "north_west": "false",
+        "south": "false",
+        "south_east": "false",
+        "south_west": "false",
+        "west": "false"
+      }
     },
-    "facing=west": {
-      "model": "unusual_furniture:block/crimson_table",
-      "y": 270
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_10"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "false",
+        "north_west": "false",
+        "south": "false",
+        "south_east": "false",
+        "south_west": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_1"
+      },
+      "when": {
+        "east": "false",
+        "north": "false",
+        "north_east": "false",
+        "north_west": "false",
+        "south": "true",
+        "south_east": "false",
+        "south_west": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_3"
+      },
+      "when": {
+        "east": "false",
+        "north": "true",
+        "north_east": "false",
+        "north_west": "false",
+        "south": "true",
+        "south_east": "false",
+        "south_west": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_9"
+      },
+      "when": {
+        "east": "true",
+        "north": "false",
+        "north_east": "false",
+        "north_west": "false",
+        "south": "true",
+        "south_east": "false",
+        "south_west": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_11"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "false",
+        "north_west": "false",
+        "south": "true",
+        "south_east": "false",
+        "south_west": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_16"
+      },
+      "when": {
+        "east": "false",
+        "north": "false",
+        "north_east": "false",
+        "north_west": "false",
+        "south": "false",
+        "south_east": "false",
+        "south_west": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_18"
+      },
+      "when": {
+        "east": "false",
+        "north": "true",
+        "north_east": "false",
+        "north_west": "false",
+        "south": "false",
+        "south_east": "false",
+        "south_west": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_24"
+      },
+      "when": {
+        "east": "true",
+        "north": "false",
+        "north_east": "false",
+        "north_west": "false",
+        "south": "false",
+        "south_east": "false",
+        "south_west": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_26"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "false",
+        "north_west": "false",
+        "south": "false",
+        "south_east": "false",
+        "south_west": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_17"
+      },
+      "when": {
+        "east": "false",
+        "north": "false",
+        "north_east": "false",
+        "north_west": "false",
+        "south": "true",
+        "south_east": "false",
+        "south_west": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_19"
+      },
+      "when": {
+        "east": "false",
+        "north": "true",
+        "north_east": "false",
+        "north_west": "false",
+        "south": "true",
+        "south_east": "false",
+        "south_west": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_25"
+      },
+      "when": {
+        "east": "true",
+        "north": "false",
+        "north_east": "false",
+        "north_west": "false",
+        "south": "true",
+        "south_east": "false",
+        "south_west": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_27"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "false",
+        "north_west": "false",
+        "south": "true",
+        "south_east": "false",
+        "south_west": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_13"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "true",
+        "north_west": "false",
+        "south": "false",
+        "south_east": "false",
+        "south_west": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_32"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "true",
+        "north_west": "false",
+        "south": "true",
+        "south_east": "false",
+        "south_west": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_56"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "true",
+        "north_west": "false",
+        "south": "false",
+        "south_east": "false",
+        "south_west": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_35"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "true",
+        "north_west": "false",
+        "south": "true",
+        "south_east": "false",
+        "south_west": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_21"
+      },
+      "when": {
+        "east": "false",
+        "north": "true",
+        "north_east": "false",
+        "north_west": "true",
+        "south": "false",
+        "south_east": "false",
+        "south_west": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_57"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "false",
+        "north_west": "true",
+        "south": "false",
+        "south_east": "false",
+        "south_west": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_40"
+      },
+      "when": {
+        "east": "false",
+        "north": "true",
+        "north_east": "false",
+        "north_west": "true",
+        "south": "true",
+        "south_east": "false",
+        "south_west": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_43"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "false",
+        "north_west": "true",
+        "south": "true",
+        "south_east": "false",
+        "south_west": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_58"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "true",
+        "north_west": "true",
+        "south": "false",
+        "south_east": "false",
+        "south_west": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_51"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "true",
+        "north_west": "true",
+        "south": "true",
+        "south_east": "false",
+        "south_west": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_12"
+      },
+      "when": {
+        "east": "true",
+        "north": "false",
+        "north_east": "false",
+        "north_west": "false",
+        "south": "true",
+        "south_east": "true",
+        "south_west": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_33"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "false",
+        "north_west": "false",
+        "south": "true",
+        "south_east": "true",
+        "south_west": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_48"
+      },
+      "when": {
+        "east": "true",
+        "north": "false",
+        "north_east": "false",
+        "north_west": "false",
+        "south": "true",
+        "south_east": "true",
+        "south_west": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_29"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "false",
+        "north_west": "false",
+        "south": "true",
+        "south_east": "true",
+        "south_west": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_34"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "true",
+        "north_west": "false",
+        "south": "true",
+        "south_east": "true",
+        "south_west": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_37"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "true",
+        "north_west": "false",
+        "south": "true",
+        "south_east": "true",
+        "south_west": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_45"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "false",
+        "north_west": "true",
+        "south": "true",
+        "south_east": "true",
+        "south_west": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_53"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "true",
+        "north_west": "true",
+        "south": "true",
+        "south_east": "true",
+        "south_west": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_20"
+      },
+      "when": {
+        "east": "false",
+        "north": "false",
+        "north_east": "false",
+        "north_west": "false",
+        "south": "true",
+        "south_east": "false",
+        "south_west": "true",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_41"
+      },
+      "when": {
+        "east": "false",
+        "north": "true",
+        "north_east": "false",
+        "north_west": "false",
+        "south": "true",
+        "south_east": "false",
+        "south_west": "true",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_49"
+      },
+      "when": {
+        "east": "true",
+        "north": "false",
+        "north_east": "false",
+        "north_west": "false",
+        "south": "true",
+        "south_east": "false",
+        "south_west": "true",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_28"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "false",
+        "north_west": "false",
+        "south": "true",
+        "south_east": "false",
+        "south_west": "true",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_36"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "true",
+        "north_west": "false",
+        "south": "true",
+        "south_east": "false",
+        "south_west": "true",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_42"
+      },
+      "when": {
+        "east": "false",
+        "north": "true",
+        "north_east": "false",
+        "north_west": "true",
+        "south": "true",
+        "south_east": "false",
+        "south_west": "true",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_44"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "false",
+        "north_west": "true",
+        "south": "true",
+        "south_east": "false",
+        "south_west": "true",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_52"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "true",
+        "north_west": "true",
+        "south": "true",
+        "south_east": "false",
+        "south_west": "true",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_50"
+      },
+      "when": {
+        "east": "true",
+        "north": "false",
+        "north_east": "false",
+        "north_west": "false",
+        "south": "true",
+        "south_east": "true",
+        "south_west": "true",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_30"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "false",
+        "north_west": "false",
+        "south": "true",
+        "south_east": "true",
+        "south_west": "true",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_38"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "true",
+        "north_west": "false",
+        "south": "true",
+        "south_east": "true",
+        "south_west": "true",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_46"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "false",
+        "north_west": "true",
+        "south": "true",
+        "south_east": "true",
+        "south_west": "true",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_top_54"
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "north_east": "true",
+        "north_west": "true",
+        "south": "true",
+        "south_east": "true",
+        "south_west": "true",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_side_north"
+      },
+      "when": {
+        "east": "false",
+        "north": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_side_north_w"
+      },
+      "when": {
+        "east": "false",
+        "north": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_side_north_e"
+      },
+      "when": {
+        "east": "true",
+        "north": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_side_north_ew"
+      },
+      "when": {
+        "east": "true",
+        "north": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_side_east"
+      },
+      "when": {
+        "east": "false",
+        "north": "false",
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_side_east_s"
+      },
+      "when": {
+        "east": "false",
+        "north": "false",
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_side_east_n"
+      },
+      "when": {
+        "east": "false",
+        "north": "true",
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_side_east_ns"
+      },
+      "when": {
+        "east": "false",
+        "north": "true",
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_side_south"
+      },
+      "when": {
+        "east": "false",
+        "south": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_side_south_w"
+      },
+      "when": {
+        "east": "false",
+        "south": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_side_south_e"
+      },
+      "when": {
+        "east": "true",
+        "south": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_side_south_ew"
+      },
+      "when": {
+        "east": "true",
+        "south": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_side_west"
+      },
+      "when": {
+        "north": "false",
+        "south": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_side_west_s"
+      },
+      "when": {
+        "north": "false",
+        "south": "true",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_side_west_n"
+      },
+      "when": {
+        "north": "true",
+        "south": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_side_west_ns"
+      },
+      "when": {
+        "north": "true",
+        "south": "true",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_legs_single"
+      },
+      "when": {
+        "east": "false",
+        "north": "false",
+        "south": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_legs_end",
+        "y": 270
+      },
+      "when": {
+        "east": "false",
+        "north": "true",
+        "south": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_legs_corner",
+        "y": 270
+      },
+      "when": {
+        "east": "true",
+        "north": "true",
+        "south": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_legs_end",
+        "y": 0
+      },
+      "when": {
+        "east": "true",
+        "north": "false",
+        "south": "false",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_legs_corner",
+        "y": 0
+      },
+      "when": {
+        "east": "true",
+        "north": "false",
+        "south": "true",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_legs_end",
+        "y": 90
+      },
+      "when": {
+        "east": "false",
+        "north": "false",
+        "south": "true",
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_legs_corner",
+        "y": 90
+      },
+      "when": {
+        "east": "false",
+        "north": "false",
+        "south": "true",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_legs_end",
+        "y": 180
+      },
+      "when": {
+        "east": "false",
+        "north": "false",
+        "south": "false",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "unusual_furniture:block/crimson_table_legs_corner",
+        "y": 180
+      },
+      "when": {
+        "east": "false",
+        "north": "true",
+        "south": "false",
+        "west": "true"
+      }
     }
-  }
+  ]
 }

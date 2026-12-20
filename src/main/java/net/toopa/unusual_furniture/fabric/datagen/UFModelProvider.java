@@ -13,6 +13,8 @@ import net.toopa.unusual_furniture.common.block.BenchBlock;
 import net.toopa.unusual_furniture.common.block.BroomBlock;
 import net.toopa.unusual_furniture.common.block.CarvedPlanksBlock;
 import net.toopa.unusual_furniture.common.block.CeilingLampBlock;
+import net.toopa.unusual_furniture.common.block.CoffeeTableBlock;
+import net.toopa.unusual_furniture.common.block.ConnectedTableBlock;
 import net.toopa.unusual_furniture.common.block.CurtainBlock;
 import net.toopa.unusual_furniture.common.block.TableLampBlock;
 import net.toopa.unusual_furniture.common.block.FloorLampDecorationBatBlock;
@@ -31,6 +33,7 @@ import net.toopa.unusual_furniture.common.block.WallMushroomPatchBlock;
 import net.toopa.unusual_furniture.common.block.WaterPlantsBlock;
 import net.toopa.unusual_furniture.common.block.WaterPlantsLandBlock;
 import net.toopa.unusual_furniture.common.block.properties.BroomProperty;
+import net.toopa.unusual_furniture.common.block.properties.CoffeeTableProperty;
 import net.toopa.unusual_furniture.common.block.properties.FloorLampProperty;
 import net.toopa.unusual_furniture.common.block.properties.ModularBenchProperty;
 import net.toopa.unusual_furniture.common.block.properties.ModularCarvedPlanksProperty;
@@ -46,6 +49,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.models.BlockModelGenerators;
 import net.minecraft.data.models.ItemModelGenerators;
+import net.minecraft.data.models.blockstates.Condition;
+import net.minecraft.data.models.blockstates.MultiPartGenerator;
 import net.minecraft.data.models.blockstates.MultiVariantGenerator;
 import net.minecraft.data.models.blockstates.PropertyDispatch;
 import net.minecraft.data.models.blockstates.Variant;
@@ -58,6 +63,7 @@ import net.minecraft.data.models.model.TextureSlot;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
@@ -74,25 +80,26 @@ public class UFModelProvider extends FabricModelProvider {
 
 	@Override
 	public void generateBlockStateModels(BlockModelGenerators blockModelGenerators) {
-		registerIndustrialTable(blockModelGenerators, UFObjects.INDUSTRIAL_TABLE,
-				new TextureMapping().put(SLOT_0, TextureMapping.getBlockTexture(UFObjects.INDUSTRIAL_TABLE))
-						.put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(UFObjects.INDUSTRIAL_TABLE)));
-		UFObjects.WOODEN_TABLE_BLOCKS.forEachEntry((block, reLo) -> {
+		ResourceLocation industrialTexture = UnusualFurniture.id("block/industrial_table");
+		registerIndustrialTable(blockModelGenerators, UFObjects.LEGACY_INDUSTRIAL_TABLE,
+				new TextureMapping().put(SLOT_0, industrialTexture)
+						.put(TextureSlot.PARTICLE, industrialTexture));
+		UFObjects.LEGACY_WOODEN_TABLE_BLOCKS.forEachEntry((block, reLo) -> {
 			WoodSet woodSet = UFObjects.getWoodSet(block);
 			if (woodSet == null) throw new AssertionError("WoodSet is null");
 			registerTable(blockModelGenerators, block,
 					new TextureMapping().put(SLOT_0, TextureMapping.getBlockTexture(block))
 							.put(TextureSlot.PARTICLE, carvedParticle(reLo, "_table")));
 		});
-		registerCoffeeTable(blockModelGenerators, UFObjects.INDUSTRIAL_COFFEE_TABLE,
-				new TextureMapping().put(SLOT_0, TextureMapping.getBlockTexture(UFObjects.INDUSTRIAL_TABLE))
-						.put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(UFObjects.INDUSTRIAL_TABLE)));
-		UFObjects.WOODEN_COFFEE_TABLE_BLOCKS.forEachEntry((block, reLo) -> {
+		registerCoffeeTable(blockModelGenerators, UFObjects.COFFEE_TABLE,
+				new TextureMapping().put(SLOT_0, industrialTexture)
+						.put(TextureSlot.PARTICLE, industrialTexture));
+		UFObjects.WOODEN_TABLE_BLOCKS.forEachEntry((block, reLo) -> {
 			WoodSet woodSet = UFObjects.getWoodSet(block);
 			if (woodSet == null) throw new AssertionError("WoodSet is null");
-			registerSmallTable(blockModelGenerators, block,
-					new TextureMapping().put(SLOT_1, TextureMapping.getBlockTexture(block))
-							.put(TextureSlot.PARTICLE, carvedParticle(reLo, "_coffee_table")));
+			registerConnectedTable(blockModelGenerators, block,
+					new TextureMapping().put(SLOT_0, TextureMapping.getBlockTexture(block, "_connected"))
+							.put(TextureSlot.PARTICLE, carvedParticle(reLo, "_table")));
 		});
 		UFObjects.CHAIR_BLOCKS.forEachEntry((block, reLo) -> {
 			WoodSet woodSet = UFObjects.getWoodSet(block);
@@ -120,13 +127,15 @@ public class UFModelProvider extends FabricModelProvider {
 							.put(TextureSlot.PARTICLE, particle));
 		});
 		UFObjects.CEILING_LAMP_BLOCKS.forEachEntry((block, reLo) -> {
+			// Waxed copper lamps look like the unwaxed ones
+			Block textureBlock = UFObjects.COPPER_WAXING.inverse().getOrDefault(block, block);
 			ResourceLocation particle = UFObjects.getWoodSet(block) != null
 					? carvedParticle(reLo, "_ceiling_lamp")
-					: UnusualFurniture.id("block/cut_copper");
+					: copperLampParticle(textureBlock);
 			registerCeilingLamp(blockModelGenerators, block,
-					new TextureMapping().put(SLOT_0, TextureMapping.getBlockTexture(block))
+					new TextureMapping().put(SLOT_0, TextureMapping.getBlockTexture(textureBlock))
 							.put(TextureSlot.PARTICLE, particle),
-					new TextureMapping().put(SLOT_0, TextureMapping.getBlockTexture(block))
+					new TextureMapping().put(SLOT_0, TextureMapping.getBlockTexture(textureBlock))
 							.put(SLOT_1, UnusualFurniture.id("block/light"))
 							.put(TextureSlot.PARTICLE, particle));
 		});
@@ -173,10 +182,10 @@ public class UFModelProvider extends FabricModelProvider {
 			WoodSet woodSet = UFObjects.getWoodSet(block);
 			if (woodSet == null) throw new AssertionError("WoodSet is null");
 			Block planks = woodSet.plank();
-			Block coffe_table = woodSet.coffee_table();
+			Block table = woodSet.table();
 			Block particle = planks == Blocks.BAMBOO_PLANKS ? Blocks.STRIPPED_BAMBOO_BLOCK : planks;
 			registerShelf(blockModelGenerators, block,
-					new TextureMapping().put(SLOT_0, TextureMapping.getBlockTexture(coffe_table))
+					new TextureMapping().put(SLOT_0, TextureMapping.getBlockTexture(table))
 							.put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(particle)));
 		});
 		UFObjects.CARVED_PLANK_BLOCKS.forEachEntry((block, reLo) -> {
@@ -218,9 +227,9 @@ public class UFModelProvider extends FabricModelProvider {
 		UFObjects.OPEN_RISER_STAIR_BLOCKS.forEachEntry((block, reLo) -> {
 			WoodSet woodSet = UFObjects.getWoodSet(block);
 			if (woodSet == null) throw new AssertionError("WoodSet is null");
-			Block coffe_table = woodSet.coffee_table();
+			Block table = woodSet.table();
 			registerOpenRiserStair(blockModelGenerators, block,
-					new TextureMapping().put(SLOT_0, TextureMapping.getBlockTexture(coffe_table))
+					new TextureMapping().put(SLOT_0, TextureMapping.getBlockTexture(table))
 							.put(TextureSlot.PARTICLE, carvedParticle(reLo, "_open_riser_stairs")));
 		});
 		UFObjects.RAILING_BLOCKS.forEachEntry((block, reLo) -> {
@@ -233,9 +242,9 @@ public class UFModelProvider extends FabricModelProvider {
 		UFObjects.BEAM_BLOCKS.forEachEntry((block, reLo) -> {
 			WoodSet woodSet = UFObjects.getWoodSet(block);
 			if (woodSet == null) return; // iron beams
-			Block coffee_table = woodSet.coffee_table();
+			Block table = woodSet.table();
 			registerBeam(blockModelGenerators, block,
-					new TextureMapping().put(SLOT_0, TextureMapping.getBlockTexture(coffee_table))
+					new TextureMapping().put(SLOT_0, TextureMapping.getBlockTexture(table))
 							.put(TextureSlot.PARTICLE, carvedParticle(reLo, "_beam")));
 		});
 		registerDecoratedIronBeam(blockModelGenerators, UFObjects.DECORATED_IRON_BEAM,
@@ -387,24 +396,29 @@ public class UFModelProvider extends FabricModelProvider {
 					new TextureMapping().put(SLOT_1, TextureMapping.getBlockTexture(block))
 							.put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(woodSet.plank())));
 		});
-		registerMenu(blockModelGenerators, UFObjects.BLACKBOARD_MENU,
-				new TextureMapping().put(SLOT_0, TextureMapping.getBlockTexture(UFObjects.BLACKBOARD_MENU))
-						.put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(UFObjects.DECORATED_IRON_BEAM)));
+		UFObjects.BLACKBOARD_MENU_BLOCKS.forEachEntry((block, reLo) -> {
+			WoodSet woodSet = UFObjects.getWoodSet(block);
+			if (woodSet == null) throw new AssertionError("WoodSet is null");
+			registerMenu(blockModelGenerators, block,
+					new TextureMapping().put(SLOT_0, TextureMapping.getBlockTexture(block))
+							.put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(woodSet.plank())));
+		});
 		UFObjects.CLOCK_BLOCKS.forEachEntry((block, reLo) -> registerWallClock(blockModelGenerators, block,
 				new TextureMapping().put(SLOT_0, TextureMapping.getBlockTexture(block))
 						.put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(block))));
 //		registerFloorLamp(blockModelGenerators, UFObjects.SPRUCE_FLOOR_LAMP,
 //				new TextureMapping().put(SLOT_2, UnusualFurniture.id("block/table_lamp"))
 //						.put(TextureSlot.PARTICLE, UnusualFurniture.id("block/table_lamp")));
-		registerPigLikePlush(blockModelGenerators, UFObjects.PIG_PLUSH,
-				new TextureMapping().put(SLOT_1, TextureMapping.getBlockTexture(UFObjects.PIG_PLUSH))
-						.put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(UFObjects.PIG_PLUSH)));
-		registerPigLikePlush(blockModelGenerators, UFObjects.COW_PLUSH,
-				new TextureMapping().put(SLOT_1, TextureMapping.getBlockTexture(UFObjects.COW_PLUSH))
-						.put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(UFObjects.COW_PLUSH)));
-		registerCatPlush(blockModelGenerators, UFObjects.CAT_PLUSH,
-				new TextureMapping().put(SLOT_0, TextureMapping.getBlockTexture(UFObjects.CAT_PLUSH))
-						.put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(UFObjects.CAT_PLUSH)));
+		// The plush item models are drawn by the plush entity; the legacy blocks keep their block states until they convert
+		registerPigLikePlush(blockModelGenerators, UFObjects.LEGACY_PIG_PLUSH,
+				new TextureMapping().put(SLOT_1, TextureMapping.getBlockTexture(UFObjects.LEGACY_PIG_PLUSH))
+						.put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(UFObjects.LEGACY_PIG_PLUSH)));
+		registerPigLikePlush(blockModelGenerators, UFObjects.LEGACY_COW_PLUSH,
+				new TextureMapping().put(SLOT_1, TextureMapping.getBlockTexture(UFObjects.LEGACY_COW_PLUSH))
+						.put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(UFObjects.LEGACY_COW_PLUSH)));
+		registerCatPlush(blockModelGenerators, UFObjects.LEGACY_CAT_PLUSH,
+				new TextureMapping().put(SLOT_0, TextureMapping.getBlockTexture(UFObjects.LEGACY_CAT_PLUSH))
+						.put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(UFObjects.LEGACY_CAT_PLUSH)));
 		registerBroom(blockModelGenerators, UFObjects.BROOM,
 				new TextureMapping().put(SLOT_0, TextureMapping.getBlockTexture(UFObjects.BROOM))
 						.put(TextureSlot.PARTICLE, UnusualFurniture.id("block/carved_spruce_top")));
@@ -429,6 +443,8 @@ public class UFModelProvider extends FabricModelProvider {
 		itemModelGenerators.generateFlatItem(BuiltInRegistries.ITEM.get(UnusualFurniture.id("bag_of_mushrooms")), ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(BuiltInRegistries.ITEM.get(UnusualFurniture.id("bag_of_water_plants")), ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(BuiltInRegistries.ITEM.get(UnusualFurniture.id("bag_of_pebbles")), ModelTemplates.FLAT_ITEM);
+		itemModelGenerators.generateFlatItem(UFObjects.FROST_BAG, ModelTemplates.FLAT_ITEM);
+		UFObjects.TABLECLOTHS.values().forEach(tablecloth -> itemModelGenerators.generateFlatItem(tablecloth, ModelTemplates.FLAT_ITEM));
 		ModelTemplates.FLAT_ITEM.create(
 				ModelLocationUtils.getModelLocation(
 						BuiltInRegistries.ITEM.get(UnusualFurniture.id("poster"))),
@@ -444,8 +460,15 @@ public class UFModelProvider extends FabricModelProvider {
 
 	private static ResourceLocation carvedParticle(ResourceLocation blockId, String suffix) {
 		String path = blockId.getPath();
+		if (path.startsWith("legacy_")) path = path.substring("legacy_".length());
 		String wood = path.endsWith(suffix) ? path.substring(0, path.length() - suffix.length()) : path;
 		return UnusualFurniture.id("block/carved_" + wood);
+	}
+
+	/** The vanilla cut copper of the same oxidation stage, e.g. exposed_cut_copper for exposed_copper_ceiling_lamp. */
+	private static ResourceLocation copperLampParticle(Block lamp) {
+		String path = BuiltInRegistries.BLOCK.getKey(lamp).getPath();
+		return ResourceLocation.withDefaultNamespace("block/" + path.replace("copper_ceiling_lamp", "cut_copper"));
 	}
 
 	private static ResourceLocation carvedPlankTexture(ResourceLocation blockId, String suffix) {
@@ -470,11 +493,6 @@ public class UFModelProvider extends FabricModelProvider {
 			Optional.of(UnusualFurniture.id("custom/coffee_table")),
 			Optional.empty(),
 			SLOT_0, TextureSlot.PARTICLE);
-
-	private static final ModelTemplate SMALL_TABLE = new ModelTemplate(
-			Optional.of(UnusualFurniture.id("custom/small_table")),
-			Optional.empty(),
-			SLOT_1, TextureSlot.PARTICLE);
 
 	private static final ModelTemplate CHAIR = new ModelTemplate(
 			Optional.of(UnusualFurniture.id("custom/chair")),
@@ -994,22 +1012,161 @@ public class UFModelProvider extends FabricModelProvider {
 		blockModelGenerators.delegateItemModel(block, identifier);
 	}
 
+	/** Alone it turns with its facing; in a 2x2 square each block shows its quarter of the large table. */
 	private void registerCoffeeTable(BlockModelGenerators blockModelGenerators, Block block, TextureMapping tm) {
 		ResourceLocation identifier = COFFEE_TABLE.create(block, tm, blockModelGenerators.modelOutput);
-		blockModelGenerators.blockStateOutput
-				.accept(MultiVariantGenerator.multiVariant(block,
-								Variant.variant().with(VariantProperties.MODEL, identifier))
-						.with(createHorizontalFacingDispatch()));
+		Map<CoffeeTableProperty, ResourceLocation> quarters = new java.util.EnumMap<>(CoffeeTableProperty.class);
+		for (CoffeeTableProperty part : CoffeeTableProperty.values()) {
+			if (part == CoffeeTableProperty.SINGLE) continue;
+			String name = "2x2_" + part.getSerializedName();
+			quarters.put(part, new ModelTemplate(
+					Optional.of(UnusualFurniture.id("custom/coffee_table/" + name)),
+					Optional.of("_" + name),
+					SLOT_0, TextureSlot.PARTICLE).create(block, tm, blockModelGenerators.modelOutput));
+		}
+
+		PropertyDispatch map = PropertyDispatch.properties(BlockStateProperties.HORIZONTAL_FACING, CoffeeTableBlock.PART)
+				.generate((facing, part) -> part == CoffeeTableProperty.SINGLE
+						? Variant.variant().with(VariantProperties.MODEL, identifier)
+								.with(VariantProperties.Y_ROT, getRotation((int) facing.toYRot() + 180))
+						: Variant.variant().with(VariantProperties.MODEL, quarters.get(part)));
+
+		blockModelGenerators.blockStateOutput.accept(MultiVariantGenerator.multiVariant(block).with(map));
 		blockModelGenerators.delegateItemModel(block, identifier);
 	}
 
-	private void registerSmallTable(BlockModelGenerators blockModelGenerators, Block block, TextureMapping tm) {
-		ResourceLocation identifier = SMALL_TABLE.create(block, tm, blockModelGenerators.modelOutput);
-		blockModelGenerators.blockStateOutput
-				.accept(MultiVariantGenerator.multiVariant(block,
-								Variant.variant().with(VariantProperties.MODEL, identifier))
-						.with(createHorizontalFacingDispatch()));
-		blockModelGenerators.delegateItemModel(block, identifier);
+	private static ModelTemplate connectedTablePart(String part) {
+		return new ModelTemplate(
+				Optional.of(UnusualFurniture.id("custom/connected_table/" + part)),
+				Optional.of("_" + part),
+				SLOT_0, TextureSlot.PARTICLE);
+	}
+
+	/** Index of the tile in a connected texture using Create's casing layout (8x8 tiles). */
+	private static int connectedTextureIndex(boolean up, boolean right, boolean down, boolean left,
+											 boolean topLeft, boolean topRight, boolean bottomLeft, boolean bottomRight) {
+		int tileX = 0, tileY = 0;
+		int borders = (up ? 0 : 1) + (right ? 0 : 1) + (down ? 0 : 1) + (left ? 0 : 1);
+		if (up) tileX++;
+		if (down) tileX += 2;
+		if (left) tileY++;
+		if (right) tileY += 2;
+		if (borders == 0) {
+			if (topRight) tileX++;
+			if (topLeft) tileX += 2;
+			if (bottomRight) tileY += 2;
+			if (bottomLeft) tileY++;
+		}
+		if (borders == 1) {
+			if (!right && (topLeft || bottomLeft)) {
+				tileY = 4;
+				tileX = -1 + (bottomLeft ? 1 : 0) + (topLeft ? 2 : 0);
+			}
+			if (!left && (topRight || bottomRight)) {
+				tileY = 5;
+				tileX = -1 + (bottomRight ? 1 : 0) + (topRight ? 2 : 0);
+			}
+			if (!down && (topLeft || topRight)) {
+				tileY = 6;
+				tileX = -1 + (topLeft ? 1 : 0) + (topRight ? 2 : 0);
+			}
+			if (!up && (bottomLeft || bottomRight)) {
+				tileY = 7;
+				tileX = -1 + (bottomLeft ? 1 : 0) + (bottomRight ? 2 : 0);
+			}
+		}
+		if (borders == 2) {
+			if ((up && left && topLeft) || (down && left && bottomLeft) || (up && right && topRight) || (down && right && bottomRight)) {
+				tileX += 3;
+			}
+		}
+		return tileX + 8 * tileY;
+	}
+
+	private static Condition.TerminalCondition connections(Map<Direction, Boolean> sides) {
+		Condition.TerminalCondition condition = Condition.condition();
+		sides.forEach((dir, connected) -> condition.term(ConnectedTableBlock.getProperty(dir), connected));
+		return condition;
+	}
+
+	private static Map<Direction, Boolean> onlyConnected(Direction... connected) {
+		Map<Direction, Boolean> sides = new java.util.EnumMap<>(Direction.class);
+		for (Direction dir : Direction.Plane.HORIZONTAL) sides.put(dir, false);
+		for (Direction dir : connected) sides.put(dir, true);
+		return sides;
+	}
+
+	/** The legs models are made for a table connected to the east (corner: east and south). */
+	private static VariantProperties.Rotation rotationFromEast(Direction dir) {
+		return switch (dir) {
+			case SOUTH -> VariantProperties.Rotation.R90;
+			case WEST -> VariantProperties.Rotation.R180;
+			case NORTH -> VariantProperties.Rotation.R270;
+			default -> VariantProperties.Rotation.R0;
+		};
+	}
+
+	/**
+	 * Connected table: the top tile follows the 8 neighbours (the texture is turned by 180 degrees: its top is south),
+	 * each open side of the top shows a strip capped where the table stops, and the legs follow the 4 sides.
+	 */
+	private void registerConnectedTable(BlockModelGenerators blockModelGenerators, Block block, TextureMapping tm) {
+		MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+
+		// Top: one part per possible state of the 8 connections (diagonals only with both of their sides)
+		for (int mask = 0; mask < 256; mask++) {
+			boolean n = (mask & 1) != 0, e = (mask & 2) != 0, s = (mask & 4) != 0, w = (mask & 8) != 0;
+			boolean ne = (mask & 16) != 0, nw = (mask & 32) != 0, se = (mask & 64) != 0, sw = (mask & 128) != 0;
+			if ((ne && !(n && e)) || (nw && !(n && w)) || (se && !(s && e)) || (sw && !(s && w))) continue;
+
+			int index = connectedTextureIndex(s, w, n, e, se, sw, ne, nw);
+			ResourceLocation top = connectedTablePart("top_" + index).create(block, tm, blockModelGenerators.modelOutput);
+			generator.with(Condition.condition()
+							.term(ConnectedTableBlock.NORTH, n)
+							.term(ConnectedTableBlock.EAST, e)
+							.term(ConnectedTableBlock.SOUTH, s)
+							.term(ConnectedTableBlock.WEST, w)
+							.term(ConnectedTableBlock.NORTH_EAST, ne)
+							.term(ConnectedTableBlock.NORTH_WEST, nw)
+							.term(ConnectedTableBlock.SOUTH_EAST, se)
+							.term(ConnectedTableBlock.SOUTH_WEST, sw),
+					Variant.variant().with(VariantProperties.MODEL, top));
+		}
+
+		// Sides of the top, when not connected on that side
+		for (Direction face : Direction.Plane.HORIZONTAL) {
+			// Alphabetical, as in the model names: east/west or north/south
+			Direction first = face.getAxis() == Direction.Axis.Z ? Direction.EAST : Direction.NORTH;
+			Direction second = first.getOpposite();
+			for (boolean a : new boolean[]{false, true}) {
+				for (boolean b : new boolean[]{false, true}) {
+					String suffix = (a ? first.getName().substring(0, 1) : "") + (b ? second.getName().substring(0, 1) : "");
+					String part = "side_" + face.getName() + (suffix.isEmpty() ? "" : "_" + suffix);
+					ResourceLocation side = connectedTablePart(part).create(block, tm, blockModelGenerators.modelOutput);
+					BooleanProperty faceProperty = ConnectedTableBlock.getProperty(face);
+					generator.with(Condition.condition()
+									.term(faceProperty, false)
+									.term(ConnectedTableBlock.getProperty(first), a)
+									.term(ConnectedTableBlock.getProperty(second), b),
+							Variant.variant().with(VariantProperties.MODEL, side));
+				}
+			}
+		}
+
+		// Legs
+		ResourceLocation single = connectedTablePart("legs_single").create(block, tm, blockModelGenerators.modelOutput);
+		ResourceLocation end = connectedTablePart("legs_end").create(block, tm, blockModelGenerators.modelOutput);
+		ResourceLocation corner = connectedTablePart("legs_corner").create(block, tm, blockModelGenerators.modelOutput);
+		generator.with(connections(onlyConnected()), Variant.variant().with(VariantProperties.MODEL, single));
+		for (Direction dir : Direction.Plane.HORIZONTAL) {
+			generator.with(connections(onlyConnected(dir)),
+					Variant.variant().with(VariantProperties.MODEL, end).with(VariantProperties.Y_ROT, rotationFromEast(dir)));
+			generator.with(connections(onlyConnected(dir, dir.getClockWise())),
+					Variant.variant().with(VariantProperties.MODEL, corner).with(VariantProperties.Y_ROT, rotationFromEast(dir)));
+		}
+
+		blockModelGenerators.blockStateOutput.accept(generator);
+		blockModelGenerators.delegateItemModel(block, connectedTablePart("item").create(block, tm, blockModelGenerators.modelOutput));
 	}
 
 	private void registerChair(BlockModelGenerators blockModelGenerators, Block block, TextureMapping tm) {

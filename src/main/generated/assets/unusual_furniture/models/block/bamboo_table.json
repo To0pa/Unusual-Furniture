@@ -1,7 +1,0 @@
-{
-  "parent": "unusual_furniture:custom/wooden_table",
-  "textures": {
-    "0": "unusual_furniture:block/bamboo_table",
-    "particle": "unusual_furniture:block/carved_bamboo"
-  }
-}

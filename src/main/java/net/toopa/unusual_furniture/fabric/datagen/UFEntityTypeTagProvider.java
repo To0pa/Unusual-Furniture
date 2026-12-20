@@ -24,7 +24,9 @@ public class UFEntityTypeTagProvider extends FabricTagProvider.EntityTypeTagProv
 	protected void addTags(HolderLookup.Provider provider) {
 		// Keeps the seat in a sub-level plot so Sable can move it together with the sub-level.
 		getOrCreateTagBuilder(createTag("sable", "retain_in_sub_level"))
-				.add(UFEntityTypes.SEAT);
+				.add(UFEntityTypes.SEAT)
+				.add(UFEntityTypes.PLUSH)
+				.add(UFEntityTypes.TABLE_ITEM);
 	}
 
 	private static TagKey<EntityType<?>> createTag(String modId, String name) {

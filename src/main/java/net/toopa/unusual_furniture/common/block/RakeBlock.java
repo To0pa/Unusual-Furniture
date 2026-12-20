@@ -64,6 +64,7 @@ public class RakeBlock extends BroomBlock {
 
 	private void inYourFace(BlockState state, Level level, BlockPos pos, Entity entity) {
 		if (state.getValue(PLACEMENT) == BroomProperty.LAYING
+				&& !state.getValue(PLACING)
 				&& entity instanceof LivingEntity livingEntity
 				&& level instanceof ServerLevel serverLevel) {
 			livingEntity.hurt(livingEntity.damageSources().generic(), 4.0F);

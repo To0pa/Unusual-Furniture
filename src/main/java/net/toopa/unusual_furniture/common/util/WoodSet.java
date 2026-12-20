@@ -4,6 +4,7 @@ import java.util.Objects;
 import java.util.stream.Stream;
 
 import net.toopa.unusual_furniture.common.block.BarrierBlock;
+import net.toopa.unusual_furniture.common.block.BlackboardMenuBlock;
 import net.toopa.unusual_furniture.common.block.TrashBlock;
 import net.toopa.unusual_furniture.common.block.WallClockBlock;
 import net.toopa.unusual_furniture.common.block.BeamBlock;
@@ -11,7 +12,7 @@ import net.toopa.unusual_furniture.common.block.BenchBlock;
 import net.toopa.unusual_furniture.common.block.CarvedPlanksBlock;
 import net.toopa.unusual_furniture.common.block.CeilingLampBlock;
 import net.toopa.unusual_furniture.common.block.ChairBlock;
-import net.toopa.unusual_furniture.common.block.CoffeeTableBlock;
+import net.toopa.unusual_furniture.common.block.ConnectedTableBlock;
 import net.toopa.unusual_furniture.common.block.DrawerBlock;
 import net.toopa.unusual_furniture.common.block.OpenRiserStairBlock;
 import net.toopa.unusual_furniture.common.block.RailingBlock;
@@ -25,8 +26,8 @@ public record WoodSet(
 		Block plank,
 		Block log,
 		Block wood,
-		TableBlock table,
-		CoffeeTableBlock coffee_table,
+		TableBlock legacy_table,
+		ConnectedTableBlock table,
 		ChairBlock chair,
 		StoolBlock stool,
 		CeilingLampBlock ceiling_lamp,
@@ -39,15 +40,16 @@ public record WoodSet(
 		BeamBlock beam,
 		BarrierBlock barrier,
 		TrashBlock trash,
-		WallClockBlock clock
+		WallClockBlock clock,
+		BlackboardMenuBlock blackboard_menu
 ) {
 	public Stream<? extends Block> stream() {
 		return Stream.of(
 				plank,
 				log,
 				wood,
+				legacy_table,
 				table,
-				coffee_table,
 				chair,
 				stool,
 				ceiling_lamp,
@@ -60,7 +62,8 @@ public record WoodSet(
 				beam,
 				barrier,
 				trash,
-				clock
+				clock,
+				blackboard_menu
 		).filter(Objects::nonNull);
 	}
 }

@@ -27,7 +27,8 @@ public class UFBlockTagProvider extends FabricTagProvider.BlockTagProvider {
 	@Override
 	protected void addTags(HolderLookup.Provider provider) {
 		getOrCreateTagBuilder(UFBlockTags.TABLE)
-				.add(UFObjects.TABLE_BLOCKS.keys(Block[]::new));
+				.add(UFObjects.TABLE_BLOCKS.keys(Block[]::new))
+				.add(UFObjects.LEGACY_TABLE_BLOCKS.keys(Block[]::new));
 		getOrCreateTagBuilder(UFBlockTags.COFFEE_TABLE)
 				.add(UFObjects.COFFEE_TABLE_BLOCKS.keys(Block[]::new));
 		getOrCreateTagBuilder(UFBlockTags.CHAIR)
@@ -46,6 +47,13 @@ public class UFBlockTagProvider extends FabricTagProvider.BlockTagProvider {
 				.add(UFObjects.CURTAIN_BLOCKS.keys(Block[]::new));
 		getOrCreateTagBuilder(UFBlockTags.SHELF)
 				.add(UFObjects.SHELF_BLOCKS.keys(Block[]::new));
+		getOrCreateTagBuilder(UFBlockTags.ALLOWS_PLACING_ITEMS)
+				.add(UFObjects.TABLE_BLOCKS.keys(Block[]::new))
+				.add(UFObjects.COFFEE_TABLE)
+				.addTag(UFBlockTags.SHELF);
+		getOrCreateTagBuilder(UFBlockTags.TABLECLOTH_TABLES)
+				.add(UFObjects.TABLE_BLOCKS.keys(Block[]::new))
+				.add(UFObjects.COFFEE_TABLE);
 		getOrCreateTagBuilder(UFBlockTags.POT)
 				.add(UFObjects.POT_BLOCKS.keys(Block[]::new));
 		getOrCreateTagBuilder(UFBlockTags.TABLE_LAMP)
@@ -62,16 +70,16 @@ public class UFBlockTagProvider extends FabricTagProvider.BlockTagProvider {
 				.add(UFObjects.FLOOR_LAMP_BLOCKS.keys(Block[]::new));
 
 		getOrCreateTagBuilder(BlockTags.NEEDS_STONE_TOOL)
-				.add(UFObjects.INDUSTRIAL_TABLE)
-				.add(UFObjects.INDUSTRIAL_COFFEE_TABLE)
-				.add(UFObjects.COPPER_CEILING_LAMP)
+				.add(UFObjects.LEGACY_INDUSTRIAL_TABLE)
+				.add(UFObjects.COFFEE_TABLE)
+				.add(UFObjects.COPPER_CEILING_LAMP_BLOCKS.keys(Block[]::new))
 				.add(UFObjects.IRON_BEAM)
 				.add(UFObjects.DECORATED_IRON_BEAM)
 				.add(UFObjects.FLOOR_LAMP_BLOCKS.keys(Block[]::new));
 		getOrCreateTagBuilder(BlockTags.MINEABLE_WITH_PICKAXE)
-				.add(UFObjects.INDUSTRIAL_TABLE)
-				.add(UFObjects.INDUSTRIAL_COFFEE_TABLE)
-				.add(UFObjects.COPPER_CEILING_LAMP)
+				.add(UFObjects.LEGACY_INDUSTRIAL_TABLE)
+				.add(UFObjects.COFFEE_TABLE)
+				.add(UFObjects.COPPER_CEILING_LAMP_BLOCKS.keys(Block[]::new))
 				.add(UFObjects.POT_BLOCKS.stream().filter((entry) ->
 								!entry.getValue().getPath().contains("wood"))
 						.map(Map.Entry::getKey).toArray(Block[]::new))
@@ -90,7 +98,7 @@ public class UFBlockTagProvider extends FabricTagProvider.BlockTagProvider {
 				.add(UFObjects.FLOOR_LAMP_BLOCKS.keys(Block[]::new));
 		getOrCreateTagBuilder(BlockTags.MINEABLE_WITH_AXE)
 				.add(UFObjects.WOODEN_TABLE_BLOCKS.keys(Block[]::new))
-				.add(UFObjects.WOODEN_COFFEE_TABLE_BLOCKS.keys(Block[]::new))
+				.add(UFObjects.LEGACY_WOODEN_TABLE_BLOCKS.keys(Block[]::new))
 				.add(UFObjects.CHAIR_BLOCKS.keys(Block[]::new))
 				.add(UFObjects.STOOL_BLOCKS.keys(Block[]::new))
 				.add(UFObjects.SOFA_BLOCKS.keys(Block[]::new))
@@ -109,6 +117,7 @@ public class UFBlockTagProvider extends FabricTagProvider.BlockTagProvider {
 				.add(UFObjects.WOODEN_BEAM_BLOCKS.keys(Block[]::new))
 				.add(UFObjects.WOODEN_BARRIER_BLOCKS.keys(Block[]::new))
 				.add(UFObjects.CLOCK_BLOCKS.keys(Block[]::new))
+				.add(UFObjects.BLACKBOARD_MENU_BLOCKS.keys(Block[]::new))
 				.add(UFObjects.BROOM)
 				.add(UFObjects.RAKE);
 
@@ -127,9 +136,9 @@ public class UFBlockTagProvider extends FabricTagProvider.BlockTagProvider {
 				.add(UFObjects.FIRE_HYDRANT_BLOCKS.keys(Block[]::new))
 				.add(UFObjects.TOOLBOX)
 				.add(UFObjects.BARRIER_BLOCKS.keys(Block[]::new))
-				.add(UFObjects.BLACKBOARD_MENU)
+				.add(UFObjects.BLACKBOARD_MENU_BLOCKS.keys(Block[]::new))
 				.addTag(UFBlockTags.TABLE_LAMP)
-				.add(UFObjects.PLUSH_BLOCKS.keys(Block[]::new))
+				.add(UFObjects.LEGACY_PLUSH_BLOCKS.keys(Block[]::new))
 				.add(UFObjects.BROOM)
 				.add(UFObjects.RAKE)
 				.add(UFObjects.GRAVE_BLOCKS.keys(Block[]::new))
@@ -144,9 +153,9 @@ public class UFBlockTagProvider extends FabricTagProvider.BlockTagProvider {
 
 		getOrCreateTagBuilder(UFBlockTags.EMITS_DUST_PARTICLES)
 				.add(UFObjects.BARRIER_BLOCKS.keys(Block[]::new))
-				.add(UFObjects.BLACKBOARD_MENU)
+				.add(UFObjects.BLACKBOARD_MENU_BLOCKS.keys(Block[]::new))
 				.add(UFObjects.FIRE_HYDRANT_BLOCKS.keys(Block[]::new))
-				.add(UFObjects.PLUSH_BLOCKS.keys(Block[]::new))
+				.add(UFObjects.LEGACY_PLUSH_BLOCKS.keys(Block[]::new))
 				.add(UFObjects.GRAVE_BLOCKS.keys(Block[]::new))
 				.add(UFObjects.TOOLBOX)
 				.addTag(UFBlockTags.TABLE)

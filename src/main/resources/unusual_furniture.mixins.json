@@ -9,10 +9,13 @@
   "mixins": [
     "BlockMixin",
     "BlockStateBaseMixin",
-    "BushBlockMixin"
+    "BushBlockMixin",
+    "PlayerListMixin",
+    "ServerLevelMixin"
   ],
   "client": [
     "CreativeModeInventoryScreenMixin",
+    "LevelRendererMixin",
     "MouseHandlerMixin"
   ]
 }

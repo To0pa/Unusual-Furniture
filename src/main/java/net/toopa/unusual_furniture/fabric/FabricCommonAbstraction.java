@@ -5,6 +5,7 @@ package net.toopa.unusual_furniture.fabric;
 import java.nio.file.Path;
 import java.util.Objects;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 import net.toopa.unusual_furniture.CommonAbstraction;
@@ -37,6 +38,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.event.registry.FabricRegistry;
+import net.fabricmc.fabric.api.registry.OxidizableBlocksRegistry;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
@@ -105,8 +107,33 @@ public class FabricCommonAbstraction implements CommonAbstraction {
 	}
 
 	@Override
+	public <T extends CustomPacketPayload> void registerClientboundPayload(CustomPacketPayload.Type<T> type, StreamCodec<RegistryFriendlyByteBuf, T> codec) {
+		PayloadTypeRegistry.playS2C().register(type, codec);
+	}
+
+	@Override
+	public <T extends CustomPacketPayload> void registerClientboundHandler(CustomPacketPayload.Type<T> type, Consumer<T> handler) {
+		ClientPlayNetworking.registerGlobalReceiver(type, (payload, context) -> handler.accept(payload));
+	}
+
+	@Override
+	public void sendToPlayer(ServerPlayer player, CustomPacketPayload payload) {
+		ServerPlayNetworking.send(player, payload);
+	}
+
+	@Override
 	public void addRegistryAlias(Registry<?> registry, ResourceLocation oldId, ResourceLocation newId) {
 		((FabricRegistry) registry).addAlias(oldId, newId);
+	}
+
+	@Override
+	public void registerOxidizable(Block block, Block next) {
+		OxidizableBlocksRegistry.registerOxidizableBlockPair(block, next);
+	}
+
+	@Override
+	public void registerWaxable(Block unwaxed, Block waxed) {
+		OxidizableBlocksRegistry.registerWaxableBlockPair(unwaxed, waxed);
 	}
 
 	public void registerItemColors(ItemColor color, ItemLike... items) {

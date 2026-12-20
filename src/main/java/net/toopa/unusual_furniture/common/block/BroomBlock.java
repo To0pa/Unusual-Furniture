@@ -10,8 +10,8 @@ import net.toopa.unusual_furniture.common.util.VoxelShapeUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -24,12 +24,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.pathfinder.PathComputationType;
-import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class BroomBlock extends HorizontalDirectionalBlock {
+public class BroomBlock extends HorizontalDirectionalBlock implements ITwoStepPlaceableBlock {
 
 	private static final MapCodec<BroomBlock> CODEC = simpleCodec(BroomBlock::new);
 	private static final VoxelShape DEFAULT_STANDING_SHAPE = Shapes.or(
@@ -55,7 +55,8 @@ public class BroomBlock extends HorizontalDirectionalBlock {
 		super(properties);
 		registerDefaultState(stateDefinition.any()
 				.setValue(PLACEMENT, BroomProperty.STANDING)
-				.setValue(FACING, Direction.NORTH));
+				.setValue(FACING, Direction.NORTH)
+				.setValue(PLACING, false));
 	}
 
 	@Override
@@ -66,7 +67,7 @@ public class BroomBlock extends HorizontalDirectionalBlock {
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		super.createBlockStateDefinition(builder);
-		builder.add(PLACEMENT, FACING);
+		builder.add(PLACEMENT, FACING, PLACING);
 	}
 
 	@Override
@@ -88,11 +89,22 @@ public class BroomBlock extends HorizontalDirectionalBlock {
 	}
 
 	@Override
-	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-		BroomProperty placement = state.getValue(PLACEMENT);
-		if (level.setBlock(pos, state.setValue(PLACEMENT, placement.cycle()), Block.UPDATE_ALL))
-			return InteractionResult.SUCCESS;
-		return super.useWithoutItem(state, level, pos, player, hitResult);
+	protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+		// Not paid for yet while placing
+		if (state.getValue(PLACING)) return List.of();
+		return super.getDrops(state, params);
+	}
+
+	@Override
+	protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+		super.onPlace(state, level, pos, oldState, movedByPiston);
+		schedulePlacingCheck(state, level, pos);
+	}
+
+	@Override
+	protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+		super.tick(state, level, pos, random);
+		checkPlacing(state, level, pos);
 	}
 
 	@Override

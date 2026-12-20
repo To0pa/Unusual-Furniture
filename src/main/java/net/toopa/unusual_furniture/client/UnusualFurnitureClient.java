@@ -5,8 +5,14 @@ import net.toopa.unusual_furniture.client.model.DrawerModel;
 import net.toopa.unusual_furniture.client.model.WallClockModel;
 import net.toopa.unusual_furniture.client.particle.FurnitureSmokeParticle;
 import net.toopa.unusual_furniture.client.renderer.DrawerRenderer;
+import net.toopa.unusual_furniture.client.renderer.FrostRenderer;
+import net.toopa.unusual_furniture.client.renderer.PlushRenderer;
+import net.toopa.unusual_furniture.client.renderer.TableItemRenderer;
+import net.toopa.unusual_furniture.client.renderer.TableclothRenderer;
 import net.toopa.unusual_furniture.client.renderer.WallClockRenderer;
 import net.toopa.unusual_furniture.common.UnusualFurniture;
+import net.toopa.unusual_furniture.common.network.FrostSyncPayload;
+import net.toopa.unusual_furniture.common.network.TableclothSyncPayload;
 import net.toopa.unusual_furniture.common.reg.UFBlockEntityTypes;
 import net.toopa.unusual_furniture.common.reg.UFEntityTypes;
 import net.toopa.unusual_furniture.common.reg.UFObjects;
@@ -27,12 +33,14 @@ public class UnusualFurnitureClient {
 		CommonAbstraction.INSTANCE.registerClientParticleType(UFParticleTypes.FURNITURE_SMOKE, FurnitureSmokeParticle.FurnitureSmokeParticleProvider::new);
 		// NeoForge registers GUI layers before client setup
 		CommonAbstraction.INSTANCE.registerHudRenderer(PlacingHintOverlay.ID, PlacingHintOverlay::render);
+		CommonAbstraction.INSTANCE.registerClientboundHandler(FrostSyncPayload.TYPE, FrostRenderer::handleSync);
+		CommonAbstraction.INSTANCE.registerClientboundHandler(TableclothSyncPayload.TYPE, TableclothRenderer::handleSync);
 	}
 
 	public static void init() {
 		CommonAbstraction.INSTANCE.registerRenderType(RenderType.cutoutMipped(),
-				UFObjects.INDUSTRIAL_TABLE,
-				UFObjects.INDUSTRIAL_COFFEE_TABLE
+				UFObjects.LEGACY_INDUSTRIAL_TABLE,
+				UFObjects.COFFEE_TABLE
 		);
 		UFObjects.BENCH_BLOCKS.forEachEntry((block, reLo) -> CommonAbstraction.INSTANCE.registerRenderType(RenderType.cutoutMipped(), block));
 		UFObjects.CURTAIN_BLOCKS.forEachEntry((block, reLo) -> CommonAbstraction.INSTANCE.registerRenderType(RenderType.cutoutMipped(), block));
@@ -52,8 +60,8 @@ public class UnusualFurnitureClient {
 		CommonAbstraction.INSTANCE.registerRenderType(RenderType.cutoutMipped(),
 				UFObjects.MANHOLE,
 				UFObjects.TOOLBOX,
-				UFObjects.PIG_PLUSH,
-				UFObjects.COW_PLUSH,
+				UFObjects.LEGACY_PIG_PLUSH,
+				UFObjects.LEGACY_COW_PLUSH,
 				UFObjects.BROOM,
 				UFObjects.RAKE
 		);
@@ -65,6 +73,8 @@ public class UnusualFurnitureClient {
 				BuiltInRegistries.BLOCK.get(UnusualFurniture.id("tropical_plant_wall")),
 				BuiltInRegistries.BLOCK.get(UnusualFurniture.id("water_plant")));
 		CommonAbstraction.INSTANCE.registerEntityRenderer(UFEntityTypes.SEAT, NoopRenderer::new);
+		CommonAbstraction.INSTANCE.registerEntityRenderer(UFEntityTypes.PLUSH, PlushRenderer::new);
+		CommonAbstraction.INSTANCE.registerEntityRenderer(UFEntityTypes.TABLE_ITEM, TableItemRenderer::new);
 		BlockEntityRenderers.register(UFBlockEntityTypes.DRAWER_BLOCK_ENTITY, DrawerRenderer::new);
 		BlockEntityRenderers.register(UFBlockEntityTypes.WALL_CLOCK_BLOCK_ENTITY, WallClockRenderer::new);
 	}

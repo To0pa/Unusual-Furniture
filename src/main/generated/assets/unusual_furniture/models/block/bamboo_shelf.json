@@ -1,7 +1,7 @@
 {
   "parent": "unusual_furniture:custom/shelf",
   "textures": {
-    "0": "unusual_furniture:block/bamboo_coffee_table",
+    "0": "unusual_furniture:block/bamboo_table",
     "particle": "minecraft:block/stripped_bamboo_block"
   }
 }

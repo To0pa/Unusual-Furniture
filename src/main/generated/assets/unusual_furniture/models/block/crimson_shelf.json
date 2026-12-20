@@ -1,7 +1,7 @@
 {
   "parent": "unusual_furniture:custom/shelf",
   "textures": {
-    "0": "unusual_furniture:block/crimson_coffee_table",
+    "0": "unusual_furniture:block/crimson_table",
     "particle": "minecraft:block/crimson_planks"
   }
 }

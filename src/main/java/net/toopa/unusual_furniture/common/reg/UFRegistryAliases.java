@@ -48,8 +48,12 @@ public final class UFRegistryAliases {
 		for (String wood : WOODS) {
 			alias(aliases, wood + "_celling_lamp", wood + "_ceiling_lamp");
 			alias(aliases, "carved_" + wood, "carved_" + wood + "_planks");
+			// The connected coffee tables became the tables (the large tables kept no alias: their id is reused)
+			alias(aliases, wood + "_coffee_table", wood + "_table");
 		}
 		alias(aliases, "copper_celling_lamp", "copper_ceiling_lamp");
+		alias(aliases, "industrial_table", "legacy_industrial_table");
+		alias(aliases, "industrial_coffee_table", "coffee_table");
 
 		// Sofas used to exist per colour only, with oak legs
 		for (String dye : DYES) {
@@ -84,6 +88,7 @@ public final class UFRegistryAliases {
 		alias(aliases, "wooden_barrier", "spruce_barrier");
 		alias(aliases, "trash", "spruce_trash");
 		alias(aliases, "wooden_clock", "spruce_clock");
+		alias(aliases, "blackboard_menu", "oak_blackboard_menu");
 
 		return Map.copyOf(aliases);
 	}

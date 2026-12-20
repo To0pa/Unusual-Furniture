@@ -42,7 +42,7 @@ public final class UFCreativeTabs {
 
 	public static final List<TabEntry> FURNITURE_LAYOUT = List.of(
 			group(UFObjects.TABLE_ITEMS),
-			group(UFObjects.COFFEE_TABLE_ITEMS),
+			single(UFObjects.COFFEE_TABLE),
 			group(UFObjects.CHAIR_ITEMS),
 			group(UFObjects.STOOL_ITEMS),
 			groupWithSubFolders(UFObjects.SOFA_ITEMS),
@@ -50,6 +50,7 @@ public final class UFCreativeTabs {
 			group(UFObjects.DRAWER_ITEMS),
 			group(UFObjects.BENCH_ITEMS),
 			group(UFObjects.CURTAIN_ITEMS),
+			group(UFObjects.TABLECLOTH_ITEMS),
 			group(UFObjects.SHELF_ITEMS)
 	);
 
@@ -64,10 +65,10 @@ public final class UFCreativeTabs {
 			group(UFObjects.TABLE_LAMP_ITEMS),
 			group(UFObjects.PLUSH_ITEMS),
 			group(UFObjects.GRAVE_ITEMS),
+			group(UFObjects.BLACKBOARD_MENU_ITEMS),
 			single(UFObjects.POSTER),
 			single(UFObjects.MANHOLE),
 			single(UFObjects.TOOLBOX),
-			single(UFObjects.BLACKBOARD_MENU),
 			single(UFObjects.BROOM),
 			single(UFObjects.RAKE)
 	);

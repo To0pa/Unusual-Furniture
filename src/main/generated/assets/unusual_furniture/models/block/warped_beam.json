@@ -1,7 +1,7 @@
 {
   "parent": "unusual_furniture:custom/beam",
   "textures": {
-    "0": "unusual_furniture:block/warped_coffee_table",
+    "0": "unusual_furniture:block/warped_table",
     "particle": "unusual_furniture:block/carved_warped"
   }
 }

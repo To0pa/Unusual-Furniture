@@ -3,6 +3,7 @@ package net.toopa.unusual_furniture;
 import java.nio.file.Path;
 import java.util.Objects;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 import net.minecraft.client.DeltaTracker;
@@ -73,7 +74,21 @@ public interface CommonAbstraction {
 
 	void sendToServer(CustomPacketPayload payload);
 
+	/** A payload the server sends to clients. Call on both sides; the client gives its handler with {@link #registerClientboundHandler}. */
+	<T extends CustomPacketPayload> void registerClientboundPayload(CustomPacketPayload.Type<T> type, StreamCodec<RegistryFriendlyByteBuf, T> codec);
+
+	/** Client only. The handler runs on the client thread. */
+	<T extends CustomPacketPayload> void registerClientboundHandler(CustomPacketPayload.Type<T> type, Consumer<T> handler);
+
+	void sendToPlayer(ServerPlayer player, CustomPacketPayload payload);
+
 	void addRegistryAlias(Registry<?> registry, ResourceLocation oldId, ResourceLocation newId);
+
+	/** Lets vanilla oxidize, scrape and strike with lightning a modded copper block. On NeoForge this is done by data maps. */
+	void registerOxidizable(Block block, Block next);
+
+	/** Lets vanilla wax and unwax a modded copper block. On NeoForge this is done by data maps. */
+	void registerWaxable(Block unwaxed, Block waxed);
 
 	void registerItemColors(ItemColor color, Supplier<? extends ItemLike>... items);
 
