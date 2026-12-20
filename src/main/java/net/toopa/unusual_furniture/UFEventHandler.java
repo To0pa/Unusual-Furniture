@@ -30,8 +30,10 @@ public class UFEventHandler {
 	public static InteractionResult onBlockClick(Player player, Level level, InteractionHand hand, BlockHitResult hitResult) {
 		var blockPos = hitResult.getBlockPos();
 		var block = level.getBlockState(blockPos);
-		// Sneaking always scrapes frost; otherwise the block's own right-click comes first
+		// Sneaking always scrapes frost, then takes the tablecloth off; otherwise the block's own right-click comes first
 		if (player.isSecondaryUseActive() && Frost.tryScrape(player, level, hand, hitResult))
+			return InteractionResult.sidedSuccess(level.isClientSide);
+		if (player.isSecondaryUseActive() && Tablecloth.tryTakeOff(player, level, hand, hitResult))
 			return InteractionResult.sidedSuccess(level.isClientSide);
 		if (block.is(UFBlockTags.SITTABLE_BLOCKS)) {
 			if (ISittableBlock.sitOn(level, blockPos, player))
@@ -50,9 +52,14 @@ public class UFEventHandler {
 			Frost.tryScrape(player, level, hand, hitResult);
 			return InteractionResult.sidedSuccess(level.isClientSide);
 		}
-		// Frost comes off first, then the tablecloth
-		if (Tablecloth.tryTakeOff(player, level, hand, hitResult))
+		// Frost comes off first, then the tablecloth, the same way
+		if (Tablecloth.canTakeOff(player, level, hand, blockPos)) {
+			InteractionResult used = block.useWithoutItem(level, player, hitResult);
+			if (used.consumesAction())
+				return used;
+			Tablecloth.tryTakeOff(player, level, hand, hitResult);
 			return InteractionResult.sidedSuccess(level.isClientSide);
+		}
 		return InteractionResult.PASS;
 	}
 

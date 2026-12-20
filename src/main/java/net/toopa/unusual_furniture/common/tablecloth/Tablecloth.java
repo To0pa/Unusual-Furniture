@@ -6,6 +6,8 @@ import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
 import net.toopa.unusual_furniture.CommonAbstraction;
 import net.toopa.unusual_furniture.common.item.TableclothItem;
 import net.toopa.unusual_furniture.common.network.TableclothSyncPayload;
+import net.toopa.unusual_furniture.common.block.TropicalPlantBlock;
+import net.toopa.unusual_furniture.common.block.WallTropicalPlantBlock;
 import net.toopa.unusual_furniture.common.frost.Frost;
 import net.toopa.unusual_furniture.common.reg.UFObjects;
 import org.jspecify.annotations.Nullable;
@@ -20,7 +22,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BambooSaplingBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.BushBlock;
+import net.minecraft.world.level.block.SugarCaneBlock;
+import net.minecraft.world.level.block.WebBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
@@ -46,9 +52,16 @@ public final class Tablecloth {
 	private Tablecloth() {
 	}
 
-	/** Any block frost can go on takes a tablecloth too. */
+	/** Any block frost can go on takes a tablecloth too, but plants drawn as a cross (flowers, grass...). */
 	public static boolean canCover(BlockState state) {
-		return Frost.canFrost(state);
+		Block block = state.getBlock();
+		return Frost.canFrost(state)
+				&& !(block instanceof BushBlock)
+				&& !(block instanceof SugarCaneBlock)
+				&& !(block instanceof WebBlock)
+				&& !(block instanceof BambooSaplingBlock)
+				&& !(block instanceof TropicalPlantBlock)
+				&& !(block instanceof WallTropicalPlantBlock);
 	}
 
 	public static boolean isCovered(Level level, BlockPos pos) {
