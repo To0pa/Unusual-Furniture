@@ -1,0 +1,68 @@
+{
+  "variants": {
+    "facing=east,part=north_east": {
+      "model": "unusual_furniture:block/coffee_table_2x2_north_east"
+    },
+    "facing=east,part=north_west": {
+      "model": "unusual_furniture:block/coffee_table_2x2_north_west"
+    },
+    "facing=east,part=single": {
+      "model": "unusual_furniture:block/coffee_table",
+      "y": 90
+    },
+    "facing=east,part=south_east": {
+      "model": "unusual_furniture:block/coffee_table_2x2_south_east"
+    },
+    "facing=east,part=south_west": {
+      "model": "unusual_furniture:block/coffee_table_2x2_south_west"
+    },
+    "facing=north,part=north_east": {
+      "model": "unusual_furniture:block/coffee_table_2x2_north_east"
+    },
+    "facing=north,part=north_west": {
+      "model": "unusual_furniture:block/coffee_table_2x2_north_west"
+    },
+    "facing=north,part=single": {
+      "model": "unusual_furniture:block/coffee_table",
+      "y": 0
+    },
+    "facing=north,part=south_east": {
+      "model": "unusual_furniture:block/coffee_table_2x2_south_east"
+    },
+    "facing=north,part=south_west": {
+      "model": "unusual_furniture:block/coffee_table_2x2_south_west"
+    },
+    "facing=south,part=north_east": {
+      "model": "unusual_furniture:block/coffee_table_2x2_north_east"
+    },
+    "facing=south,part=north_west": {
+      "model": "unusual_furniture:block/coffee_table_2x2_north_west"
+    },
+    "facing=south,part=single": {
+      "model": "unusual_furniture:block/coffee_table",
+      "y": 180
+    },
+    "facing=south,part=south_east": {
+      "model": "unusual_furniture:block/coffee_table_2x2_south_east"
+    },
+    "facing=south,part=south_west": {
+      "model": "unusual_furniture:block/coffee_table_2x2_south_west"
+    },
+    "facing=west,part=north_east": {
+      "model": "unusual_furniture:block/coffee_table_2x2_north_east"
+    },
+    "facing=west,part=north_west": {
+      "model": "unusual_furniture:block/coffee_table_2x2_north_west"
+    },
+    "facing=west,part=single": {
+      "model": "unusual_furniture:block/coffee_table",
+      "y": 270
+    },
+    "facing=west,part=south_east": {
+      "model": "unusual_furniture:block/coffee_table_2x2_south_east"
+    },
+    "facing=west,part=south_west": {
+      "model": "unusual_furniture:block/coffee_table_2x2_south_west"
+    }
+  }
+}

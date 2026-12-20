@@ -514,7 +514,7 @@
   "item.unusual_furniture.purple_tablecloth": "Purple Tablecloth",
   "item.unusual_furniture.red_tablecloth": "Red Tablecloth",
   "item.unusual_furniture.screw": "Screw",
-  "item.unusual_furniture.tablecloth.description_0": "§7Right-click a table to cover it, right-click it with an empty hand to take it back",
+  "item.unusual_furniture.tablecloth.description_0": "§7Right-click a block to lay it on top, right-click it with an empty hand to take it back",
   "item.unusual_furniture.white_tablecloth": "White Tablecloth",
   "item.unusual_furniture.yellow_tablecloth": "Yellow Tablecloth",
   "item_group.unusual_furniture.group.bags": "Bags",

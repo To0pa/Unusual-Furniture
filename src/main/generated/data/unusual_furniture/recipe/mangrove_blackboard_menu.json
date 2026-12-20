@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": {
+      "item": "unusual_furniture:screw"
+    },
+    "b": {
+      "item": "minecraft:cobbled_deepslate_slab"
+    },
+    "c": {
+      "item": "minecraft:mangrove_slab"
+    }
+  },
+  "pattern": [
+    "aba",
+    "cbc",
+    "c c"
+  ],
+  "result": {
+    "count": 1,
+    "id": "unusual_furniture:mangrove_blackboard_menu"
+  }
+}

@@ -37,7 +37,7 @@ public class UFEventHandler {
 			if (ISittableBlock.sitOn(level, blockPos, player))
 				return InteractionResult.CONSUME;
 		}
-		// A tablecloth is laid on the table by the item itself, not put down as a table item
+		// A tablecloth is laid on the block by the item itself, not put down as a table item
 		boolean layingCloth = player.getItemInHand(hand).getItem() instanceof TableclothItem && Tablecloth.canCover(block);
 		if (block.is(UFBlockTags.ALLOWS_PLACING_ITEMS) && !player.isSecondaryUseActive() && !player.isSpectator() && !layingCloth) {
 			if (TableItemEntity.tryPlace(level, player, hand, hitResult))

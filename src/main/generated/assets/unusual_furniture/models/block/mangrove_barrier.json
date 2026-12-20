@@ -1,0 +1,7 @@
+{
+  "parent": "unusual_furniture:custom/barrier",
+  "textures": {
+    "1": "unusual_furniture:block/mangrove_barrier",
+    "particle": "minecraft:block/mangrove_planks"
+  }
+}

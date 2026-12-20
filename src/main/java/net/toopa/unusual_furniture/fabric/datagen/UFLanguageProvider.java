@@ -89,7 +89,7 @@ public class UFLanguageProvider extends FabricLanguageProvider {
 		translationBuilder.add(UFEntityTypes.PLUSH, "Plush");
 		translationBuilder.add(UFEntityTypes.TABLE_ITEM, "Table Item");
 		translationBuilder.add(FrostBagItem.DESCRIPTION_KEY, "§7Right-click a block to cover it in frost, right-click it with an empty hand to scrape it off");
-		translationBuilder.add(TableclothItem.DESCRIPTION_KEY, "§7Right-click a table to cover it, right-click it with an empty hand to take it back");
+		translationBuilder.add(TableclothItem.DESCRIPTION_KEY, "§7Right-click a block to lay it on top, right-click it with an empty hand to take it back");
 		translationBuilder.add(PlushItem.DESCRIPTION_KEY, "§7Sneak + right-click to rotate it once placed");
 
 		// These blocks intentionally share display names, so their names cannot be generated from the registry id.

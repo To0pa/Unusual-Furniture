@@ -1,0 +1,7 @@
+{
+  "parent": "unusual_furniture:custom/connected_table/side_south_w",
+  "textures": {
+    "0": "unusual_furniture:block/birch_table_connected",
+    "particle": "unusual_furniture:block/carved_birch"
+  }
+}

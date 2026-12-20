@@ -1,0 +1,16 @@
+{
+  "values": {
+    "unusual_furniture:copper_ceiling_lamp": {
+      "waxed": "unusual_furniture:waxed_copper_ceiling_lamp"
+    },
+    "unusual_furniture:exposed_copper_ceiling_lamp": {
+      "waxed": "unusual_furniture:waxed_exposed_copper_ceiling_lamp"
+    },
+    "unusual_furniture:weathered_copper_ceiling_lamp": {
+      "waxed": "unusual_furniture:waxed_weathered_copper_ceiling_lamp"
+    },
+    "unusual_furniture:oxidized_copper_ceiling_lamp": {
+      "waxed": "unusual_furniture:waxed_oxidized_copper_ceiling_lamp"
+    }
+  }
+}

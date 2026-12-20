@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": {
+      "item": "minecraft:light_gray_wool"
+    },
+    "b": {
+      "item": "minecraft:acacia_planks"
+    }
+  },
+  "pattern": [
+    "a  ",
+    "aaa",
+    "b b"
+  ],
+  "result": {
+    "count": 1,
+    "id": "unusual_furniture:acacia_light_gray_sofa"
+  }
+}

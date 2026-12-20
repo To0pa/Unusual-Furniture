@@ -51,9 +51,6 @@ public class UFBlockTagProvider extends FabricTagProvider.BlockTagProvider {
 				.add(UFObjects.TABLE_BLOCKS.keys(Block[]::new))
 				.add(UFObjects.COFFEE_TABLE)
 				.addTag(UFBlockTags.SHELF);
-		getOrCreateTagBuilder(UFBlockTags.TABLECLOTH_TABLES)
-				.add(UFObjects.TABLE_BLOCKS.keys(Block[]::new))
-				.add(UFObjects.COFFEE_TABLE);
 		getOrCreateTagBuilder(UFBlockTags.POT)
 				.add(UFObjects.POT_BLOCKS.keys(Block[]::new));
 		getOrCreateTagBuilder(UFBlockTags.TABLE_LAMP)

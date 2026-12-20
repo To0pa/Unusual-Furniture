@@ -1,0 +1,44 @@
+package net.toopa.unusual_furniture.common.block;
+
+import java.util.Optional;
+
+import net.toopa.unusual_furniture.common.reg.UFObjects;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.WeatheringCopper;
+import net.minecraft.world.level.block.state.BlockState;
+
+/** Copper ceiling lamp that oxidizes over time, like the vanilla copper blocks. The waxed lamps are plain {@link CopperCeilingLampBlock}s. */
+public class WeatheringCopperCeilingLampBlock extends CopperCeilingLampBlock implements WeatheringCopper {
+
+	private final WeatherState weatherState;
+
+	public WeatheringCopperCeilingLampBlock(WeatherState weatherState, Properties properties) {
+		super(properties);
+		this.weatherState = weatherState;
+	}
+
+	@Override
+	public WeatherState getAge() {
+		return weatherState;
+	}
+
+	@Override
+	public Optional<BlockState> getNext(BlockState state) {
+		Block next = UFObjects.COPPER_OXIDATION.get(state.getBlock());
+		return Optional.ofNullable(next).map(block -> block.withPropertiesOf(state));
+	}
+
+	@Override
+	protected boolean isRandomlyTicking(BlockState state) {
+		return UFObjects.COPPER_OXIDATION.containsKey(state.getBlock());
+	}
+
+	@Override
+	protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+		changeOverTime(state, level, pos, random);
+	}
+}

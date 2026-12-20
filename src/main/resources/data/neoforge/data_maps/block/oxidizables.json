@@ -1,0 +1,13 @@
+{
+  "values": {
+    "unusual_furniture:copper_ceiling_lamp": {
+      "next_oxidation_stage": "unusual_furniture:exposed_copper_ceiling_lamp"
+    },
+    "unusual_furniture:exposed_copper_ceiling_lamp": {
+      "next_oxidation_stage": "unusual_furniture:weathered_copper_ceiling_lamp"
+    },
+    "unusual_furniture:weathered_copper_ceiling_lamp": {
+      "next_oxidation_stage": "unusual_furniture:oxidized_copper_ceiling_lamp"
+    }
+  }
+}
