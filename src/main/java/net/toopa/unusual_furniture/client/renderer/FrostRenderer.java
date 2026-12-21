@@ -27,7 +27,10 @@ import net.minecraft.world.phys.Vec3;
  * <ul>
  * <li>Faces looking up get {@code frost_top}, tiled on x and z.</li>
  * <li>Faces looking sideways get {@code frost_side} hanging from the top of the face. Sides shorter than 8 pixels
- * show the bottom of the frost band, its drips.</li>
+ * show the bottom of the frost band, its drips. Sides narrower than a block show the left half of the texture from
+ * their left edge and the right half from their right edge.</li>
+ * <li>Frost spills a few pixels onto the top of an unfrosted block next to it that touches it at the same height,
+ * see {@link FrostEdges}.</li>
  * </ul>
  */
 public final class FrostRenderer {
@@ -37,8 +40,7 @@ public final class FrostRenderer {
 	private static final OverlayRenderer OVERLAY = new OverlayRenderer("frost",
 			UnusualFurniture.id("textures/block/frost_top.png"),
 			UnusualFurniture.id("textures/block/frost_side.png"),
-			SIDE_BAND,
-			(direction, pixel, variant) -> pixel);
+			SIDE_BAND);
 
 	private FrostRenderer() {
 	}
@@ -55,7 +57,8 @@ public final class FrostRenderer {
 		}
 	}
 
-	public static void render(Camera camera) {
+	/** @param poseStack the level's pose stack, empty when the camera rotation is in the model view matrix */
+	public static void render(Camera camera, PoseStack poseStack) {
 		Minecraft minecraft = Minecraft.getInstance();
 		ClientLevel level = minecraft.level;
 		if (level == null) {
@@ -81,7 +84,7 @@ public final class FrostRenderer {
 			if (!Frost.canFrost(state)) {
 				continue;
 			}
-			OverlayRenderer.Mesh mesh = OVERLAY.meshAt(level, cursor, packed, state, 0);
+			OverlayRenderer.Mesh mesh = OVERLAY.meshAt(level, cursor, packed, state, OverlayRenderer.Surroundings.NONE);
 			if (mesh.renderType() != null) {
 				visible.computeIfAbsent(mesh, m -> new ArrayList<>()).add(new Visible(cursor.immutable(), state));
 			}
@@ -91,7 +94,6 @@ public final class FrostRenderer {
 		}
 
 		MultiBufferSource.BufferSource buffers = minecraft.renderBuffers().bufferSource();
-		PoseStack poseStack = new PoseStack();
 		// One texture at a time: the buffer source draws a batch as soon as another render type is asked for
 		visible.forEach((mesh, list) -> {
 			RenderType renderType = mesh.renderType();
@@ -101,6 +103,10 @@ public final class FrostRenderer {
 			}
 			buffers.endBatch(renderType);
 		});
+
+		VertexConsumer edges = buffers.getBuffer(FrostEdges.renderType());
+		visible.values().forEach(list -> list.forEach(v -> FrostEdges.draw(edges, poseStack, level, v.pos(), v.state(), cam)));
+		buffers.endBatch(FrostEdges.renderType());
 	}
 
 	private record Visible(BlockPos pos, BlockState state) {

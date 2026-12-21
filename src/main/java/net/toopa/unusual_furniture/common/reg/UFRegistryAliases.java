@@ -105,6 +105,11 @@ public final class UFRegistryAliases {
 		alias(aliases, "water_plants", "bag_of_water_plants");
 		alias(aliases, "water_plants_water", "bag_of_water_plants");
 
+		// Tablecloths were renamed cloths
+		for (String dye : DYES) {
+			alias(aliases, dye + "_tablecloth", dye + "_cloth");
+		}
+
 		// Wall plants are part of their bag item now.
 		alias(aliases, "wall_tropical_plant", "bag_of_tropical_plants");
 		alias(aliases, "wall_mushroom_patch", "bag_of_mushrooms");

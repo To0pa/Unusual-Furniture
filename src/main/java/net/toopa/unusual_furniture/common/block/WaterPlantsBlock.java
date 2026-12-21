@@ -31,7 +31,9 @@ public class WaterPlantsBlock extends AbstractBagBlock {
 
 	public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
 	public static final IntegerProperty PLANT_TYPE = IntegerProperty.create("plant_type", 0, 2);
+	//? if >=1.20.3 {
 	private static final MapCodec<WaterPlantsBlock> CODEC = simpleCodec(WaterPlantsBlock::new);
+	//?}
 	private static final VoxelShape SHAPE = box(1.0F, 0.0F, 1.0F, 15.0F, 1.0F, 15.0F);
 
 	public WaterPlantsBlock(Properties properties) {
@@ -40,18 +42,20 @@ public class WaterPlantsBlock extends AbstractBagBlock {
 				.setValue(FACING, Direction.NORTH));
 	}
 
+	//? if >=1.20.3 {
 	@Override
-	protected MapCodec<? extends BushBlock> codec() {
+	public MapCodec<? extends BushBlock> codec() {
 		return CODEC;
 	}
+	//?}
 
 	@Override
-	protected IntegerProperty getPlantTypeProperty() {
+	public IntegerProperty getPlantTypeProperty() {
 		return PLANT_TYPE;
 	}
 
 	@Override
-	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+	public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		super.createBlockStateDefinition(builder);
 		builder.add(FACING);
 	}
@@ -65,25 +69,25 @@ public class WaterPlantsBlock extends AbstractBagBlock {
 	}
 
 	@Override
-	protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+	public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
 		return level.getBlockState(pos.below()).getFluidState().is(Fluids.WATER)
 				&& level.getBlockState(pos.below()).getFluidState().isSource();
 	}
 
 	@Override
-	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
 		return SHAPE;
 	}
 
 	@Override
-	protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
+	public boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
 		FluidState fluidState = level.getFluidState(pos);
 		FluidState fluidState2 = level.getFluidState(pos.above());
 		return (fluidState.getType() == Fluids.WATER || state.getBlock() instanceof IceBlock) && fluidState2.getType() == Fluids.EMPTY;
 	}
 
 	@Override
-	protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+	public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
 		super.entityInside(state, level, pos, entity);
 		if (level instanceof ServerLevel && entity instanceof Boat) {
 			level.destroyBlock(new BlockPos(pos), true, entity);
@@ -91,7 +95,11 @@ public class WaterPlantsBlock extends AbstractBagBlock {
 	}
 
 	@Override
+	//? if >=1.20.5 {
 	public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+	//?} else {
+	/*public ItemStack getCloneItemStack(net.minecraft.world.level.BlockGetter level, BlockPos pos, BlockState state) {
+	*///?}
 		return new ItemStack(UFObjects.WATER_PLANTS);
 	}
 }

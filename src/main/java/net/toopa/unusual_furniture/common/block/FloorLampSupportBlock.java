@@ -30,7 +30,9 @@ public class FloorLampSupportBlock extends HorizontalDirectionalBlock implements
 	public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 	public static VoxelShape SHAPE = box(7.0F, 0.0F, 7.0F, 9.0F, 9.0F, 20.0F);
 	public static Map<Direction, VoxelShape> SHAPES = VoxelShapeUtils.createHorizontalShapeMap(SHAPE);
+	//? if >=1.20.3 {
 	public static MapCodec<FloorLampSupportBlock> CODEC = simpleCodec(FloorLampSupportBlock::new);
+	//?}
 
 	public FloorLampSupportBlock(Properties properties) {
 		super(properties);
@@ -40,7 +42,7 @@ public class FloorLampSupportBlock extends HorizontalDirectionalBlock implements
 	}
 
 	@Override
-	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+	public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		super.createBlockStateDefinition(builder);
 		builder.add(FACING, WATERLOGGED);
 	}
@@ -53,7 +55,7 @@ public class FloorLampSupportBlock extends HorizontalDirectionalBlock implements
 	}
 
 	@Override
-	protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+	public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
 		return SHAPES.get(blockState.getValue(FACING));
 	}
 
@@ -67,28 +69,34 @@ public class FloorLampSupportBlock extends HorizontalDirectionalBlock implements
 	}
 
 	@Override
-	protected boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
+	public boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
 		var supportedBlock = levelReader.getBlockState(blockPos.relative(blockState.getValue(FACING)));
 		return supportedBlock.is(UFBlockTags.FLOOR_LAMP_DECORATIONS);
 	}
 
 	@Override
-	protected boolean skipRendering(BlockState blockState, BlockState blockState2, Direction direction) {
+	public boolean skipRendering(BlockState blockState, BlockState blockState2, Direction direction) {
 		return true;
 	}
 
 	@Override
-	protected FluidState getFluidState(BlockState state) {
+	public FluidState getFluidState(BlockState state) {
 		return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
 	}
 
 	@Override
-	protected boolean isPathfindable(BlockState state, PathComputationType pathComputationType) {
+	//? if >=1.20.5 {
+	public boolean isPathfindable(BlockState state, PathComputationType pathComputationType) {
+	//?} else {
+	/*public boolean isPathfindable(BlockState state, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos, PathComputationType pathComputationType) {
+	*///?}
 		return false;
 	}
 
+	//? if >=1.20.3 {
 	@Override
-	protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
+	public MapCodec<? extends HorizontalDirectionalBlock> codec() {
 		return CODEC;
 	}
+	//?}
 }

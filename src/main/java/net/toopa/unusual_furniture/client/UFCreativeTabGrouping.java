@@ -1,14 +1,17 @@
 package net.toopa.unusual_furniture.client;
 
 import net.toopa.unusual_furniture.common.reg.UFCreativeTabs;
+import net.toopa.unusual_furniture.common.reg.UFCreativeTabs.Category;
 import net.toopa.unusual_furniture.common.reg.UFCreativeTabs.TabEntry;
 import net.toopa.unusual_furniture.common.util.RegistryGroup;
 
 import net.minecraft.ChatFormatting;
+//? if >=1.20.5 {
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.util.Unit;
+//?}
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Unit;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -29,15 +32,28 @@ public final class UFCreativeTabGrouping {
 	private static final IdentityHashMap<ItemStack, String> groupKeyByIcon = new IdentityHashMap<>();
 	private static final Set<ItemStack> groupMembers = Collections.newSetFromMap(new IdentityHashMap<>());
 
+	private static Category selectedCategory = UFCreativeTabs.CATEGORIES.get(0);
+
 	public static boolean isGroupedTab(CreativeModeTab tab) {
-		return tab.getType() == CreativeModeTab.Type.CATEGORY && UFCreativeTabs.layoutFor(tab).isPresent();
+		return tab.getType() == CreativeModeTab.Type.CATEGORY && UFCreativeTabs.isModTab(tab);
 	}
 
-	public static List<ItemStack> buildDisplayItems(CreativeModeTab tab) {
+	public static Category selectedCategory() {
+		return selectedCategory;
+	}
+
+	public static void selectCategory(Category category) {
+		selectedCategory = category;
+	}
+
+	/**
+	 * The items of the selected category, with its groups shown as folders.
+	 */
+	public static List<ItemStack> buildDisplayItems() {
 		groupKeyByIcon.clear();
 		groupMembers.clear();
 		List<ItemStack> items = new ArrayList<>();
-		UFCreativeTabs.layoutFor(tab).ifPresent(layout -> layout.forEach(entry -> appendEntry(entry, items)));
+		selectedCategory.layout().forEach(entry -> appendEntry(entry, items));
 		return items;
 	}
 
@@ -72,9 +88,10 @@ public final class UFCreativeTabGrouping {
 	}
 
 	private static void appendEntry(TabEntry entry, List<ItemStack> items) {
-		switch (entry) {
-			case TabEntry.Single single -> items.add(new ItemStack(single.item()));
-			case TabEntry.Group group -> appendGroup(group.group(), group.subFolders(), items);
+		if (entry instanceof TabEntry.Single single) {
+			items.add(new ItemStack(single.item()));
+		} else if (entry instanceof TabEntry.Group group) {
+			appendGroup(group.group(), group.subFolders(), items);
 		}
 	}
 
@@ -85,7 +102,9 @@ public final class UFCreativeTabGrouping {
 		}
 		String groupKey = group.key().orElseGet(() -> BuiltInRegistries.ITEM.getKey(iconItem.get()).getPath());
 		ItemStack icon = new ItemStack(iconItem.get());
+		//? if >=1.20.5 {
 		icon.set(DataComponents.CREATIVE_SLOT_LOCK, Unit.INSTANCE);
+		//?}
 		groupKeyByIcon.put(icon, groupKey);
 		items.add(icon);
 		if (!isExpanded(groupKey)) {

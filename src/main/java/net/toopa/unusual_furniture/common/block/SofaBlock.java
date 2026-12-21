@@ -41,7 +41,9 @@ public class SofaBlock extends HorizontalDirectionalBlock implements ISittableBl
 	public static final EnumProperty<ModularSofaProperty> SHAPE = EnumProperty.create("shape", ModularSofaProperty.class);
 	public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 	private static final AABB SEAT = new AABB(0.125, 0, 0.125, 0.875, 0.5, 0.875);
+	//? if >=1.20.3 {
 	private static final MapCodec<SofaBlock> CODEC = simpleCodec(SofaBlock::new);
+	//?}
 	private static final Map<ModularSofaProperty, Map<Direction, VoxelShape>> SHAPE_CACHE =
 			new EnumMap<>(ModularSofaProperty.class);
 
@@ -55,7 +57,7 @@ public class SofaBlock extends HorizontalDirectionalBlock implements ISittableBl
 	}
 
 	@Override
-	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+	public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		super.createBlockStateDefinition(builder);
 		builder.add(SHAPE, FACING, WATERLOGGED);
 	}
@@ -110,8 +112,17 @@ public class SofaBlock extends HorizontalDirectionalBlock implements ISittableBl
 				.get(state.getValue(FACING));
 	}
 
+	//? if <1.20.5 {
+	/*@Override
+	public net.minecraft.world.InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
+		return net.toopa.unusual_furniture.common.backport.LegacyBlockUse.use(state, level, pos, player, hand, hit, this::useItemOn, null);
+	}
+	*///?}
+
+	//? if >=1.20.5 {
 	@Override
-	protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+	//?}
+	public ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
 		if (this.sitOn(level, pos, player, state.getValue(FACING))) {
 			return ItemInteractionResult.CONSUME;
 		}
@@ -168,14 +179,20 @@ public class SofaBlock extends HorizontalDirectionalBlock implements ISittableBl
 	}
 
 	@Override
-	protected boolean isPathfindable(BlockState state, PathComputationType pathComputationType) {
+	//? if >=1.20.5 {
+	public boolean isPathfindable(BlockState state, PathComputationType pathComputationType) {
+	//?} else {
+	/*public boolean isPathfindable(BlockState state, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos, PathComputationType pathComputationType) {
+	*///?}
 		return false;
 	}
 
+	//? if >=1.20.3 {
 	@Override
-	protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
+	public MapCodec<? extends HorizontalDirectionalBlock> codec() {
 		return CODEC;
 	}
+	//?}
 
 	@Override
 	public AABB getSeatSize(BlockState state) {

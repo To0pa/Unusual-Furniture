@@ -29,20 +29,24 @@ public class OpenRiserStairBlock extends HorizontalDirectionalBlock {
 			box(0.0F, 13.0F, 7.0F, 16.0F, 16.0F, 16.0F),
 			box(0.0F, 5.0F, -1.0F, 16.0F, 8.0F, 8.0F)
 	).optimize();
+	//? if >=1.20.3 {
 	private static final MapCodec<OpenRiserStairBlock> CODEC = simpleCodec(OpenRiserStairBlock::new);
+	//?}
 	private static final Map<Direction, VoxelShape> SHAPE_MAP = VoxelShapeUtils.createHorizontalShapeMap(DEFAULT_SHAPE);
 
 	public OpenRiserStairBlock(Properties properties) {
 		super(properties);
 	}
 
+	//? if >=1.20.3 {
 	@Override
-	protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
+	public MapCodec<? extends HorizontalDirectionalBlock> codec() {
 		return CODEC;
 	}
+	//?}
 
 	@Override
-	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
 		return SHAPE_MAP.get(state.getValue(FACING));
 	}
 
@@ -54,7 +58,7 @@ public class OpenRiserStairBlock extends HorizontalDirectionalBlock {
 	}
 
 	@Override
-	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+	public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		super.createBlockStateDefinition(builder);
 		builder.add(FACING, WATERLOGGED);
 	}
@@ -69,7 +73,7 @@ public class OpenRiserStairBlock extends HorizontalDirectionalBlock {
 	}
 
 	@Override
-	protected FluidState getFluidState(BlockState state) {
+	public FluidState getFluidState(BlockState state) {
 		return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
 	}
 }

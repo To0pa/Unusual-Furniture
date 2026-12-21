@@ -57,7 +57,11 @@ public class FrostBagItem extends Item {
 	}
 
 	@Override
+	//? if >=1.20.5 {
 	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+	//?} else {
+	/*public void appendHoverText(ItemStack stack, net.minecraft.world.level.@org.jspecify.annotations.Nullable Level context, List<Component> tooltip, TooltipFlag flag) {
+	*///?}
 		super.appendHoverText(stack, context, tooltip, flag);
 		tooltip.add(Component.translatable(DESCRIPTION_KEY));
 	}

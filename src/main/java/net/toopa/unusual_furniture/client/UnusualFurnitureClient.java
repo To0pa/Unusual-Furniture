@@ -8,11 +8,11 @@ import net.toopa.unusual_furniture.client.renderer.DrawerRenderer;
 import net.toopa.unusual_furniture.client.renderer.FrostRenderer;
 import net.toopa.unusual_furniture.client.renderer.PlushRenderer;
 import net.toopa.unusual_furniture.client.renderer.TableItemRenderer;
-import net.toopa.unusual_furniture.client.renderer.TableclothRenderer;
+import net.toopa.unusual_furniture.client.renderer.ClothRenderer;
 import net.toopa.unusual_furniture.client.renderer.WallClockRenderer;
 import net.toopa.unusual_furniture.common.UnusualFurniture;
 import net.toopa.unusual_furniture.common.network.FrostSyncPayload;
-import net.toopa.unusual_furniture.common.network.TableclothSyncPayload;
+import net.toopa.unusual_furniture.common.network.ClothSyncPayload;
 import net.toopa.unusual_furniture.common.reg.UFBlockEntityTypes;
 import net.toopa.unusual_furniture.common.reg.UFEntityTypes;
 import net.toopa.unusual_furniture.common.reg.UFObjects;
@@ -34,7 +34,7 @@ public class UnusualFurnitureClient {
 		// NeoForge registers GUI layers before client setup
 		CommonAbstraction.INSTANCE.registerHudRenderer(PlacingHintOverlay.ID, PlacingHintOverlay::render);
 		CommonAbstraction.INSTANCE.registerClientboundHandler(FrostSyncPayload.TYPE, FrostRenderer::handleSync);
-		CommonAbstraction.INSTANCE.registerClientboundHandler(TableclothSyncPayload.TYPE, TableclothRenderer::handleSync);
+		CommonAbstraction.INSTANCE.registerClientboundHandler(ClothSyncPayload.TYPE, ClothRenderer::handleSync);
 	}
 
 	public static void init() {

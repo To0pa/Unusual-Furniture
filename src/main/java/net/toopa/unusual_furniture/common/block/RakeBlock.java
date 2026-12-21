@@ -40,7 +40,7 @@ public class RakeBlock extends BroomBlock {
 	}
 
 	@Override
-	protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+	public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
 		inYourFace(state, level, pos, entity);
 		super.entityInside(state, level, pos, entity);
 	}
@@ -76,7 +76,7 @@ public class RakeBlock extends BroomBlock {
 	}
 
 	@Override
-	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
 		Direction dir = state.getValue(FACING);
 		return state.getValue(PLACEMENT) == BroomProperty.LAYING ? LAYING_SHAPE_MAP.get(dir) : STANDING_SHAPE_MAP.get(dir);
 	}

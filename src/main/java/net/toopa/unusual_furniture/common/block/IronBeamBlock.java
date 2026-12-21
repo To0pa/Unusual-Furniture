@@ -19,7 +19,7 @@ public class IronBeamBlock extends BeamBlock {
 	}
 
 	@Override
-	protected VoxelShape getShape(BlockState state, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+	public VoxelShape getShape(BlockState state, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
 		return SHAPES[state.getValue(AXIS).ordinal()];
 	}
 

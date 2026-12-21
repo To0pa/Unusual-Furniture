@@ -23,7 +23,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class WallMushroomPatchBlock extends AbstractWallBagBlock {
 
+	//? if >=1.20.3 {
 	private static final MapCodec<WallMushroomPatchBlock> CODEC = simpleCodec(WallMushroomPatchBlock::new);
+	//?}
 	private static final VoxelShape DEFAULT_SHAPE1 = Shapes.or(
 			box(7.0F, 3.0F, 12.0F, 13.0F, 5.0F, 18.0F),
 			box(1.0F, 8.0F, 13.0F, 7.0F, 10.0F, 19.0F),
@@ -44,15 +46,17 @@ public class WallMushroomPatchBlock extends AbstractWallBagBlock {
 	}
 
 	@Override
-	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+	public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		super.createBlockStateDefinition(builder);
 		builder.add(PLANT_TYPE);
 	}
 
+	//? if >=1.20.3 {
 	@Override
-	protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
+	public MapCodec<? extends HorizontalDirectionalBlock> codec() {
 		return CODEC;
 	}
+	//?}
 
 	@Override
 	public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
@@ -66,7 +70,7 @@ public class WallMushroomPatchBlock extends AbstractWallBagBlock {
 	}
 
 	@Override
-	protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+	public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
 		super.onPlace(state, level, pos, oldState, movedByPiston);
 		if (!level.isClientSide) {
 			level.setBlock(pos, state.setValue(PLANT_TYPE, level.random.nextInt(PLANT_TYPE.getPossibleValues().stream().max(Integer::compareTo).orElse(0) + 1)), Block.UPDATE_ALL);
@@ -74,7 +78,11 @@ public class WallMushroomPatchBlock extends AbstractWallBagBlock {
 	}
 
 	@Override
+	//? if >=1.20.5 {
 	public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+	//?} else {
+	/*public ItemStack getCloneItemStack(net.minecraft.world.level.BlockGetter level, BlockPos pos, BlockState state) {
+	*///?}
 		return new ItemStack(UFObjects.MUSHROOM_PATCH);
 	}
 }

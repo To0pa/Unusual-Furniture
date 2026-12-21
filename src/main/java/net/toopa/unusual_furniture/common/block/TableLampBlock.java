@@ -76,7 +76,7 @@ public class TableLampBlock extends Block implements IToggleableLamp, ITwoStepPl
 	}
 
 	@Override
-	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+	public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		super.createBlockStateDefinition(builder);
 		builder.add(SHAPE, LIT, REDSTONE_MODE, PLACING);
 	}
@@ -106,7 +106,7 @@ public class TableLampBlock extends Block implements IToggleableLamp, ITwoStepPl
 	}
 
 	@Override
-	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
 		return SHAPE_MAP.get(state.getValue(SHAPE));
 	}
 
@@ -171,17 +171,28 @@ public class TableLampBlock extends Block implements IToggleableLamp, ITwoStepPl
 		return state.setValue(SHAPE, type);
 	}
 
+	//? if <1.20.5 {
+	/*@Override
+	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
+		return net.toopa.unusual_furniture.common.backport.LegacyBlockUse.use(state, level, pos, player, hand, hit, this::useItemOn, this::useWithoutItem);
+	}
+	*///?}
+
+	//? if >=1.20.5 {
 	@Override
-	protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+	//?}
+	public ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
 		// Clicking a lamp being placed confirms it
 		if (TwoStepPlacementBlockItem.isPlacing(stack)) {
 			return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
 		}
-		return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
+		return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
 	}
 
+	//? if >=1.20.5 {
 	@Override
-	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+	//?}
+	public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
 		// Only the shade is a switch
 		if (!hasShade(state)) return InteractionResult.PASS;
 		return toggle(state, level, pos, player);
@@ -196,13 +207,17 @@ public class TableLampBlock extends Block implements IToggleableLamp, ITwoStepPl
 	}
 
 	@Override
-	protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving) {
+	public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving) {
 		updateFromRedstone(state, level, pos);
 		super.neighborChanged(state, level, pos, block, fromPos, isMoving);
 	}
 
 	@Override
+	//? if >=1.20.5 {
 	public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+	//?} else {
+	/*public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+	*///?}
 		if (!level.isClientSide) {
 			// Only the broken block drops the lamp
 			for (BlockPos part : getColumn(level, pos)) {
@@ -211,24 +226,28 @@ public class TableLampBlock extends Block implements IToggleableLamp, ITwoStepPl
 				}
 			}
 		}
+		//? if >=1.20.5 {
 		return super.playerWillDestroy(level, pos, state, player);
+		//?} else {
+		/*super.playerWillDestroy(level, pos, state, player);
+		*///?}
 	}
 
 	@Override
-	protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+	public List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
 		// Not paid for yet while placing
 		if (state.getValue(PLACING)) return List.of();
 		return super.getDrops(state, params);
 	}
 
 	@Override
-	protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+	public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
 		super.onPlace(state, level, pos, oldState, movedByPiston);
 		schedulePlacingCheck(state, level, pos);
 	}
 
 	@Override
-	protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+	public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
 		super.tick(state, level, pos, random);
 		checkPlacing(state, level, pos);
 	}
@@ -239,7 +258,11 @@ public class TableLampBlock extends Block implements IToggleableLamp, ITwoStepPl
 	}
 
 	@Override
+	//? if >=1.20.5 {
 	public void appendHoverText(ItemStack itemstack, Item.TooltipContext context, List<Component> list, TooltipFlag flag) {
+	//?} else {
+	/*public void appendHoverText(ItemStack itemstack, net.minecraft.world.level.@org.jspecify.annotations.Nullable BlockGetter context, List<Component> list, TooltipFlag flag) {
+	*///?}
 		super.appendHoverText(itemstack, context, list, flag);
 		list.add(Component.translatable(this.getDescriptionId() + ".description_0"));
 	}

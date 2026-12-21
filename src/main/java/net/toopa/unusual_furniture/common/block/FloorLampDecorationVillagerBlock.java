@@ -20,7 +20,9 @@ public class FloorLampDecorationVillagerBlock extends AbstractFloorLampDecoratio
 	).optimize();
 	public static VoxelShape ARM_SHAPE = box(7.0F, 0.0F, -9.0F, 9.0F, 10.0F, 5.0F);
 	private static final VoxelShape[][] SHAPES = createShapes();
+	//? if >=1.20.3 {
 	private static final MapCodec<FloorLampDecorationVillagerBlock> CODEC = simpleCodec(FloorLampDecorationVillagerBlock::new);
+	//?}
 
 	public FloorLampDecorationVillagerBlock(Properties properties) {
 		super(properties);
@@ -71,7 +73,7 @@ public class FloorLampDecorationVillagerBlock extends AbstractFloorLampDecoratio
 	}
 
 	@Override
-	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
 		int arms = state.getValue(NUMBER_OF_ARMS);
 
 		if (arms < 0 || arms >= SHAPES.length) {
@@ -81,8 +83,10 @@ public class FloorLampDecorationVillagerBlock extends AbstractFloorLampDecoratio
 		return SHAPES[arms][state.getValue(FACING).get2DDataValue()];
 	}
 
+	//? if >=1.20.3 {
 	@Override
-	protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
+	public MapCodec<? extends HorizontalDirectionalBlock> codec() {
 		return CODEC;
 	}
+	//?}
 }

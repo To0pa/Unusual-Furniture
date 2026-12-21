@@ -65,7 +65,7 @@ public class DrawerBlockEntity extends BaseContainerBlockEntity {
 	}
 
 	@Override
-	protected Component getDefaultName() {
+	public Component getDefaultName() {
 		return Component.translatable("gui.unusual_furniture.drawer_gui.label_inventory");
 	}
 
@@ -74,18 +74,23 @@ public class DrawerBlockEntity extends BaseContainerBlockEntity {
 		return getDefaultName();
 	}
 
+	//? if >=1.20.5 {
 	@Override
-	protected NonNullList<ItemStack> getItems() {
+	//?}
+	public NonNullList<ItemStack> getItems() {
 		return items;
 	}
 
+	//? if >=1.20.5 {
 	@Override
-	protected void setItems(NonNullList<ItemStack> items) {
+	//?}
+	public void setItems(NonNullList<ItemStack> items) {
 		this.items = items;
 	}
 
+	//? if >=1.20.5 {
 	@Override
-	protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+	public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
 		super.loadAdditional(tag, registries);
 
 		this.items = NonNullList.withSize(getContainerSize(), ItemStack.EMPTY);
@@ -93,10 +98,70 @@ public class DrawerBlockEntity extends BaseContainerBlockEntity {
 	}
 
 	@Override
-	protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+	public void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
 		super.saveAdditional(tag, registries);
 		ContainerHelper.saveAllItems(tag, items, registries);
 	}
+	//?} else {
+	/*@Override
+	public void load(CompoundTag tag) {
+		super.load(tag);
+
+		this.items = NonNullList.withSize(getContainerSize(), ItemStack.EMPTY);
+		ContainerHelper.loadAllItems(tag, items);
+	}
+
+	@Override
+	public void saveAdditional(CompoundTag tag) {
+		super.saveAdditional(tag);
+		ContainerHelper.saveAllItems(tag, items);
+	}
+
+	// Before 1.20.5 BaseContainerBlockEntity leaves the container methods to subclasses
+
+	@Override
+	public boolean isEmpty() {
+		return items.stream().allMatch(ItemStack::isEmpty);
+	}
+
+	@Override
+	public ItemStack getItem(int slot) {
+		return items.get(slot);
+	}
+
+	@Override
+	public ItemStack removeItem(int slot, int amount) {
+		ItemStack removed = ContainerHelper.removeItem(items, slot, amount);
+		if (!removed.isEmpty()) {
+			setChanged();
+		}
+		return removed;
+	}
+
+	@Override
+	public ItemStack removeItemNoUpdate(int slot) {
+		return ContainerHelper.takeItem(items, slot);
+	}
+
+	@Override
+	public void setItem(int slot, ItemStack stack) {
+		items.set(slot, stack);
+		if (stack.getCount() > getMaxStackSize()) {
+			stack.setCount(getMaxStackSize());
+		}
+		setChanged();
+	}
+
+	@Override
+	public boolean stillValid(Player player) {
+		return net.minecraft.world.Container.stillValidBlockEntity(this, player);
+	}
+
+	@Override
+	public void clearContent() {
+		items.clear();
+	}
+	*///?}
 
 	@Override
 	public void startOpen(Player player) {
@@ -151,7 +216,7 @@ public class DrawerBlockEntity extends BaseContainerBlockEntity {
 //	}
 
 	@Override
-	protected AbstractContainerMenu createMenu(int id, Inventory inventory) {
+	public AbstractContainerMenu createMenu(int id, Inventory inventory) {
 		return ChestMenu.threeRows(id, inventory, this);
 	}
 }

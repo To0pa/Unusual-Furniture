@@ -18,7 +18,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class WallTropicalPlantBlock extends AbstractWallBagBlock {
 
+	//? if >=1.20.3 {
 	private static final MapCodec<WallTropicalPlantBlock> CODEC = simpleCodec(WallTropicalPlantBlock::new);
+	//?}
 	private static final VoxelShape DEFAULT_SHAPE = box(0.0F, 0.0F, 14.0F, 16.0F, 16.0F, 16.0F);
 	private static final Map<Direction, VoxelShape> SHAPE_MAP = VoxelShapeUtils.createHorizontalShapeMap(DEFAULT_SHAPE);
 
@@ -26,10 +28,12 @@ public class WallTropicalPlantBlock extends AbstractWallBagBlock {
 		super(properties);
 	}
 
+	//? if >=1.20.3 {
 	@Override
-	protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
+	public MapCodec<? extends HorizontalDirectionalBlock> codec() {
 		return CODEC;
 	}
+	//?}
 
 	@Override
 	public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
@@ -37,7 +41,11 @@ public class WallTropicalPlantBlock extends AbstractWallBagBlock {
 	}
 
 	@Override
+	//? if >=1.20.5 {
 	public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+	//?} else {
+	/*public ItemStack getCloneItemStack(net.minecraft.world.level.BlockGetter level, BlockPos pos, BlockState state) {
+	*///?}
 		return new ItemStack(UFObjects.TROPICAL_PLANT);
 	}
 }

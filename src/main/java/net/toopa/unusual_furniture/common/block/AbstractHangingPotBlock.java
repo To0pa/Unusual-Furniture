@@ -14,7 +14,7 @@ public abstract class AbstractHangingPotBlock extends AbstractPotBlock {
 	}
 
 	@Override
-	protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+	public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
 		return !level.isEmptyBlock(pos.above()) || !level.isEmptyBlock(pos.above().above());
 	}
 

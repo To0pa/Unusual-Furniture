@@ -37,7 +37,9 @@ public class BenchBlock extends HorizontalDirectionalBlock implements ISittableB
 
 	public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 	public static final EnumProperty<ModularBenchProperty> SHAPE = EnumProperty.create("shape", ModularBenchProperty.class);
+	//? if >=1.20.3 {
 	private static final MapCodec<BenchBlock> CODEC = simpleCodec(BenchBlock::new);
+	//?}
 	private static final AABB SEAT = new AABB(0.125, 0, 0.125, 0.875, 0.5, 0.875);
 	private static final VoxelShape DEFAULT_SHAPE = Shapes.or(
 			box(0.0F, 0.0F, 1.0F, 16.0F, 8.0F, 16.0F),
@@ -54,7 +56,7 @@ public class BenchBlock extends HorizontalDirectionalBlock implements ISittableB
 	}
 
 	@Override
-	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+	public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		super.createBlockStateDefinition(builder);
 		builder.add(FACING, SHAPE, WATERLOGGED);
 	}
@@ -106,22 +108,37 @@ public class BenchBlock extends HorizontalDirectionalBlock implements ISittableB
 	}
 
 	@Override
-	protected boolean isPathfindable(BlockState state, PathComputationType type) {
+	//? if >=1.20.5 {
+	public boolean isPathfindable(BlockState state, PathComputationType type) {
+	//?} else {
+	/*public boolean isPathfindable(BlockState state, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos, PathComputationType type) {
+	*///?}
 		return false;
 	}
 
+	//? if >=1.20.3 {
 	@Override
-	protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
+	public MapCodec<? extends HorizontalDirectionalBlock> codec() {
 		return CODEC;
 	}
+	//?}
 
 	@Override
 	public AABB getSeatSize(BlockState state) {
 		return SEAT;
 	}
 
+	//? if <1.20.5 {
+	/*@Override
+	public net.minecraft.world.InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
+		return net.toopa.unusual_furniture.common.backport.LegacyBlockUse.use(state, level, pos, player, hand, hit, this::useItemOn, null);
+	}
+	*///?}
+
+	//? if >=1.20.5 {
 	@Override
-	protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+	//?}
+	public ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
 		if (this.sitOn(level, pos, player, state.getValue(FACING))) {
 			return ItemInteractionResult.CONSUME;
 		}

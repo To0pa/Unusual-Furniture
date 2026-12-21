@@ -39,7 +39,9 @@ public class PlushBlock extends HorizontalDirectionalBlock {
 
 	private @Nullable Item item;
 
+	//? if >=1.20.3 {
 	private static final MapCodec<PlushBlock> CODEC = simpleCodec(PlushBlock::new);
+	//?}
 	private static final VoxelShape DEFAULT_SHAPE = box(3.0F, 0.0F, 2.0F, 14.0F, 12.0F, 15.0F);
 	private static final Map<Direction, VoxelShape> SHAPE_MAP = VoxelShapeUtils.createHorizontalShapeMap(DEFAULT_SHAPE);
 
@@ -49,13 +51,15 @@ public class PlushBlock extends HorizontalDirectionalBlock {
 				.setValue(FACING, Direction.NORTH));
 	}
 
+	//? if >=1.20.3 {
 	@Override
-	protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
+	public MapCodec<? extends HorizontalDirectionalBlock> codec() {
 		return CODEC;
 	}
+	//?}
 
 	@Override
-	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+	public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		super.createBlockStateDefinition(builder);
 		builder.add(FACING);
 	}
@@ -67,12 +71,21 @@ public class PlushBlock extends HorizontalDirectionalBlock {
 	}
 
 	@Override
-	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
 		return SHAPE_MAP.get(state.getValue(FACING));
 	}
 
+	//? if <1.20.5 {
+	/*@Override
+	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
+		return net.toopa.unusual_furniture.common.backport.LegacyBlockUse.use(state, level, pos, player, hand, hit, null, this::useWithoutItem);
+	}
+	*///?}
+
+	//? if >=1.20.5 {
 	@Override
-	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+	//?}
+	public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
 		level.playSound(null, pos, UFSoundEvents.SQUEAK, SoundSource.NEUTRAL, 0.2F, 1.0F);
 		if (level instanceof ServerLevel serverLevel) {
 			serverLevel.sendParticles(ParticleTypes.HEART, pos.getX() + (double) 0.5F, pos.getY() + (double) 1.0F, pos.getZ() + (double) 0.5F, 2, 0.2, 0.2, 0.2, 1.0F);
@@ -86,22 +99,22 @@ public class PlushBlock extends HorizontalDirectionalBlock {
 	/* --------------------------------------------------------------------- */
 
 	@Override
-	protected boolean isRandomlyTicking(BlockState state) {
+	public boolean isRandomlyTicking(BlockState state) {
 		return true;
 	}
 
 	@Override
-	protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+	public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
 		convertToEntity(state, level, pos);
 	}
 
 	@Override
-	protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+	public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
 		convertToEntity(state, level, pos);
 	}
 
 	@Override
-	protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+	public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
 		super.onPlace(state, level, pos, oldState, movedByPiston);
 		// Placed by a command or a structure: convert right away
 		if (!oldState.is(state.getBlock())) {
@@ -110,7 +123,7 @@ public class PlushBlock extends HorizontalDirectionalBlock {
 	}
 
 	@Override
-	protected void attack(BlockState state, Level level, BlockPos pos, Player player) {
+	public void attack(BlockState state, Level level, BlockPos pos, Player player) {
 		if (level instanceof ServerLevel serverLevel) {
 			convertToEntity(state, serverLevel, pos);
 		}
@@ -143,7 +156,11 @@ public class PlushBlock extends HorizontalDirectionalBlock {
 	}
 
 	@Override
-	protected boolean isPathfindable(BlockState state, PathComputationType pathComputationType) {
+	//? if >=1.20.5 {
+	public boolean isPathfindable(BlockState state, PathComputationType pathComputationType) {
+	//?} else {
+	/*public boolean isPathfindable(BlockState state, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos, PathComputationType pathComputationType) {
+	*///?}
 		return false;
 	}
 }

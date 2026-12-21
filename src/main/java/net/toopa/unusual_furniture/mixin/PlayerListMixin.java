@@ -1,7 +1,7 @@
 package net.toopa.unusual_furniture.mixin;
 
 import net.toopa.unusual_furniture.common.frost.Frost;
-import net.toopa.unusual_furniture.common.tablecloth.Tablecloth;
+import net.toopa.unusual_furniture.common.cloth.Cloth;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -20,9 +20,9 @@ public class PlayerListMixin {
 		Frost.syncTo(player, level);
 	}
 
-	/** Tablecloths are sent the same way. */
+	/** Cloths are sent the same way. */
 	@Inject(method = "sendLevelInfo", at = @At("TAIL"))
-	private void unusual_furniture$syncTablecloths(ServerPlayer player, ServerLevel level, CallbackInfo ci) {
-		Tablecloth.syncTo(player, level);
+	private void unusual_furniture$syncCloths(ServerPlayer player, ServerLevel level, CallbackInfo ci) {
+		Cloth.syncTo(player, level);
 	}
 }

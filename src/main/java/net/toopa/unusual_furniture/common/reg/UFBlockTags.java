@@ -33,6 +33,8 @@ public final class UFBlockTags {
 	public static final TagKey<Block> POT_PLANTABLE = createTag("pot_plantable");
 	/** Blocks whose top holds items laid flat with a right-click (sneak to place blocks instead). */
 	public static final TagKey<Block> ALLOWS_PLACING_ITEMS = createTag("allows_placing_items");
+	/** Blocks a cloth covers on every flat top with nothing above it (both steps of stairs, chairs, ceiling lamps, railings), not only on the highest one. */
+	public static final TagKey<Block> CLOTH_COVERS_ALL_TOPS = createTag("cloth_covers_all_tops");
 
 	public static final TagKey<Block> COMMON_WATER_BUCKETS = createTag("buckets/water");
 

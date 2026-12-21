@@ -25,6 +25,7 @@ repositories {
 
 dependencies {
     implementation("gradle.plugin.org.jetbrains.gradle.plugin.idea-ext:gradle-idea-ext:1.4.1")
+    implementation("com.google.code.gson:gson:2.11.0")
 }
 
 java {

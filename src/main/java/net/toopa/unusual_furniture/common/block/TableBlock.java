@@ -24,7 +24,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class TableBlock extends HorizontalDirectionalBlock implements SimpleWaterloggedBlock {
 
 	public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
+	//? if >=1.20.3 {
 	private static final MapCodec<TableBlock> CODEC = simpleCodec(TableBlock::new);
+	//?}
 	private static final VoxelShape SHAPE = Shapes.or(
 			box(-8.0, 12.1, -8.0, 24.0, 16.1, 24.0),
 			box(17.0, 0.0, 17.0, 21.0, 12.1, 21.0),
@@ -44,13 +46,15 @@ public class TableBlock extends HorizontalDirectionalBlock implements SimpleWate
 				.setValue(FACING, Direction.NORTH));
 	}
 
+	//? if >=1.20.3 {
 	@Override
-	protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
+	public MapCodec<? extends HorizontalDirectionalBlock> codec() {
 		return CODEC;
 	}
+	//?}
 
 	@Override
-	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+	public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		super.createBlockStateDefinition(builder);
 		builder.add(FACING, WATERLOGGED);
 	}
@@ -77,12 +81,16 @@ public class TableBlock extends HorizontalDirectionalBlock implements SimpleWate
 	}
 
 	@Override
-	protected FluidState getFluidState(BlockState state) {
+	public FluidState getFluidState(BlockState state) {
 		return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
 	}
 
 	@Override
-	protected boolean isPathfindable(BlockState state, PathComputationType pathComputationType) {
+	//? if >=1.20.5 {
+	public boolean isPathfindable(BlockState state, PathComputationType pathComputationType) {
+	//?} else {
+	/*public boolean isPathfindable(BlockState state, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos, PathComputationType pathComputationType) {
+	*///?}
 		return false;
 	}
 }

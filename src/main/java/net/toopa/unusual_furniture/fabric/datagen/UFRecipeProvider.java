@@ -257,9 +257,9 @@ public class UFRecipeProvider extends FabricRecipeProvider {
 				.save(exporter);
 
 		// Two carpets of the same colour
-		UFObjects.TABLECLOTHS.forEach((color, tablecloth) -> {
+		UFObjects.CLOTHS.forEach((color, cloth) -> {
 			var carpet = BuiltInRegistries.ITEM.get(ResourceLocation.withDefaultNamespace(color.getName() + "_carpet"));
-			ShapelessRecipeBuilder.shapeless(RecipeCategory.DECORATIONS, tablecloth)
+			ShapelessRecipeBuilder.shapeless(RecipeCategory.DECORATIONS, cloth)
 					.requires(carpet, 2)
 					.unlockedBy(getHasName(carpet), has(carpet))
 					.save(exporter);

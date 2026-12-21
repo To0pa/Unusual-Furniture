@@ -79,7 +79,7 @@ import net.toopa.unusual_furniture.common.item.HangingPotBlockItem;
 import net.toopa.unusual_furniture.common.item.OpenRiserStairBlockItem;
 import net.toopa.unusual_furniture.common.item.PlushItem;
 import net.toopa.unusual_furniture.common.item.TableLampBlockItem;
-import net.toopa.unusual_furniture.common.item.TableclothItem;
+import net.toopa.unusual_furniture.common.item.ClothItem;
 import net.toopa.unusual_furniture.common.item.WaterBagBlockItem;
 import net.toopa.unusual_furniture.common.util.DyeSet;
 import net.toopa.unusual_furniture.common.util.RegistryGroup;
@@ -129,8 +129,8 @@ public final class UFObjects {
 
 	public static final Map<String, WoodSet> WOOD_SETS = new LinkedHashMap<>();
 
-	/** The tablecloth of each colour. */
-	public static final Map<DyeColor, TableclothItem> TABLECLOTHS = new EnumMap<>(DyeColor.class);
+	/** The cloth of each colour. */
+	public static final Map<DyeColor, ClothItem> CLOTHS = new EnumMap<>(DyeColor.class);
 
 	public static final List<Block> LOOT_TABLE_BLACKLIST = new ArrayList<>();
 
@@ -187,7 +187,7 @@ public final class UFObjects {
 	public static final RegistryGroup<Block> CURTAIN_BLOCKS = FURNITURE_BLOCKS.child();
 	public static final RegistryGroup<Item> CURTAIN_ITEMS = FURNITURE_ITEMS.child("curtains");
 
-	public static final RegistryGroup<Item> TABLECLOTH_ITEMS = FURNITURE_ITEMS.child("tablecloths");
+	public static final RegistryGroup<Item> CLOTH_ITEMS = FURNITURE_ITEMS.child("cloths");
 
 	public static final RegistryGroup<Block> SHELF_BLOCKS = FURNITURE_BLOCKS.child();
 	public static final RegistryGroup<Item> SHELF_ITEMS = FURNITURE_ITEMS.child("shelves");
@@ -306,6 +306,13 @@ public final class UFObjects {
 	/* --------------------------------------------------------------------- */
 
 	public static void init() {
+		setup();
+		registerBlocks();
+		registerItems();
+	}
+
+	/** Fills the groups and copper maps, without touching the registries. */
+	public static void setup() {
 
 		/* ---------- Wood furniture ---------- */
 
@@ -441,7 +448,7 @@ public final class UFObjects {
 							.dynamicShape());
 
 			DyeColor color = DyeColor.byName(dye.name(), DyeColor.WHITE);
-			TABLECLOTHS.put(color, registerItem(dye.name() + "_tablecloth", new TableclothItem(color, new Item.Properties()), TABLECLOTH_ITEMS));
+			CLOTHS.put(color, registerItem(dye.name() + "_cloth", new ClothItem(color, new Item.Properties()), CLOTH_ITEMS));
 
 			DyeSet set = new DyeSet(dye.wool(), Collections.unmodifiableMap(sofas), curtain, floorLamp);
 			for (Block b : set.stream().toList()) {
@@ -462,8 +469,14 @@ public final class UFObjects {
 		COPPER_WAXING.forEach(CommonAbstraction.INSTANCE::registerWaxable);
 
 		LOOT_TABLE_BLACKLIST.add(FLOOR_LAMP_SUPPORT);
+	}
 
+	// Split so Forge, which only unlocks one registry at a time, can call them from separate RegisterEvents
+	public static void registerBlocks() {
 		BLOCKS.forEachEntry((block, id) -> Registry.register(BuiltInRegistries.BLOCK, id, block));
+	}
+
+	public static void registerItems() {
 		ITEM.forEachEntry((item, id) -> Registry.register(BuiltInRegistries.ITEM, id, item));
 	}
 

@@ -14,24 +14,28 @@ public class TropicalPlantBlock extends AbstractBagBlock {
 
 	private static final VoxelShape SHAPE = box(4.0F, 0.0F, 4.0F, 12.0F, 12.0F, 12.0F);
 	public static final IntegerProperty PLANT_TYPE = IntegerProperty.create("plant_type", 0, 2);
+	//? if >=1.20.3 {
 	private static final MapCodec<TropicalPlantBlock> CODEC = simpleCodec(TropicalPlantBlock::new);
+	//?}
 
 	public TropicalPlantBlock(Properties properties) {
 		super(properties);
 	}
 
+	//? if >=1.20.3 {
 	@Override
-	protected MapCodec<? extends BushBlock> codec() {
+	public MapCodec<? extends BushBlock> codec() {
 		return CODEC;
 	}
+	//?}
 
 	@Override
-	protected IntegerProperty getPlantTypeProperty() {
+	public IntegerProperty getPlantTypeProperty() {
 		return PLANT_TYPE;
 	}
 
 	@Override
-	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
 		return SHAPE;
 	}
 }

@@ -12,7 +12,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class StoolBlock extends SittableBlock {
 
+	//? if >=1.20.3 {
 	private static final MapCodec<StoolBlock> CODEC = simpleCodec(StoolBlock::new);
+	//?}
 	private static final VoxelShape SHAPE = Shapes.or(
 			box(2.0, 8.0, 2.0, 14.0, 11.0, 14.0),
 			box(10.0, 0.0, 3.0, 13.0, 8.0, 6.0),
@@ -26,12 +28,14 @@ public class StoolBlock extends SittableBlock {
 	}
 
 	@Override
-	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
 		return SHAPE;
 	}
 
+	//? if >=1.20.3 {
 	@Override
-	protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
+	public MapCodec<? extends HorizontalDirectionalBlock> codec() {
 		return CODEC;
 	}
+	//?}
 }

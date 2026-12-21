@@ -20,7 +20,9 @@ public class FloorLampDecorationBatBlock extends AbstractFloorLampDecorationBloc
 	).optimize();
 	public static final VoxelShape ARM_SHAPE =box(7.0F, 0.0F, -9.0F, 9.0F, 9.0F, 4.0F);
 	private static final VoxelShape[][] SHAPES = createShapes();
+	//? if >=1.20.3 {
 	private static final MapCodec<FloorLampDecorationBatBlock> CODEC = simpleCodec(FloorLampDecorationBatBlock::new);
+	//?}
 
 	public FloorLampDecorationBatBlock(Properties properties) {
 		super(properties);
@@ -71,7 +73,7 @@ public class FloorLampDecorationBatBlock extends AbstractFloorLampDecorationBloc
 	}
 
 	@Override
-	protected VoxelShape getShape(
+	public VoxelShape getShape(
 			BlockState state,
 			BlockGetter level,
 			BlockPos pos,
@@ -85,8 +87,10 @@ public class FloorLampDecorationBatBlock extends AbstractFloorLampDecorationBloc
 		return SHAPES[arms][state.getValue(FACING).get2DDataValue()];
 	}
 
+	//? if >=1.20.3 {
 	@Override
-	protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
+	public MapCodec<? extends HorizontalDirectionalBlock> codec() {
 		return CODEC;
 	}
+	//?}
 }

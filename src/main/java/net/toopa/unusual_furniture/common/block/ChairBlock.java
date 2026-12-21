@@ -16,7 +16,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class ChairBlock extends SittableBlock {
 
+	//? if >=1.20.3 {
 	private static final MapCodec<ChairBlock> CODEC = simpleCodec(ChairBlock::new);
+	//?}
 	private static final VoxelShape DEFAULT_SHAPE = Shapes.or(
 			box(2.0, 8.0, 2.0, 14.0, 11.0, 14.0),
 			box(11.0, 0.0, 2.0, 14.0, 8.0, 5.0),
@@ -34,12 +36,14 @@ public class ChairBlock extends SittableBlock {
 	}
 
 	@Override
-	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
 		return SHAPE_MAP.get(state.getValue(FACING));
 	}
 
+	//? if >=1.20.3 {
 	@Override
-	protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
+	public MapCodec<? extends HorizontalDirectionalBlock> codec() {
 		return CODEC;
 	}
+	//?}
 }

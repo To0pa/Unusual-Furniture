@@ -13,7 +13,6 @@ import java.util.function.Supplier;
 import net.toopa.unusual_furniture.CommonAbstraction;
 import org.jetbrains.annotations.Nullable;
 
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.color.block.BlockColor;
@@ -108,10 +107,10 @@ public record NeoCommonAbstraction(List<Consumer<IEventBus>> lateActions) implem
 	}
 
 	@Override
-	public void registerHudRenderer(ResourceLocation id, BiConsumer<GuiGraphics, DeltaTracker> renderer) {
+	public void registerHudRenderer(ResourceLocation id, Consumer<GuiGraphics> renderer) {
 		addLateAction(bus -> {
 			bus.addListener(RegisterGuiLayersEvent.class, e -> {
-				e.registerAbove(VanillaGuiLayers.CROSSHAIR, id, renderer::accept);
+				e.registerAbove(VanillaGuiLayers.CROSSHAIR, id, (graphics, deltaTracker) -> renderer.accept(graphics));
 			});
 		});
 	}
@@ -154,6 +153,11 @@ public record NeoCommonAbstraction(List<Consumer<IEventBus>> lateActions) implem
 	@Override
 	public void sendToPlayer(ServerPlayer player, CustomPacketPayload payload) {
 		PacketDistributor.sendToPlayer(player, payload);
+	}
+
+	@Override
+	public void registerCommands(Consumer<com.mojang.brigadier.CommandDispatcher<net.minecraft.commands.CommandSourceStack>> registrar) {
+		net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.RegisterCommandsEvent event) -> registrar.accept(event.getDispatcher()));
 	}
 
 	@Override

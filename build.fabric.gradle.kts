@@ -15,13 +15,23 @@ fun env(name: String): String? =
 val minecraft = stonecutter.current.version
 val mcVersion = stonecutter.current.project.substringBeforeLast('-')
 
+val javaVersion: JavaVersion = when {
+    stonecutter.eval(minecraft, ">=26.1") -> JavaVersion.VERSION_25
+    stonecutter.eval(minecraft, ">=1.20.5") -> JavaVersion.VERSION_21
+    else -> JavaVersion.VERSION_17
+}
+
+// Data generation runs on the newest version only; older versions convert its output.
+val legacyData = stonecutter.eval(minecraft, "<1.20.5")
+if (legacyData) apply(plugin = "unusual_furniture.legacy-data")
+
 tasks.named<ProcessResources>("processResources") {
     fun prop(name: String) = project.property(name) as String
 
     val props = HashMap<String, String>().apply {
         this["version"] = prop("mod.version")
         this["minecraft"] = prop("mod.mc_dep_fabric")
-        this["javaVersion"] = if (stonecutter.eval(stonecutter.current.version, ">=26.1")) "JAVA_25" else "JAVA_21"
+        this["javaVersion"] = "JAVA_${javaVersion.majorVersion}"
     }
 
     filesMatching(
@@ -98,13 +108,15 @@ dependencies {
     }
 
     // common optimization mods to test
-    modLocalRuntime("maven.modrinth:sodium:mc1.21.1-0.8.13-fabric")
-    modLocalRuntime("maven.modrinth:ferrite-core:7.0.3-fabric")
-    modLocalRuntime("maven.modrinth:lithium:mc1.21.1-0.15.4-fabric")
-    modLocalRuntime("maven.modrinth:modernfix:5.25.1+mc1.21.1")
-    modLocalRuntime("dev.lambdaurora.lambdynamiclights:lambdynamiclights-runtime:4.8.11+1.21.1")
-    modLocalRuntime("maven.modrinth:scalablelux:0.3.0-alpha.0.7+1.21.1")
-    modLocalRuntime("dev.emi:emi-fabric:1.1.24+1.21.1")
+    if (minecraft == "1.21.1") {
+        modLocalRuntime("maven.modrinth:sodium:mc1.21.1-0.8.13-fabric")
+        modLocalRuntime("maven.modrinth:ferrite-core:7.0.3-fabric")
+        modLocalRuntime("maven.modrinth:lithium:mc1.21.1-0.15.4-fabric")
+        modLocalRuntime("maven.modrinth:modernfix:5.25.1+mc1.21.1")
+        modLocalRuntime("dev.lambdaurora.lambdynamiclights:lambdynamiclights-runtime:4.8.11+1.21.1")
+        modLocalRuntime("maven.modrinth:scalablelux:0.3.0-alpha.0.7+1.21.1")
+        modLocalRuntime("dev.emi:emi-fabric:1.1.24+1.21.1")
+    }
 }
 
 configurations.all {
@@ -122,7 +134,7 @@ stonecutter {
 
 tasks {
     processResources {
-        exclude("**/neoforge.mods.toml", "**/mods.toml")
+        exclude("**/neoforge.mods.toml", "**/mods.toml", "pack.mcmeta")
     }
 
     register<Copy>("buildAndCollect") {
@@ -133,17 +145,28 @@ tasks {
     }
 }
 
-fabricApi {
-    configureDataGeneration {
-        outputDirectory = file("$rootDir/src/main/generated")
-        client = true
+if (legacyData) {
+    sourceSets.main {
+        java.exclude("**/fabric/datagen/**")
+    }
+} else {
+    fabricApi {
+        configureDataGeneration {
+            outputDirectory = file("$rootDir/src/main/generated")
+            client = true
+        }
     }
 }
 
 java {
     withSourcesJar()
-    sourceCompatibility = JavaVersion.VERSION_21
-    targetCompatibility = JavaVersion.VERSION_21
+    sourceCompatibility = javaVersion
+    targetCompatibility = javaVersion
+}
+
+// Compiles against the Java version's own library, not the newer JDK Gradle runs on
+tasks.withType<JavaCompile>().configureEach {
+    options.release = javaVersion.majorVersion.toInt()
 }
 
 val additionalVersionsStr = findProperty("publish.additionalVersions") as String?

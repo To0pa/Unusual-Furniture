@@ -45,7 +45,11 @@ public class CeilingLampBlock extends Block implements SimpleWaterloggedBlock, I
 				.setValue(REDSTONE_MODE, false));
 	}
 
+	//? if >=1.20.5 {
 	public void appendHoverText(ItemStack itemstack, Item.TooltipContext context, List<Component> list, TooltipFlag flag) {
+	//?} else {
+	/*public void appendHoverText(ItemStack itemstack, net.minecraft.world.level.@org.jspecify.annotations.Nullable BlockGetter context, List<Component> list, TooltipFlag flag) {
+	*///?}
 		super.appendHoverText(itemstack, context, list, flag);
 		list.add(Component.translatable(this.getDescriptionId() + ".description_0"));
 	}
@@ -56,7 +60,7 @@ public class CeilingLampBlock extends Block implements SimpleWaterloggedBlock, I
 	}
 
 	@Override
-	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+	public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		super.createBlockStateDefinition(builder);
 		builder.add(REDSTONE_MODE, LIT, WATERLOGGED);
 	}
@@ -67,8 +71,17 @@ public class CeilingLampBlock extends Block implements SimpleWaterloggedBlock, I
 				.setValue(WATERLOGGED, context.getLevel().getFluidState(context.getClickedPos()).getType() == Fluids.WATER);
 	}
 
+	//? if <1.20.5 {
+	/*@Override
+	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
+		return net.toopa.unusual_furniture.common.backport.LegacyBlockUse.use(state, level, pos, player, hand, hit, null, this::useWithoutItem);
+	}
+	*///?}
+
+	//? if >=1.20.5 {
 	@Override
-	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+	//?}
+	public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
 		return toggle(state, level, pos, player);
 	}
 
@@ -90,12 +103,16 @@ public class CeilingLampBlock extends Block implements SimpleWaterloggedBlock, I
 	}
 
 	@Override
-	protected FluidState getFluidState(BlockState state) {
+	public FluidState getFluidState(BlockState state) {
 		return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
 	}
 
 	@Override
-	protected boolean isPathfindable(BlockState state, PathComputationType pathComputationType) {
+	//? if >=1.20.5 {
+	public boolean isPathfindable(BlockState state, PathComputationType pathComputationType) {
+	//?} else {
+	/*public boolean isPathfindable(BlockState state, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos, PathComputationType pathComputationType) {
+	*///?}
 		return false;
 	}
 }

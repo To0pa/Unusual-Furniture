@@ -10,6 +10,6 @@ public final class UFNetworking {
 	public static void init() {
 		CommonAbstraction.INSTANCE.registerServerboundPayload(PlacingScrollPayload.TYPE, PlacingScrollPayload.STREAM_CODEC, PlacingScrollPayload::handle);
 		CommonAbstraction.INSTANCE.registerClientboundPayload(FrostSyncPayload.TYPE, FrostSyncPayload.STREAM_CODEC);
-		CommonAbstraction.INSTANCE.registerClientboundPayload(TableclothSyncPayload.TYPE, TableclothSyncPayload.STREAM_CODEC);
+		CommonAbstraction.INSTANCE.registerClientboundPayload(ClothSyncPayload.TYPE, ClothSyncPayload.STREAM_CODEC);
 	}
 }

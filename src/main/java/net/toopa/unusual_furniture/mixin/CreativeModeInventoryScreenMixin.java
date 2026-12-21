@@ -1,8 +1,11 @@
 package net.toopa.unusual_furniture.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 
+import net.toopa.unusual_furniture.client.UFCreativeCategoryTabs;
 import net.toopa.unusual_furniture.client.UFCreativeTabGrouping;
+import net.toopa.unusual_furniture.client.UFGuiSprites;
 import net.toopa.unusual_furniture.common.UnusualFurniture;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -10,6 +13,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.network.chat.Component;
@@ -24,6 +28,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
 import net.minecraft.world.inventory.ClickType;
 //?} else {
+//import net.minecraft.client.input.MouseButtonEvent;
 //import net.minecraft.client.gui.GuiGraphicsExtractor;
 //import net.minecraft.client.renderer.RenderPipelines;
 //import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -76,9 +81,14 @@ public abstract class CreativeModeInventoryScreenMixin extends EffectRenderingIn
 	}
 
 	//? <26.1 {
-	@Inject(method = "slotClicked", at = @At("HEAD"))
+	@Inject(method = "slotClicked", at = @At("HEAD"), cancellable = true)
 	private void unusual_furniture$toggleGroupOnSlotClick(Slot slot, int slotId, int button, ClickType clickType, CallbackInfo ci) {
-		unusual_furniture$handleGroupSlotClick(slot);
+		if (unusual_furniture$handleGroupSlotClick(slot)) {
+			//? if <1.20.5 {
+			/*// No creative slot lock before 1.20.5: the group icon must not be picked up
+			ci.cancel();
+			*///?}
+		}
 	}
 	//?} else {
 	//@Inject(method = "slotClicked", at = @At("HEAD"))
@@ -91,8 +101,8 @@ public abstract class CreativeModeInventoryScreenMixin extends EffectRenderingIn
 	@Inject(method = "renderBg", at = @At("RETURN"))
 	private void unusual_furniture$renderGroupSlotBackground(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY, CallbackInfo ci) {
 		// Drawn with the screen background, so items and the hover highlight stay on top
-		unusual_furniture$forEachGroupedSlot(slot -> unusual_furniture$slotSpriteFor(slot).ifPresent(sprite -> guiGraphics.blitSprite(
-				sprite,
+		unusual_furniture$forEachGroupedSlot(slot -> unusual_furniture$slotSpriteFor(slot).ifPresent(sprite -> UFGuiSprites.blit(
+				guiGraphics, sprite,
 				this.leftPos + slot.x - 1, this.topPos + slot.y - 1,
 				UNUSUAL_FURNITURE$SLOT_SPRITE_SIZE, UNUSUAL_FURNITURE$SLOT_SPRITE_SIZE
 		)));
@@ -103,8 +113,8 @@ public abstract class CreativeModeInventoryScreenMixin extends EffectRenderingIn
 		// z=300: above the item model (z=150) and item decorations (z=200)
 		guiGraphics.pose().pushPose();
 		guiGraphics.pose().translate(0.0F, 0.0F, 300.0F);
-		unusual_furniture$forEachGroupedSlot(slot -> unusual_furniture$badgeFor(slot).ifPresent(sprite -> guiGraphics.blitSprite(
-				sprite,
+		unusual_furniture$forEachGroupedSlot(slot -> unusual_furniture$badgeFor(slot).ifPresent(sprite -> UFGuiSprites.blit(
+				guiGraphics, sprite,
 				this.leftPos + slot.x + 9, this.topPos + slot.y + 9,
 				UNUSUAL_FURNITURE$BADGE_SPRITE_SIZE, UNUSUAL_FURNITURE$BADGE_SPRITE_SIZE
 		)));
@@ -131,6 +141,91 @@ public abstract class CreativeModeInventoryScreenMixin extends EffectRenderingIn
 	//}
 	//?}
 
+	//? <26.1 {
+	@Inject(method = "renderBg", at = @At("RETURN"))
+	private void unusual_furniture$renderCategoryTabs(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY, CallbackInfo ci) {
+		if (UFCreativeTabGrouping.isGroupedTab(selectedTab)) {
+			UFCreativeCategoryTabs.render(guiGraphics, this.leftPos, this.topPos);
+		}
+	}
+
+	@Inject(method = "render", at = @At("RETURN"))
+	private void unusual_furniture$renderCategoryTabTooltip(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+		if (UFCreativeTabGrouping.isGroupedTab(selectedTab)) {
+			UFCreativeCategoryTabs.renderTooltip(guiGraphics, this.font, this.leftPos, this.topPos, mouseX, mouseY);
+		}
+	}
+
+	@Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
+	private void unusual_furniture$clickCategoryTab(double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> cir) {
+		if (button == 0 && unusual_furniture$handleCategoryTabClick(mouseX, mouseY)) {
+			cir.setReturnValue(true);
+		}
+	}
+
+	@Inject(method = "hasClickedOutside", at = @At("HEAD"), cancellable = true)
+	private void unusual_furniture$categoryTabsAreInside(double mouseX, double mouseY, int guiLeft, int guiTop, int mouseButton, CallbackInfoReturnable<Boolean> cir) {
+		if (unusual_furniture$isOverCategoryTab(mouseX, mouseY)) {
+			cir.setReturnValue(false);
+		}
+	}
+
+	@ModifyExpressionValue(method = "renderLabels", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/CreativeModeTab;getDisplayName()Lnet/minecraft/network/chat/Component;"))
+	private Component unusual_furniture$categoryTitle(Component original) {
+		return UFCreativeTabGrouping.isGroupedTab(selectedTab) ? UFCreativeTabGrouping.selectedCategory().title() : original;
+	}
+	//?} else {
+	//@Inject(method = "extractBackground", at = @At("RETURN"))
+	//private void unusual_furniture$renderCategoryTabs(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+	//	if (UFCreativeTabGrouping.isGroupedTab(selectedTab)) {
+	//		UFCreativeCategoryTabs.render(graphics, this.leftPos, this.topPos);
+	//	}
+	//}
+	//
+	//@Inject(method = "extractRenderState", at = @At("RETURN"))
+	//private void unusual_furniture$renderCategoryTabTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+	//	if (UFCreativeTabGrouping.isGroupedTab(selectedTab)) {
+	//		UFCreativeCategoryTabs.renderTooltip(graphics, this.font, this.leftPos, this.topPos, mouseX, mouseY);
+	//	}
+	//}
+	//
+	//@Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
+	//private void unusual_furniture$clickCategoryTab(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> cir) {
+	//	if (event.button() == 0 && unusual_furniture$handleCategoryTabClick(event.x(), event.y())) {
+	//		cir.setReturnValue(true);
+	//	}
+	//}
+	//
+	//@Inject(method = "hasClickedOutside", at = @At("HEAD"), cancellable = true)
+	//private void unusual_furniture$categoryTabsAreInside(double mouseX, double mouseY, int guiLeft, int guiTop, CallbackInfoReturnable<Boolean> cir) {
+	//	if (unusual_furniture$isOverCategoryTab(mouseX, mouseY)) {
+	//		cir.setReturnValue(false);
+	//	}
+	//}
+	//
+	//@ModifyExpressionValue(method = "extractLabels", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/CreativeModeTab;getDisplayName()Lnet/minecraft/network/chat/Component;"))
+	//private Component unusual_furniture$categoryTitle(Component original) {
+	//	return UFCreativeTabGrouping.isGroupedTab(selectedTab) ? UFCreativeTabGrouping.selectedCategory().title() : original;
+	//}
+	//?}
+
+	@Unique
+	private boolean unusual_furniture$isOverCategoryTab(double mouseX, double mouseY) {
+		return UFCreativeTabGrouping.isGroupedTab(selectedTab)
+				&& UFCreativeCategoryTabs.categoryAt(this.leftPos, this.topPos, mouseX, mouseY).isPresent();
+	}
+
+	@Unique
+	private boolean unusual_furniture$handleCategoryTabClick(double mouseX, double mouseY) {
+		if (!UFCreativeTabGrouping.isGroupedTab(selectedTab) || !UFCreativeCategoryTabs.click(this.leftPos, this.topPos, mouseX, mouseY)) {
+			return false;
+		}
+		// A new category starts at the top of its list
+		this.scrollOffs = 0.0F;
+		unusual_furniture$regroupItems();
+		return true;
+	}
+
 	@ModifyReturnValue(method = "getTooltipFromContainerItem", at = @At("RETURN"))
 	private List<Component> unusual_furniture$groupSlotTooltip(List<Component> original, ItemStack itemStack) {
 		return UFCreativeTabGrouping.groupKeyFor(itemStack)
@@ -138,16 +233,19 @@ public abstract class CreativeModeInventoryScreenMixin extends EffectRenderingIn
 				.orElse(original);
 	}
 
+	/** @return whether the slot was a group icon */
 	@Unique
-	private void unusual_furniture$handleGroupSlotClick(Slot slot) {
+	private boolean unusual_furniture$handleGroupSlotClick(Slot slot) {
 		if (slot == null || !UFCreativeTabGrouping.isGroupedTab(selectedTab)) {
-			return;
+			return false;
 		}
 		Optional<String> groupKey = UFCreativeTabGrouping.groupKeyFor(slot.getItem());
 		if (groupKey.isPresent()) {
 			UFCreativeTabGrouping.toggle(groupKey.get());
 			unusual_furniture$regroupItems();
+			return true;
 		}
+		return false;
 	}
 
 	@Unique
@@ -193,7 +291,7 @@ public abstract class CreativeModeInventoryScreenMixin extends EffectRenderingIn
 		}
 		CreativeModeInventoryScreen.ItemPickerMenu pickerMenu = this.getMenu();
 		pickerMenu.items.clear();
-		pickerMenu.items.addAll(UFCreativeTabGrouping.buildDisplayItems(selectedTab));
+		pickerMenu.items.addAll(UFCreativeTabGrouping.buildDisplayItems());
 		pickerMenu.scrollTo(this.scrollOffs);
 	}
 }

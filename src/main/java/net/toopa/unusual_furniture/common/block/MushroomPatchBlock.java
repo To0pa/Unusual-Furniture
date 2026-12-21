@@ -34,7 +34,9 @@ public class MushroomPatchBlock extends AbstractBagBlock {
 	).optimize();
 	private static final Map<Direction, VoxelShape> SHAPE_MAP = VoxelShapeUtils.createHorizontalShapeMap(DEFAULT_SHAPE);
 	public static final IntegerProperty PLANT_TYPE = IntegerProperty.create("plant_type", 0, 1);
+	//? if >=1.20.3 {
 	private static final MapCodec<MushroomPatchBlock> CODEC = simpleCodec(MushroomPatchBlock::new);
+	//?}
 
 	public MushroomPatchBlock(Properties properties) {
 		super(properties);
@@ -42,18 +44,20 @@ public class MushroomPatchBlock extends AbstractBagBlock {
 				.setValue(FACING, Direction.NORTH));
 	}
 
+	//? if >=1.20.3 {
 	@Override
-	protected MapCodec<? extends BushBlock> codec() {
+	public MapCodec<? extends BushBlock> codec() {
 		return CODEC;
 	}
+	//?}
 
 	@Override
-	protected IntegerProperty getPlantTypeProperty() {
+	public IntegerProperty getPlantTypeProperty() {
 		return PLANT_TYPE;
 	}
 
 	@Override
-	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+	public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		super.createBlockStateDefinition(builder);
 		builder.add(FACING);
 	}
@@ -67,7 +71,7 @@ public class MushroomPatchBlock extends AbstractBagBlock {
 	}
 
 	@Override
-	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
 		return SHAPE_MAP.get(state.getValue(FACING));
 	}
 }

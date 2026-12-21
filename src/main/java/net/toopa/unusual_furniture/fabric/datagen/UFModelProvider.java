@@ -444,7 +444,7 @@ public class UFModelProvider extends FabricModelProvider {
 		itemModelGenerators.generateFlatItem(BuiltInRegistries.ITEM.get(UnusualFurniture.id("bag_of_water_plants")), ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(BuiltInRegistries.ITEM.get(UnusualFurniture.id("bag_of_pebbles")), ModelTemplates.FLAT_ITEM);
 		itemModelGenerators.generateFlatItem(UFObjects.FROST_BAG, ModelTemplates.FLAT_ITEM);
-		UFObjects.TABLECLOTHS.values().forEach(tablecloth -> itemModelGenerators.generateFlatItem(tablecloth, ModelTemplates.FLAT_ITEM));
+		UFObjects.CLOTHS.values().forEach(cloth -> itemModelGenerators.generateFlatItem(cloth, ModelTemplates.FLAT_ITEM));
 		ModelTemplates.FLAT_ITEM.create(
 				ModelLocationUtils.getModelLocation(
 						BuiltInRegistries.ITEM.get(UnusualFurniture.id("poster"))),

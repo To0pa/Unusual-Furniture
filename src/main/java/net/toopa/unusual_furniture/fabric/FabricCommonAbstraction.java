@@ -10,7 +10,6 @@ import java.util.function.Supplier;
 
 import net.toopa.unusual_furniture.CommonAbstraction;
 
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.color.block.BlockColor;
 import net.minecraft.client.color.item.ItemColor;
@@ -39,8 +38,12 @@ import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.event.registry.FabricRegistry;
 import net.fabricmc.fabric.api.registry.OxidizableBlocksRegistry;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+//? if >=1.20.5 {
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+//?} else {
+/*import net.toopa.unusual_furniture.common.backport.LegacyPayloads;
+*///?}
 import net.fabricmc.loader.api.FabricLoader;
 
 //? <26.1 {
@@ -91,10 +94,11 @@ public class FabricCommonAbstraction implements CommonAbstraction {
 	}
 
 	@Override
-	public void registerHudRenderer(ResourceLocation id, BiConsumer<GuiGraphics, DeltaTracker> renderer) {
-		HudRenderCallback.EVENT.register(renderer::accept);
+	public void registerHudRenderer(ResourceLocation id, Consumer<GuiGraphics> renderer) {
+		HudRenderCallback.EVENT.register((graphics, delta) -> renderer.accept(graphics));
 	}
 
+	//? if >=1.20.5 {
 	@Override
 	public <T extends CustomPacketPayload> void registerServerboundPayload(CustomPacketPayload.Type<T> type, StreamCodec<RegistryFriendlyByteBuf, T> codec, BiConsumer<T, ServerPlayer> handler) {
 		PayloadTypeRegistry.playC2S().register(type, codec);
@@ -119,6 +123,44 @@ public class FabricCommonAbstraction implements CommonAbstraction {
 	@Override
 	public void sendToPlayer(ServerPlayer player, CustomPacketPayload payload) {
 		ServerPlayNetworking.send(player, payload);
+	}
+	//?} else {
+	/*@Override
+	public <T extends CustomPacketPayload> void registerServerboundPayload(CustomPacketPayload.Type<T> type, StreamCodec<RegistryFriendlyByteBuf, T> codec, BiConsumer<T, ServerPlayer> handler) {
+		LegacyPayloads.register(type, codec);
+		ServerPlayNetworking.registerGlobalReceiver(type.id(), (server, player, listener, buf, sender) -> {
+			T payload = LegacyPayloads.decode(type, buf);
+			server.execute(() -> handler.accept(payload, player));
+		});
+	}
+
+	@Override
+	public void sendToServer(CustomPacketPayload payload) {
+		ClientPlayNetworking.send(payload.type().id(), LegacyPayloads.encode(payload));
+	}
+
+	@Override
+	public <T extends CustomPacketPayload> void registerClientboundPayload(CustomPacketPayload.Type<T> type, StreamCodec<RegistryFriendlyByteBuf, T> codec) {
+		LegacyPayloads.register(type, codec);
+	}
+
+	@Override
+	public <T extends CustomPacketPayload> void registerClientboundHandler(CustomPacketPayload.Type<T> type, Consumer<T> handler) {
+		ClientPlayNetworking.registerGlobalReceiver(type.id(), (client, listener, buf, sender) -> {
+			T payload = LegacyPayloads.decode(type, buf);
+			client.execute(() -> handler.accept(payload));
+		});
+	}
+
+	@Override
+	public void sendToPlayer(ServerPlayer player, CustomPacketPayload payload) {
+		ServerPlayNetworking.send(player, payload.type().id(), LegacyPayloads.encode(payload));
+	}
+	*///?}
+
+	@Override
+	public void registerCommands(Consumer<com.mojang.brigadier.CommandDispatcher<net.minecraft.commands.CommandSourceStack>> registrar) {
+		net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> registrar.accept(dispatcher));
 	}
 
 	@Override

@@ -28,7 +28,9 @@ import net.minecraft.world.phys.BlockHitResult;
 public class SittableBlock extends HorizontalDirectionalBlock implements ISittableBlock, SimpleWaterloggedBlock {
 
 	public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
+	//? if >=1.20.3 {
 	private static final MapCodec<SittableBlock> CODEC = simpleCodec(SittableBlock::new);
+	//?}
 	private static final AABB SEAT = new AABB(0.125, 0, 0.125, 0.875, 0.5, 0.875);
 
 	protected SittableBlock(Properties properties) {
@@ -38,8 +40,17 @@ public class SittableBlock extends HorizontalDirectionalBlock implements ISittab
 				.setValue(FACING, Direction.NORTH));
 	}
 
+	//? if <1.20.5 {
+	/*@Override
+	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
+		return net.toopa.unusual_furniture.common.backport.LegacyBlockUse.use(state, level, pos, player, hand, hit, null, this::useWithoutItem);
+	}
+	*///?}
+
+	//? if >=1.20.5 {
 	@Override
-	protected InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hit) {
+	//?}
+	public InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hit) {
 		InteractionHand hand = player.getUsedItemHand();
 		ItemStack stack = player.getItemInHand(hand);
 		if (state.getBlock() instanceof SimpleWaterloggedBlock && stack.is(UFItemTags.COMMON_WATER_BUCKETS))
@@ -48,7 +59,7 @@ public class SittableBlock extends HorizontalDirectionalBlock implements ISittab
 	}
 
 	@Override
-	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+	public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		super.createBlockStateDefinition(builder);
 		builder.add(FACING, WATERLOGGED);
 	}
@@ -65,10 +76,12 @@ public class SittableBlock extends HorizontalDirectionalBlock implements ISittab
 		return SEAT;
 	}
 
+	//? if >=1.20.3 {
 	@Override
-	protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
+	public MapCodec<? extends HorizontalDirectionalBlock> codec() {
 		return CODEC;
 	}
+	//?}
 
 	@Override
 	public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor world, BlockPos currentPos, BlockPos facingPos) {
@@ -80,12 +93,16 @@ public class SittableBlock extends HorizontalDirectionalBlock implements ISittab
 	}
 
 	@Override
-	protected FluidState getFluidState(BlockState state) {
+	public FluidState getFluidState(BlockState state) {
 		return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
 	}
 
 	@Override
-	protected boolean isPathfindable(BlockState state, PathComputationType pathComputationType) {
+	//? if >=1.20.5 {
+	public boolean isPathfindable(BlockState state, PathComputationType pathComputationType) {
+	//?} else {
+	/*public boolean isPathfindable(BlockState state, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos, PathComputationType pathComputationType) {
+	*///?}
 		return false;
 	}
 }

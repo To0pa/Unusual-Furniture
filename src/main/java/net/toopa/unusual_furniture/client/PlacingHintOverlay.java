@@ -8,7 +8,6 @@ import net.toopa.unusual_furniture.common.network.PlacingScrollPayload;
 import net.toopa.unusual_furniture.CommonAbstraction;
 import org.jspecify.annotations.Nullable;
 
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -33,7 +32,7 @@ public final class PlacingHintOverlay {
 		return null;
 	}
 
-	public static void render(GuiGraphics graphics, DeltaTracker deltaTracker) {
+	public static void render(GuiGraphics graphics) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null || mc.options.hideGui) return;
 

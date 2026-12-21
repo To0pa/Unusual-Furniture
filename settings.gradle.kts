@@ -5,6 +5,7 @@ pluginManagement {
         gradlePluginPortal()
         maven("https://maven.fabricmc.net/") { name = "Fabric" }
         maven("https://maven.neoforged.net/releases/") { name = "NeoForged" }
+        maven("https://maven.minecraftforge.net/") { name = "MinecraftForge" }
         maven("https://maven.kikugie.dev/snapshots") { name = "KikuGie" }
         maven("https://maven.kikugie.dev/releases") { name = "KikuGie Releases" }
         maven("https://maven.parchmentmc.org") { name = "ParchmentMC" }
@@ -25,6 +26,7 @@ stonecutter {
             }
 
         match("1.21.1", "fabric", "neoforge")
+        match("1.20.1", "fabric", "forge")
         // TODO: newer versions don't care about them atm
 //        match("26.1", "fabric", "neoforge")
 

@@ -3,10 +3,12 @@ package net.toopa.unusual_furniture.client.renderer;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Predicate;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -42,19 +44,24 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Something drawn over blocks' own models, like frost or a tablecloth.
+ * Something drawn over blocks' own models, like frost or a cloth.
  * <p>
  * For each block model, a texture is painted pixel by pixel on the block's own texture pixels, then drawn over the
- * model's faces. So the overlay follows any shape (slabs, stairs, 3D models), skips the transparent pixels of the
- * block's texture, and repeats instead of stretching on faces bigger than a block.
+ * model's faces. So the overlay follows any shape (slabs, stairs, 3D models) and repeats instead of stretching on
+ * faces bigger than a block. There are two kinds:
  * <ul>
- * <li>Faces looking up get the top texture, tiled on x and z.</li>
- * <li>Faces looking sideways get the side texture hanging from the top of the face. Where the same flat side
- * goes on higher up in the model (the back of stairs), it hangs from there, so there is no line in the
- * middle of a face. Sides shorter than the side texture's band show the bottom of the band.</li>
+ * <li>Covering, like frost: every face is painted, skipping the transparent pixels of the block's texture. Faces
+ * looking up get the top texture, tiled on x and z. Faces looking sideways get the side texture hanging from the top
+ * of the face; where the same flat side goes on higher up in the model (the back of stairs), it hangs from there, so
+ * there is no line in the middle of a face. Sides shorter than the side texture's band show the bottom of the band,
+ * and sides narrower than a block show the left half of the texture from their left edge and the right half from
+ * their right edge.</li>
+ * <li>Lying, like a cloth: only the highest top is covered (or every top, for some blocks), all of it, holes in the
+ * block's texture included. Its edges always hang the whole band, even past the bottom of a short side. The side
+ * texture is three pieces wide: left end, middle and right end, the ends going where the fall stops.</li>
  * </ul>
  * Blocks whose model is drawn by a block entity (chests, signs...) have no faces, so their hitbox is used instead.
- * The painted textures are shared by every block using the same model and the same {@code variant}.
+ * The painted textures are shared by every block using the same model and the same {@link Surroundings}.
  */
 public final class OverlayRenderer {
 
@@ -67,40 +74,50 @@ public final class OverlayRenderer {
 	private static final TagKey<Block> GLASS_PANES = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", "glass_panes"));
 	private static final RandomSource RANDOM = RandomSource.create();
 
-	/** Picks the side texture's column for a pixel of a side face. */
-	@FunctionalInterface
-	public interface SideColumns {
-		/**
-		 * @param direction where the side face looks
-		 * @param pixel     the pixel across the side, 0 to 15, left to right when looking at the side
-		 * @param variant   the variant given to {@link #meshAt}
-		 * @return the column of the side texture, or -1 for nothing on this pixel
-		 */
-		int column(Direction direction, int pixel, int variant);
-	}
+	/**
+	 * What is around a block, for lying overlays.
+	 *
+	 * @param occupied for each side ({@link Direction#get2DDataValue()} * 16 + pixel across the side, left to right
+	 *                 when looking at it), the pixel rows of the block (bit 0 at the bottom) where the block next to
+	 *                 that side fills the spot right against it
+	 * @param ends     for each side ({@link Direction#get2DDataValue()} * 2), {@link #LEFT_END} and
+	 *                 {@link #RIGHT_END}: the fall doesn't go on along the next block on that side
+	 */
+	public record Surroundings(short[] occupied, int ends) {
 
-	/** For overlays hanging from the top: what is around each side of the block, from the {@code variant}. */
-	@FunctionalInterface
-	public interface Edges {
-		/** A block goes on next to this side at the same height: no fall where the top reaches that side. */
-		int BLOCKED = 1;
-		/** The fall doesn't go on along the next block on the left (looking at the side). */
-		int LEFT_END = 2;
-		/** The fall doesn't go on along the next block on the right. */
-		int RIGHT_END = 4;
+		public static final int LEFT_END = 1;
+		public static final int RIGHT_END = 2;
+		public static final Surroundings NONE = new Surroundings(new short[4 * PIXELS], 0);
 
-		/** {@link #BLOCKED}, {@link #LEFT_END} and {@link #RIGHT_END} for this side. */
-		int bits(Direction direction, int variant);
+		boolean isOccupied(Direction side, int pixel, int row) {
+			if (pixel < 0 || pixel >= PIXELS || row < 0 || row >= PIXELS) {
+				return false;
+			}
+			return (occupied[side.get2DDataValue() * PIXELS + pixel] >> row & 1) != 0;
+		}
+
+		int ends(Direction side) {
+			return ends >> (side.get2DDataValue() * 2) & 3;
+		}
+
+		@Override
+		public boolean equals(Object o) {
+			return o instanceof Surroundings other && ends == other.ends && Arrays.equals(occupied, other.occupied);
+		}
+
+		@Override
+		public int hashCode() {
+			return 31 * Arrays.hashCode(occupied) + ends;
+		}
 	}
 
 	private final String name;
 	private final ResourceLocation topTexture;
 	private final ResourceLocation sideTexture;
-	/** The side texture's band ends here; shorter sides start this many rows up from it. */
+	/** How many rows of the side texture make its band. */
 	private final int sideBand;
-	private final @Nullable SideColumns sideColumns;
-	/** Set when the overlay covers only the highest top of the model and hangs the side band from its edges. */
-	private final @Nullable Edges edges;
+	/** Set for lying overlays: the blocks covered on every top, not only the highest one. */
+	private final @Nullable Predicate<BlockState> allTops;
 
 	/** What each position looked like last frame. */
 	private final Long2ObjectOpenHashMap<PosEntry> positions = new Long2ObjectOpenHashMap<>();
@@ -117,27 +134,25 @@ public final class OverlayRenderer {
 	 * @param name     names the painted textures ({@code unusual_furniture:<name>/<n>}) and the log messages
 	 * @param sideBand how many rows of the side texture make its band
 	 */
-	public OverlayRenderer(String name, ResourceLocation topTexture, ResourceLocation sideTexture, int sideBand, SideColumns sideColumns) {
-		this(name, topTexture, sideTexture, sideBand, sideColumns, null);
+	public OverlayRenderer(String name, ResourceLocation topTexture, ResourceLocation sideTexture, int sideBand) {
+		this(name, topTexture, sideTexture, sideBand, null);
 	}
 
 	/**
-	 * An overlay lying on the model like a cloth: only the highest top is covered, all of it (holes in the block's
-	 * texture included), and its edges always hang the whole band, even past the bottom of a short side. The side
-	 * texture is three pieces wide: left end, middle, right end.
+	 * An overlay lying on the model like a cloth.
+	 *
+	 * @param allTops the blocks covered on every top that nothing rests on, not only on the highest one
 	 */
-	public OverlayRenderer(String name, ResourceLocation topTexture, ResourceLocation sideTexture, int sideBand, Edges edges) {
-		this(name, topTexture, sideTexture, sideBand, null, edges);
-	}
-
-	private OverlayRenderer(String name, ResourceLocation topTexture, ResourceLocation sideTexture, int sideBand,
-							@Nullable SideColumns sideColumns, @Nullable Edges edges) {
+	public OverlayRenderer(String name, ResourceLocation topTexture, ResourceLocation sideTexture, int sideBand, @Nullable Predicate<BlockState> allTops) {
 		this.name = name;
 		this.topTexture = topTexture;
 		this.sideTexture = sideTexture;
 		this.sideBand = sideBand;
-		this.sideColumns = sideColumns;
-		this.edges = edges;
+		this.allTops = allTops;
+	}
+
+	private boolean lies() {
+		return allTops != null;
 	}
 
 	/** Forgets every position when the level changed or everything was sent again. */
@@ -154,6 +169,29 @@ public final class OverlayRenderer {
 
 	/* ---------- Drawing ---------- */
 
+	/** The face's real normal, from its corners (diagonal faces aren't on an axis), pointing the face's way. */
+	private static float[] normalOf(Face face) {
+		float[] p = face.xyz();
+		// As vanilla bakes quads: (v2 - v1) x (v0 - v1)
+		float ax = p[6] - p[3], ay = p[7] - p[4], az = p[8] - p[5];
+		float bx = p[0] - p[3], by = p[1] - p[4], bz = p[2] - p[5];
+		float nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
+		float length = Mth.sqrt(nx * nx + ny * ny + nz * nz);
+		Direction direction = face.direction();
+		if (length < 1.0E-6F) {
+			return new float[]{direction.getStepX(), direction.getStepY(), direction.getStepZ()};
+		}
+		nx /= length;
+		ny /= length;
+		nz /= length;
+		if (nx * direction.getStepX() + ny * direction.getStepY() + nz * direction.getStepZ() < 0) {
+			nx = -nx;
+			ny = -ny;
+			nz = -nz;
+		}
+		return new float[]{nx, ny, nz};
+	}
+
 	public void draw(VertexConsumer consumer, PoseStack poseStack, ClientLevel level, BlockPos pos, BlockState state, Mesh mesh, Vec3 cam) {
 		Vec3 offset = state.getOffset(level, pos);
 		poseStack.pushPose();
@@ -164,19 +202,37 @@ public final class OverlayRenderer {
 			if (cullFace != null && !Block.shouldRenderFace(state, level, pos, cullFace, pos.relative(cullFace))) {
 				continue;
 			}
-			int light = lightFacing(level, pos, quad.face());
-			float nx = quad.face().getStepX();
-			float ny = quad.face().getStepY();
-			float nz = quad.face().getStepZ();
+			float nx = quad.normal()[0];
+			float ny = quad.normal()[1];
+			float nz = quad.normal()[2];
 			float[] xyz = quad.xyz();
+			if (quad.backCulled()) {
+				double viewX = pos.getX() - cam.x + offset.x + xyz[0];
+				double viewY = pos.getY() - cam.y + offset.y + xyz[1];
+				double viewZ = pos.getZ() - cam.z + offset.z + xyz[2];
+				if (viewX * nx + viewY * ny + viewZ * nz >= 0) {
+					continue;
+				}
+			}
+			int light = lightFacing(level, pos, quad.face());
 			float[] uv = quad.uv();
 			for (int i = 0; i < 4; i++) {
+				//? if >=1.21 {
 				consumer.addVertex(pose, xyz[i * 3], xyz[i * 3 + 1], xyz[i * 3 + 2])
 						.setColor(-1)
 						.setUv(uv[i * 2], uv[i * 2 + 1])
 						.setOverlay(OverlayTexture.NO_OVERLAY)
 						.setLight(light)
 						.setNormal(pose, nx, ny, nz);
+				//?} else {
+				/*consumer.vertex(pose.pose(), xyz[i * 3], xyz[i * 3 + 1], xyz[i * 3 + 2])
+						.color(255, 255, 255, 255)
+						.uv(uv[i * 2], uv[i * 2 + 1])
+						.overlayCoords(OverlayTexture.NO_OVERLAY)
+						.uv2(light)
+						.normal(pose.normal(), nx, ny, nz)
+						.endVertex();
+				*///?}
 			}
 		}
 		poseStack.popPose();
@@ -193,11 +249,11 @@ public final class OverlayRenderer {
 
 	/* ---------- Meshes ---------- */
 
-	/** The painted overlay for the block here. {@code variant} is passed on to the side columns. */
-	public Mesh meshAt(ClientLevel level, BlockPos pos, long packed, BlockState state, int variant) {
+	/** The painted overlay for the block here. Covering overlays don't look at the surroundings. */
+	public Mesh meshAt(ClientLevel level, BlockPos pos, long packed, BlockState state, Surroundings surroundings) {
 		BakedModel model = Minecraft.getInstance().getBlockRenderer().getBlockModel(state);
 		PosEntry entry = positions.get(packed);
-		if (entry != null && entry.state() == state && entry.variant() == variant && entry.mesh().model() == model) {
+		if (entry != null && entry.state() == state && entry.surroundings().equals(surroundings) && entry.mesh().model() == model) {
 			return entry.mesh();
 		}
 
@@ -218,20 +274,20 @@ public final class OverlayRenderer {
 		for (BakedQuad quad : quads) {
 			hash = hash * 31 + System.identityHashCode(quad);
 		}
-		MeshKey key = new MeshKey(state, hash, variant);
+		MeshKey key = new MeshKey(state, hash, surroundings);
 		Mesh mesh = meshes.get(key);
 		if (mesh == null || mesh.model() != model) {
 			if (mesh != null) {
 				mesh.release();
 			}
-			mesh = build(level, pos, state, model, quads, cullFaces, variant);
+			mesh = build(level, pos, state, model, quads, cullFaces, surroundings);
 			meshes.put(key, mesh);
 		}
-		positions.put(packed, new PosEntry(state, variant, mesh));
+		positions.put(packed, new PosEntry(state, surroundings, mesh));
 		return mesh;
 	}
 
-	private Mesh build(ClientLevel level, BlockPos pos, BlockState state, BakedModel model, List<BakedQuad> quads, List<@Nullable Direction> cullFaces, int variant) {
+	private Mesh build(ClientLevel level, BlockPos pos, BlockState state, BakedModel model, List<BakedQuad> quads, List<@Nullable Direction> cullFaces, Surroundings surroundings) {
 		List<Face> faces = new ArrayList<>();
 		for (int i = 0; i < quads.size(); i++) {
 			Face face = Face.ofQuad(quads.get(i), cullFaces.get(i));
@@ -247,41 +303,53 @@ public final class OverlayRenderer {
 			}
 		}
 		if (faces.stream().allMatch(face -> face.direction() == Direction.DOWN) || !loadImages()) {
-			return new Mesh(model, null, null, List.of());
+			return Mesh.empty(model);
 		}
 
-		// Glass is covered all over, transparent parts included; other blocks only on their opaque pixels
-		boolean full = state.is(GLASS_BLOCKS) || state.is(GLASS_PANES);
 		List<Face> undersides = restingUndersides(faces);
-		Outline outline = null;
-		if (edges != null) {
-			outline = Outline.of(faces);
-			if (outline == null) {
-				// Nothing looks up, like cross models (flowers, grass): nothing to lie on
-				return new Mesh(model, null, null, List.of());
-			}
-		}
-		// Paint every face, then pack them in rows into one texture
 		List<Patch> patches = new ArrayList<>();
-		for (Face face : faces) {
-			if (face.direction() == Direction.DOWN) {
-				continue; // kept to find parts resting on others
+		if (lies()) {
+			// Tops: faces looking up. Blocks covered on all their tops take only flat ones, so the slanted parts of a
+			// model (open riser stair stringers) stay bare; others take the faces reaching the highest point, slanted
+			// ones included (stair railings)
+			boolean all = allTops.test(state);
+			List<Face> tops = new ArrayList<>();
+			float highest = -Float.MAX_VALUE;
+			for (Face face : faces) {
+				if (face.direction() == Direction.UP && (!all || face.isFlat())) {
+					tops.add(face);
+					highest = Math.max(highest, face.maxY());
+				}
 			}
-			Patch patch;
-			if (outline == null) {
-				patch = paint(face, faces, undersides, full, variant);
-			} else if (face.direction() == Direction.UP) {
-				patch = face.maxY() < outline.top() - EPSILON ? null : paint(face, faces, undersides, true, variant);
-			} else {
-				patch = outline.hasEdge(face) ? hang(face, outline, variant) : null;
+			if (!all) {
+				float top = highest;
+				tops.removeIf(face -> face.maxY() < top - EPSILON);
 			}
-			if (patch != null) {
-				patches.add(patch);
+			// Nothing to lie on, like cross models (flowers, grass)
+			for (Face face : tops) {
+				addIfAny(patches, paint(face, faces, undersides, true));
+			}
+			for (Face face : faces) {
+				if (face.direction().getAxis().isHorizontal() && face.isInPlane()) {
+					for (Edge edge : edgesUnder(face, tops)) {
+						addIfAny(patches, hang(face, edge, faces, undersides, surroundings));
+					}
+				}
+			}
+		} else {
+			// Glass is covered all over, transparent parts included; other blocks only on their opaque pixels
+			boolean full = state.is(GLASS_BLOCKS) || state.is(GLASS_PANES);
+			for (Face face : faces) {
+				if (face.direction() != Direction.DOWN) { // down faces are only kept to find parts resting on others
+					addIfAny(patches, paint(face, faces, undersides, full));
+				}
 			}
 		}
 		if (patches.isEmpty()) {
-			return new Mesh(model, null, null, List.of());
+			return Mesh.empty(model);
 		}
+
+		// Pack the patches in rows into one texture
 		int x = 0, y = 0, rowHeight = 0, width = 1;
 		for (Patch patch : patches) {
 			if (x > 0 && x + patch.width() > MAX_TEXTURE_WIDTH) {
@@ -311,7 +379,7 @@ public final class OverlayRenderer {
 				uv[i * 2] = (face.px()[i] - patch.minX() + patch.x) / width;
 				uv[i * 2 + 1] = (face.py()[i] - patch.minY() + patch.y) / height;
 			}
-			overlayQuads.add(new OverlayQuad(face.xyz(), uv, face.direction(), face.cullFace()));
+			overlayQuads.add(new OverlayQuad(face.xyz(), uv, face.direction(), face.cullFace(), normalOf(face), face.sprite() != null));
 		}
 
 		ResourceLocation location = UnusualFurniture.id(name + "/" + textureCount++);
@@ -319,8 +387,14 @@ public final class OverlayRenderer {
 		return new Mesh(model, location, RenderType.entityCutoutNoCullZOffset(location), List.copyOf(overlayQuads));
 	}
 
-	/** The overlay of one face, in the face's texture pixels: only where the block's own texture isn't transparent. */
-	private @Nullable Patch paint(Face face, List<Face> faces, List<Face> undersides, boolean full, int variant) {
+	private static void addIfAny(List<Patch> patches, @Nullable Patch patch) {
+		if (patch != null) {
+			patches.add(patch);
+		}
+	}
+
+	/** The overlay of one face, in the face's texture pixels: unless {@code full}, only where the block's own texture isn't transparent. */
+	private @Nullable Patch paint(Face face, List<Face> faces, List<Face> undersides, boolean full) {
 		float minPx = Float.MAX_VALUE, maxPx = -Float.MAX_VALUE, minPy = Float.MAX_VALUE, maxPy = -Float.MAX_VALUE;
 		for (int i = 0; i < 4; i++) {
 			minPx = Math.min(minPx, face.px()[i]);
@@ -357,7 +431,7 @@ public final class OverlayRenderer {
 				float x = p[0] + a * (p[3] - p[0]) + b * (p[9] - p[0]);
 				float y = p[1] + a * (p[4] - p[1]) + b * (p[10] - p[1]);
 				float z = p[2] + a * (p[5] - p[2]) + b * (p[11] - p[2]);
-				int color = overlayColor(face, x, y, z, faces, undersides, variant);
+				int color = overlayColor(face, texX, texY, x, y, z, faces, undersides);
 				if ((color >>> 24) != 0) {
 					pixels[ty * width + tx] = color;
 					any = true;
@@ -367,148 +441,20 @@ public final class OverlayRenderer {
 		return any ? new Patch(face, x0, y0, width, height, pixels) : null;
 	}
 
-	/**
-	 * The band hanging from the top edge of this side face: always the whole band from the top of the side
-	 * texture, going below the face when it is shorter, a hair in front of it.
-	 */
-	private @Nullable Patch hang(Face face, Outline outline, int variant) {
-		Direction direction = face.direction();
-		float top = outline.top();
-		int bits = edges.bits(direction, variant);
-		// A block next to it hides the fall only where the top reaches that side of the block
-		float plane = face.plane();
-		boolean onBlockSide = switch (direction) {
-			case NORTH, WEST -> plane < EPSILON;
-			default -> plane > 1 - EPSILON;
-		};
-		if ((bits & Edges.BLOCKED) != 0 && onBlockSide) {
-			return null;
-		}
-		int x0 = Math.round(face.minAlong() * PIXELS), x1 = Math.round(face.maxAlong() * PIXELS);
-		int width = x1 - x0;
-		if (width <= 0) {
-			return null;
-		}
-		// The whole edge of the top along this side; it ends where it doesn't reach the side of the block
-		int start = Math.round(outline.minAlong(direction) * PIXELS), end = Math.round(outline.maxAlong(direction) * PIXELS);
-		boolean leftEnd = start > 0 || (bits & Edges.LEFT_END) != 0;
-		boolean rightEnd = end < PIXELS || (bits & Edges.RIGHT_END) != 0;
-		int piece = sideImage.getWidth() / 3;
-		int[] pixels = new int[width * sideBand];
-		boolean any = false;
-		for (int tx = 0; tx < width; tx++) {
-			int p = x0 + tx;
-			int fromLeft = p - start, fromRight = end - 1 - p;
-			int column;
-			if (leftEnd && fromLeft < piece / 2 && (fromLeft <= fromRight || !rightEnd)) {
-				column = fromLeft;
-			} else if (rightEnd && fromRight < piece / 2) {
-				column = 3 * piece - 1 - fromRight;
-			} else {
-				column = piece + Math.floorMod(p, piece);
-			}
-			for (int row = 0; row < sideBand; row++) {
-				int color = sideImage.getPixelRGBA(column, row);
-				if ((color >>> 24) != 0) {
-					pixels[row * width + tx] = color;
-					any = true;
-				}
-			}
-		}
-		if (!any) {
-			return null;
-		}
-		plane += (direction.getStepX() + direction.getStepZ()) * EPSILON;
-		float a0 = x0 / (float) PIXELS, a1 = x1 / (float) PIXELS;
-		float bottom = top - sideBand / (float) PIXELS;
-		float[] xyz = new float[12];
-		putOnSide(xyz, 0, direction, plane, a0, top);
-		putOnSide(xyz, 1, direction, plane, a0, bottom);
-		putOnSide(xyz, 2, direction, plane, a1, bottom);
-		putOnSide(xyz, 3, direction, plane, a1, top);
-		float[] px = {x0, x0, x1, x1};
-		float[] py = {0, sideBand, sideBand, 0};
-		return new Patch(Face.create(direction, face.cullFace(), xyz, px, py, null), x0, 0, width, sideBand, pixels);
-	}
-
-	/** Puts the point {@code along} the side at height {@code y}, in the side's plane, as corner {@code i}. */
-	private static void putOnSide(float[] xyz, int i, Direction direction, float plane, float along, float y) {
-		float x, z;
-		switch (direction) {
-			case NORTH -> { x = 1 - along; z = plane; }
-			case SOUTH -> { x = along; z = plane; }
-			case WEST -> { x = plane; z = along; }
-			default -> { x = plane; z = 1 - along; }
-		}
-		xyz[i * 3] = x;
-		xyz[i * 3 + 1] = y;
-		xyz[i * 3 + 2] = z;
-	}
-
-	/** The highest top of a model and how far it goes, to find the sides along its edges. */
-	private record Outline(float top, float minX, float maxX, float minZ, float maxZ) {
-
-		static @Nullable Outline of(List<Face> faces) {
-			float top = -Float.MAX_VALUE;
-			for (Face face : faces) {
-				if (face.direction() == Direction.UP) {
-					top = Math.max(top, face.maxY());
-				}
-			}
-			float minX = Float.MAX_VALUE, maxX = -Float.MAX_VALUE, minZ = Float.MAX_VALUE, maxZ = -Float.MAX_VALUE;
-			for (Face face : faces) {
-				if (face.direction() != Direction.UP || face.maxY() < top - EPSILON) {
-					continue;
-				}
-				float[] p = face.xyz();
-				for (int i = 0; i < 4; i++) {
-					minX = Math.min(minX, p[i * 3]);
-					maxX = Math.max(maxX, p[i * 3]);
-					minZ = Math.min(minZ, p[i * 3 + 2]);
-					maxZ = Math.max(maxZ, p[i * 3 + 2]);
-				}
-			}
-			return top == -Float.MAX_VALUE ? null : new Outline(top, minX, maxX, minZ, maxZ);
-		}
-
-		/** Where the top starts across a side looking this way, left to right when looking at the side. */
-		float minAlong(Direction direction) {
-			return switch (direction) {
-				case NORTH -> 1 - maxX;
-				case SOUTH -> minX;
-				case WEST -> minZ;
-				default -> 1 - maxZ;
-			};
-		}
-
-		float maxAlong(Direction direction) {
-			return switch (direction) {
-				case NORTH -> 1 - minX;
-				case SOUTH -> maxX;
-				case WEST -> maxZ;
-				default -> 1 - minZ;
-			};
-		}
-
-		/** Whether this side face goes down from the edge of the highest top, on the outside. */
-		boolean hasEdge(Face face) {
-			if (Math.abs(face.maxY() - top) > EPSILON) {
-				return false;
-			}
-			return switch (face.direction()) {
-				case NORTH -> Math.abs(face.plane() - minZ) < EPSILON;
-				case SOUTH -> Math.abs(face.plane() - maxZ) < EPSILON;
-				case WEST -> Math.abs(face.plane() - minX) < EPSILON;
-				case EAST -> Math.abs(face.plane() - maxX) < EPSILON;
-				default -> false;
-			};
-		}
-	}
-
-	private int overlayColor(Face face, float x, float y, float z, List<Face> faces, List<Face> undersides, int variant) {
+	private int overlayColor(Face face, int texX, int texY, float x, float y, float z, List<Face> faces, List<Face> undersides) {
 		if (face.direction() == Direction.UP) {
 			if (underAnotherPart(x, y, z, undersides)) {
 				return 0;
+			}
+			if (lies()) {
+				// A cloth stays out from under the other parts of the model, touching or not
+				if (somethingAbove(x, y, z, faces)) {
+					return 0;
+				}
+				if (!face.isFlat()) {
+					// On a slope, follow the face's own pixels so the cloth isn't stretched
+					return topImage.getPixelRGBA(Math.floorMod(texX, PIXELS), Math.floorMod(texY, PIXELS));
+				}
 			}
 			return topImage.getPixelRGBA(Math.floorMod(Mth.floor(x * PIXELS), PIXELS), Math.floorMod(Mth.floor(z * PIXELS), PIXELS));
 		}
@@ -525,9 +471,16 @@ public final class OverlayRenderer {
 		if (row < 0 || row >= PIXELS) {
 			return 0;
 		}
-		int column = sideColumns.column(face.direction(), Math.floorMod(Mth.floor(along * PIXELS), PIXELS), variant);
-		if (column < 0 || column >= sideImage.getWidth()) {
-			return 0;
+		// A side narrower than a block shows the texture's left half from its left edge and its right half from its right edge
+		// Only as wide as the part hanging from this same top: on a stair's side, the lower step's ledge is 8 pixels
+		float left = ledgeEdge(face.direction(), plane, along, y, top, faces, false);
+		float right = ledgeEdge(face.direction(), plane, along, y, top, faces, true);
+		int column;
+		if (right - left < 1 - EPSILON) {
+			int fromLeft = Mth.floor((along - left) * PIXELS), fromRight = Mth.floor((right - along) * PIXELS);
+			column = fromLeft <= fromRight ? Math.min(fromLeft, PIXELS / 2 - 1) : PIXELS - 1 - Math.min(fromRight, PIXELS / 2 - 1);
+		} else {
+			column = Math.floorMod(Mth.floor(along * PIXELS), PIXELS);
 		}
 		return sideImage.getPixelRGBA(column, row);
 	}
@@ -557,6 +510,258 @@ public final class OverlayRenderer {
 	}
 
 	/**
+	 * How far right (or left) the side goes from this point, pixel by pixel, while it stays on the model's faces in
+	 * this plane and hangs from the same top. Where the side goes on higher up (the riser of a stair) it stops.
+	 */
+	private static float ledgeEdge(Direction direction, float plane, float along, float y, float top, List<Face> faces, boolean right) {
+		float step = 1.0F / PIXELS;
+		float last = (Mth.floor(along * PIXELS) + 0.5F) / PIXELS;
+		for (int i = 0; i < 4 * PIXELS; i++) {
+			float next = right ? last + step : last - step;
+			if (!onSide(direction, plane, next, y, faces) || Math.abs(reach(direction, plane, next, y, faces, true) - top) > EPSILON) {
+				break;
+			}
+			last = next;
+		}
+		return right ? last + step / 2 : last - step / 2;
+	}
+
+	private static boolean onSide(Direction direction, float plane, float along, float y, List<Face> faces) {
+		for (Face other : faces) {
+			if (other.direction() == direction && Math.abs(other.plane() - plane) <= EPSILON
+					&& along >= other.minAlong() - EPSILON && along <= other.maxAlong() + EPSILON
+					&& y >= other.minY() - EPSILON && y <= other.maxY() + EPSILON) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** How far right (or left) the flat side containing this point goes at its height, following the model's faces in that plane. */
+	private static float across(Direction direction, float plane, float along, float y, List<Face> faces, boolean right) {
+		float edge = along;
+		boolean moved = true;
+		while (moved) {
+			moved = false;
+			for (Face other : faces) {
+				if (other.direction() != direction || Math.abs(other.plane() - plane) > EPSILON
+						|| y < other.minY() - EPSILON || y > other.maxY() + EPSILON
+						|| edge < other.minAlong() - EPSILON || edge > other.maxAlong() + EPSILON) {
+					continue;
+				}
+				if (right && other.maxAlong() > edge + EPSILON) {
+					edge = other.maxAlong();
+					moved = true;
+				} else if (!right && other.minAlong() < edge - EPSILON) {
+					edge = other.minAlong();
+					moved = true;
+				}
+			}
+		}
+		return edge;
+	}
+
+	/* ---------- Lying overlays ---------- */
+
+	/** A top edge on a side face, from left to right when looking at the side: where it is across, and its height. */
+	private record Edge(float a0, float y0, float a1, float y1) {
+		boolean isFlat() {
+			return Math.abs(y1 - y0) < EPSILON;
+		}
+
+		float yAt(float along) {
+			return a1 - a0 < EPSILON ? y0 : y0 + (y1 - y0) * (along - a0) / (a1 - a0);
+		}
+	}
+
+	/**
+	 * The stretches of this side face's edges that are the outer edges of covered tops: the edge of a top runs along
+	 * them, the top lies behind the side, the side goes down from there, and no other top goes on past it.
+	 */
+	private static List<Edge> edgesUnder(Face side, List<Face> tops) {
+		Direction direction = side.direction();
+		int step = direction.getStepX() + direction.getStepZ();
+		List<Edge> edges = new ArrayList<>();
+		for (Face top : tops) {
+			if ((planeOf(direction, top.centerX(), top.centerZ()) - side.plane()) * step > -EPSILON) {
+				continue; // the top must lie behind the side
+			}
+			for (int i = 0; i < 4; i++) {
+				float[] overlap = side.overlapWith(top.vertex(i), top.vertex((i + 1) % 4));
+				if (overlap == null) {
+					continue;
+				}
+				float a0 = alongSide(direction, overlap[0], overlap[2]), a1 = alongSide(direction, overlap[3], overlap[5]);
+				float y0 = overlap[1], y1 = overlap[4];
+				if (a1 < a0) {
+					float t = a0;
+					a0 = a1;
+					a1 = t;
+					t = y0;
+					y0 = y1;
+					y1 = t;
+				}
+				if (a1 - a0 < EPSILON || side.minY() > Math.min(y0, y1) - EPSILON || goesOnPast(side, top, tops, overlap)) {
+					continue;
+				}
+				edges.add(new Edge(a0, y0, a1, y1));
+			}
+		}
+		return edges;
+	}
+
+	/** Whether another top in front of the side shares this edge: the surface goes on over the side, it's no edge. */
+	private static boolean goesOnPast(Face side, Face top, List<Face> tops, float[] segment) {
+		Direction direction = side.direction();
+		int step = direction.getStepX() + direction.getStepZ();
+		for (Face other : tops) {
+			if (other == top || (planeOf(direction, other.centerX(), other.centerZ()) - side.plane()) * step < EPSILON) {
+				continue;
+			}
+			for (int i = 0; i < 4; i++) {
+				float[] p = other.vertex(i), q = other.vertex((i + 1) % 4);
+				if (onLine(segment, 0, p, q) && onLine(segment, 3, p, q)) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	/** Whether the point at {@code points[offset..offset+2]} is on the line through p and q. */
+	private static boolean onLine(float[] points, int offset, float[] p, float[] q) {
+		float dx = q[0] - p[0], dy = q[1] - p[1], dz = q[2] - p[2];
+		float rx = points[offset] - p[0], ry = points[offset + 1] - p[1], rz = points[offset + 2] - p[2];
+		float cx = ry * dz - rz * dy, cy = rz * dx - rx * dz, cz = rx * dy - ry * dx;
+		float length = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
+		return length > EPSILON && Math.sqrt(cx * cx + cy * cy + cz * cz) / length < EPSILON;
+	}
+
+	/** Whether any part of the model is above this point, touching it or not. */
+	private static boolean somethingAbove(float x, float y, float z, List<Face> faces) {
+		for (Face other : faces) {
+			if (other.direction().getAxis().isHorizontal() || other.maxY() <= y + EPSILON * 10) {
+				continue;
+			}
+			float height = other.heightAt(x, z);
+			if (!Float.isNaN(height) && height > y + EPSILON * 10) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * The band hanging from a top edge of this side face: always the whole band from the top of the side texture,
+	 * following the edge (slanted on slopes) and going below the face when it is shorter, a hair in front of it. It
+	 * doesn't hang where the block next to it fills the spot right under the edge or where another part of the model
+	 * is above the edge (the upper step of stairs on the lower one), and ends with an end piece wherever it stops.
+	 */
+	private @Nullable Patch hang(Face face, Edge edge, List<Face> faces, List<Face> undersides, Surroundings surroundings) {
+		Direction direction = face.direction();
+		float plane = face.plane();
+		boolean onBlockSide = switch (direction) {
+			case NORTH, WEST -> plane < EPSILON;
+			default -> plane > 1 - EPSILON;
+		};
+		int x0 = Mth.floor(edge.a0() * PIXELS + EPSILON), x1 = Mth.ceil(edge.a1() * PIXELS - EPSILON);
+		int width = x1 - x0;
+		if (width <= 0) {
+			return null;
+		}
+		// Where the fall can go along this edge: the whole flat edge along this side, or the slanted edge itself
+		int start, end;
+		if (edge.isFlat()) {
+			float middle = (edge.a0() + edge.a1()) / 2;
+			float edgeY = edge.y0() - EPSILON * 10;
+			start = Math.min(x0, Math.round(across(direction, plane, middle, edgeY, faces, false) * PIXELS));
+			end = Math.max(x1, Math.round(across(direction, plane, middle, edgeY, faces, true) * PIXELS));
+		} else {
+			start = x0;
+			end = x1;
+		}
+		float inside = plane - (direction.getStepX() + direction.getStepZ()) * EPSILON * 10;
+		float[] point = new float[3];
+		boolean[] hidden = new boolean[end - start];
+		for (int p = start; p < end; p++) {
+			float along = (p + 0.5F) / PIXELS;
+			float top = edge.yAt(Mth.clamp(along, edge.a0(), edge.a1()));
+			int row = Mth.ceil(top * PIXELS - EPSILON) - 1;
+			putOnSide(point, 0, direction, inside, along, top);
+			hidden[p - start] = (onBlockSide && surroundings.isOccupied(direction, p, row))
+					|| underAnotherPart(point[0], top, point[2], undersides)
+					|| somethingAbove(point[0], top, point[2], faces);
+		}
+		// Ends from the blocks around only count for level edges; a slanted one going on into the next block (a
+		// railing) has no end there
+		int ends = edge.isFlat() ? surroundings.ends(direction) : 0;
+		int piece = sideImage.getWidth() / 3;
+		int[] pixels = new int[width * sideBand];
+		boolean any = false;
+		for (int tx = 0; tx < width; tx++) {
+			int p = x0 + tx;
+			if (p < start || p >= end || hidden[p - start]) {
+				continue;
+			}
+			// The stretch of the fall this pixel is in, between the ends of the edge and the hidden pixels
+			int runStart = p, runEnd = p + 1;
+			while (runStart > start && !hidden[runStart - 1 - start]) {
+				runStart--;
+			}
+			while (runEnd < end && !hidden[runEnd - start]) {
+				runEnd++;
+			}
+			boolean leftEnd = runStart > 0 || (ends & Surroundings.LEFT_END) != 0;
+			boolean rightEnd = runEnd < PIXELS || (ends & Surroundings.RIGHT_END) != 0;
+			int fromLeft = p - runStart, fromRight = runEnd - 1 - p;
+			int column;
+			if (leftEnd && fromLeft < piece / 2 && (fromLeft <= fromRight || !rightEnd)) {
+				column = fromLeft;
+			} else if (rightEnd && fromRight < piece / 2) {
+				column = 3 * piece - 1 - fromRight;
+			} else {
+				column = piece + Math.floorMod(p, piece);
+			}
+			for (int r = 0; r < sideBand; r++) {
+				int color = sideImage.getPixelRGBA(column, r);
+				if ((color >>> 24) != 0) {
+					pixels[r * width + tx] = color;
+					any = true;
+				}
+			}
+		}
+		if (!any) {
+			return null;
+		}
+		float front = plane + (direction.getStepX() + direction.getStepZ()) * EPSILON;
+		float band = sideBand / (float) PIXELS;
+		float[] xyz = new float[12];
+		putOnSide(xyz, 0, direction, front, edge.a0(), edge.y0());
+		putOnSide(xyz, 1, direction, front, edge.a0(), edge.y0() - band);
+		putOnSide(xyz, 2, direction, front, edge.a1(), edge.y1() - band);
+		putOnSide(xyz, 3, direction, front, edge.a1(), edge.y1());
+		float[] px = {edge.a0() * PIXELS, edge.a0() * PIXELS, edge.a1() * PIXELS, edge.a1() * PIXELS};
+		float[] py = {0, sideBand, sideBand, 0};
+		return new Patch(Face.create(direction, face.cullFace(), xyz, px, py, null), x0, 0, width, sideBand, pixels);
+	}
+
+	/** Puts the point {@code along} the side at height {@code y}, in the side's plane, as corner {@code i}. */
+	private static void putOnSide(float[] xyz, int i, Direction direction, float plane, float along, float y) {
+		float x, z;
+		switch (direction) {
+			case NORTH -> { x = 1 - along; z = plane; }
+			case SOUTH -> { x = along; z = plane; }
+			case WEST -> { x = plane; z = along; }
+			default -> { x = plane; z = 1 - along; }
+		}
+		xyz[i * 3] = x;
+		xyz[i * 3 + 1] = y;
+		xyz[i * 3 + 2] = z;
+	}
+
+	/* ---------- Parts resting on others ---------- */
+
+	/**
 	 * Whether another part of the model rests on the top edge of this side, like a table top on a leg: the underside
 	 * of that part covers the spot just inside the face, at the height where the side ends.
 	 */
@@ -567,12 +772,7 @@ public final class OverlayRenderer {
 			if (other.direction() != Direction.DOWN || Math.abs(other.minY() - top) > EPSILON || other.maxY() - other.minY() > EPSILON) {
 				continue;
 			}
-			float[] p = other.xyz();
-			float minX = Math.min(Math.min(p[0], p[3]), Math.min(p[6], p[9]));
-			float maxX = Math.max(Math.max(p[0], p[3]), Math.max(p[6], p[9]));
-			float minZ = Math.min(Math.min(p[2], p[5]), Math.min(p[8], p[11]));
-			float maxZ = Math.max(Math.max(p[2], p[5]), Math.max(p[8], p[11]));
-			if (insideX > minX && insideX < maxX && insideZ > minZ && insideZ < maxZ) {
+			if (insideX > other.minX() && insideX < other.maxX() && insideZ > other.minZ() && insideZ < other.maxZ()) {
 				return true;
 			}
 		}
@@ -590,11 +790,7 @@ public final class OverlayRenderer {
 				continue;
 			}
 			float y = down.minY();
-			float[] p = down.xyz();
-			float minX = Math.min(Math.min(p[0], p[3]), Math.min(p[6], p[9]));
-			float maxX = Math.max(Math.max(p[0], p[3]), Math.max(p[6], p[9]));
-			float minZ = Math.min(Math.min(p[2], p[5]), Math.min(p[8], p[11]));
-			float maxZ = Math.max(Math.max(p[2], p[5]), Math.max(p[8], p[11]));
+			float minX = down.minX(), maxX = down.maxX(), minZ = down.minZ(), maxZ = down.maxZ();
 			for (Face side : faces) {
 				if (!side.direction().getAxis().isHorizontal() || Math.abs(side.minY() - y) > EPSILON || side.maxY() <= y + EPSILON) {
 					continue;
@@ -624,12 +820,7 @@ public final class OverlayRenderer {
 			if (other.direction() != Direction.DOWN || Math.abs(other.minY() - y) > EPSILON || other.maxY() - other.minY() > EPSILON) {
 				continue;
 			}
-			float[] p = other.xyz();
-			float minX = Math.min(Math.min(p[0], p[3]), Math.min(p[6], p[9]));
-			float maxX = Math.max(Math.max(p[0], p[3]), Math.max(p[6], p[9]));
-			float minZ = Math.min(Math.min(p[2], p[5]), Math.min(p[8], p[11]));
-			float maxZ = Math.max(Math.max(p[2], p[5]), Math.max(p[8], p[11]));
-			if (x > minX && x < maxX && z > minZ && z < maxZ) {
+			if (x > other.minX() && x < other.maxX() && z > other.minZ() && z < other.maxZ()) {
 				return true;
 			}
 		}
@@ -688,7 +879,8 @@ public final class OverlayRenderer {
 	 */
 	private record Face(Direction direction, @Nullable Direction cullFace, float[] xyz, float[] px, float[] py,
 						@Nullable SpriteContents sprite,
-						float plane, float minAlong, float maxAlong, float minY, float maxY) {
+						float plane, float minAlong, float maxAlong, float minY, float maxY,
+						float minX, float maxX, float minZ, float maxZ) {
 
 		static @Nullable Face ofQuad(BakedQuad quad, @Nullable Direction cullFace) {
 			Direction direction = quad.getDirection();
@@ -749,6 +941,7 @@ public final class OverlayRenderer {
 
 		private static Face create(Direction direction, @Nullable Direction cullFace, float[] xyz, float[] px, float[] py, @Nullable SpriteContents sprite) {
 			float minAlong = Float.MAX_VALUE, maxAlong = -Float.MAX_VALUE, minY = Float.MAX_VALUE, maxY = -Float.MAX_VALUE, plane = 0;
+			float minX = Float.MAX_VALUE, maxX = -Float.MAX_VALUE, minZ = Float.MAX_VALUE, maxZ = -Float.MAX_VALUE;
 			for (int i = 0; i < 4; i++) {
 				float x = xyz[i * 3], y = xyz[i * 3 + 1], z = xyz[i * 3 + 2];
 				float along = alongSide(direction, x, z);
@@ -756,9 +949,93 @@ public final class OverlayRenderer {
 				maxAlong = Math.max(maxAlong, along);
 				minY = Math.min(minY, y);
 				maxY = Math.max(maxY, y);
+				minX = Math.min(minX, x);
+				maxX = Math.max(maxX, x);
+				minZ = Math.min(minZ, z);
+				maxZ = Math.max(maxZ, z);
 				plane += planeOf(direction, x, z) / 4;
 			}
-			return new Face(direction, cullFace, xyz, px, py, sprite, plane, minAlong, maxAlong, minY, maxY);
+			return new Face(direction, cullFace, xyz, px, py, sprite, plane, minAlong, maxAlong, minY, maxY, minX, maxX, minZ, maxZ);
+		}
+
+		/** A side face lying in its plane: not tilted (it may still have a slanted top edge). */
+		boolean isInPlane() {
+			for (int i = 0; i < 4; i++) {
+				if (Math.abs(planeOf(direction, xyz[i * 3], xyz[i * 3 + 2]) - plane) > EPSILON) {
+					return false;
+				}
+			}
+			return true;
+		}
+
+		/** A level face, not a slope. */
+		boolean isFlat() {
+			return maxY - minY < EPSILON;
+		}
+
+		float[] vertex(int i) {
+			return new float[]{xyz[i * 3], xyz[i * 3 + 1], xyz[i * 3 + 2]};
+		}
+
+		float centerX() {
+			return (xyz[0] + xyz[3] + xyz[6] + xyz[9]) / 4;
+		}
+
+		float centerZ() {
+			return (xyz[2] + xyz[5] + xyz[8] + xyz[11]) / 4;
+		}
+
+		/**
+		 * The part of the line from p to q that one of this face's edges covers too, as two points
+		 * ({@code x0, y0, z0, x1, y1, z1}), or null.
+		 */
+		float @Nullable [] overlapWith(float[] p, float[] q) {
+			float dx = q[0] - p[0], dy = q[1] - p[1], dz = q[2] - p[2];
+			float lengthSqr = dx * dx + dy * dy + dz * dz;
+			if (lengthSqr < EPSILON * EPSILON) {
+				return null;
+			}
+			for (int i = 0; i < 4; i++) {
+				float[] r = vertex(i), s = vertex((i + 1) % 4);
+				float[] both = {r[0], r[1], r[2], s[0], s[1], s[2]};
+				if (!onLine(both, 0, p, q) || !onLine(both, 3, p, q)) {
+					continue;
+				}
+				float tr = ((r[0] - p[0]) * dx + (r[1] - p[1]) * dy + (r[2] - p[2]) * dz) / lengthSqr;
+				float ts = ((s[0] - p[0]) * dx + (s[1] - p[1]) * dy + (s[2] - p[2]) * dz) / lengthSqr;
+				float from = Math.max(0, Math.min(tr, ts)), to = Math.min(1, Math.max(tr, ts));
+				if ((to - from) * Math.sqrt(lengthSqr) < EPSILON) {
+					continue;
+				}
+				return new float[]{p[0] + dx * from, p[1] + dy * from, p[2] + dz * from, p[0] + dx * to, p[1] + dy * to, p[2] + dz * to};
+			}
+			return null;
+		}
+
+		/** The height of this face right above or below (x, z), or NaN when it isn't there. */
+		float heightAt(float x, float z) {
+			if (x < minX - EPSILON || x > maxX + EPSILON || z < minZ - EPSILON || z > maxZ + EPSILON) {
+				return Float.NaN;
+			}
+			float height = heightIn(0, 1, 2, x, z);
+			return Float.isNaN(height) ? heightIn(0, 2, 3, x, z) : height;
+		}
+
+		private float heightIn(int a, int b, int c, float x, float z) {
+			float ax = xyz[a * 3], az = xyz[a * 3 + 2];
+			float bx = xyz[b * 3] - ax, bz = xyz[b * 3 + 2] - az;
+			float cx = xyz[c * 3] - ax, cz = xyz[c * 3 + 2] - az;
+			float det = bx * cz - bz * cx;
+			if (Math.abs(det) < 1.0E-6F) {
+				return Float.NaN;
+			}
+			float px = x - ax, pz = z - az;
+			float u = (px * cz - pz * cx) / det;
+			float v = (bx * pz - bz * px) / det;
+			if (u < -1.0E-4F || v < -1.0E-4F || u + v > 1 + 1.0E-4F) {
+				return Float.NaN;
+			}
+			return xyz[a * 3 + 1] + u * (xyz[b * 3 + 1] - xyz[a * 3 + 1]) + v * (xyz[c * 3 + 1] - xyz[a * 3 + 1]);
 		}
 
 		boolean isOpaque(int texX, int texY) {
@@ -799,11 +1076,19 @@ public final class OverlayRenderer {
 		int[] pixels() { return pixels; }
 	}
 
-	private record OverlayQuad(float[] xyz, float[] uv, Direction face, @Nullable Direction cullFace) {
+	/**
+	 * {@code backCulled}: drawn only from the front, like the block's own faces. Without it, both faces of a
+	 * two-sided cross model (grass, flowers) showed their frost, the back one mirrored through the front one.
+	 */
+	private record OverlayQuad(float[] xyz, float[] uv, Direction face, @Nullable Direction cullFace, float[] normal, boolean backCulled) {
 	}
 
 	/** The painted overlay of one model variant. Without a render type there is nothing to draw. */
 	public record Mesh(BakedModel model, @Nullable ResourceLocation texture, @Nullable RenderType renderType, List<OverlayQuad> quads) {
+		static Mesh empty(BakedModel model) {
+			return new Mesh(model, null, null, List.of());
+		}
+
 		void release() {
 			if (texture != null) {
 				Minecraft.getInstance().getTextureManager().release(texture);
@@ -811,9 +1096,9 @@ public final class OverlayRenderer {
 		}
 	}
 
-	private record MeshKey(BlockState state, long quadsHash, int variant) {
+	private record MeshKey(BlockState state, long quadsHash, Surroundings surroundings) {
 	}
 
-	private record PosEntry(BlockState state, int variant, Mesh mesh) {
+	private record PosEntry(BlockState state, Surroundings surroundings, Mesh mesh) {
 	}
 }

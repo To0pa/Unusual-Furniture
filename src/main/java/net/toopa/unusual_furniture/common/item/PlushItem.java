@@ -58,12 +58,18 @@ public class PlushItem extends Item {
 			level.playSound(null, x, surface, z, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 1.0F, 0.8F);
 			level.gameEvent(player, GameEvent.ENTITY_PLACE, plush.position());
 		}
-		stack.consume(1, player);
+		if (player == null || !player.getAbilities().instabuild) {
+			stack.shrink(1);
+		}
 		return InteractionResult.sidedSuccess(level.isClientSide);
 	}
 
 	@Override
+	//? if >=1.20.5 {
 	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+	//?} else {
+	/*public void appendHoverText(ItemStack stack, net.minecraft.world.level.@org.jspecify.annotations.Nullable Level context, List<Component> tooltip, TooltipFlag flag) {
+	*///?}
 		super.appendHoverText(stack, context, tooltip, flag);
 		tooltip.add(Component.translatable(DESCRIPTION_KEY));
 	}

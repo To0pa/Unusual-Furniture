@@ -42,7 +42,9 @@ public class ManholeBlock extends HorizontalDirectionalBlock implements SimpleWa
 	public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 	public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
 	public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
+	//? if >=1.20.3 {
 	private static final MapCodec<ManholeBlock> CODEC = simpleCodec(ManholeBlock::new);
+	//?}
 	private static final VoxelShape OPEN_SHAPE = Shapes.or(
 			box(0, 14, 0, 16, 16, 2),
 			box(0, 14, 14, 16, 16, 16),
@@ -60,13 +62,15 @@ public class ManholeBlock extends HorizontalDirectionalBlock implements SimpleWa
 				.setValue(FACING, Direction.NORTH));
 	}
 
+	//? if >=1.20.3 {
 	@Override
-	protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
+	public MapCodec<? extends HorizontalDirectionalBlock> codec() {
 		return CODEC;
 	}
+	//?}
 
 	@Override
-	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
 		if (state.getValue(OPEN)) {
 			return OPEN_SHAPE;
 		}
@@ -74,19 +78,27 @@ public class ManholeBlock extends HorizontalDirectionalBlock implements SimpleWa
 	}
 
 	@Override
+	//? if >=1.20.5 {
 	public void appendHoverText(ItemStack itemstack, Item.TooltipContext context, List<Component> list, TooltipFlag flag) {
+	//?} else {
+	/*public void appendHoverText(ItemStack itemstack, net.minecraft.world.level.@org.jspecify.annotations.Nullable BlockGetter context, List<Component> list, TooltipFlag flag) {
+	*///?}
 		super.appendHoverText(itemstack, context, list, flag);
 		list.add(Component.translatable(this.getDescriptionId() + ".description_0"));
 	}
 
 	@Override
-	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+	public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		super.createBlockStateDefinition(builder);
 		builder.add(FACING, OPEN, POWERED, WATERLOGGED);
 	}
 
 	@Override
-	protected boolean isPathfindable(BlockState state, PathComputationType pathComputationType) {
+	//? if >=1.20.5 {
+	public boolean isPathfindable(BlockState state, PathComputationType pathComputationType) {
+	//?} else {
+	/*public boolean isPathfindable(BlockState state, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos, PathComputationType pathComputationType) {
+	*///?}
 		return switch (pathComputationType) {
 			case LAND, AIR -> state.getValue(OPEN);
 			case WATER -> state.getValue(WATERLOGGED);
@@ -111,20 +123,32 @@ public class ManholeBlock extends HorizontalDirectionalBlock implements SimpleWa
 		return blockState.setValue(WATERLOGGED, fluidState.getType() == Fluids.WATER);
 	}
 
+	//? if <1.20.5 {
+	/*@Override
+	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
+		return net.toopa.unusual_furniture.common.backport.LegacyBlockUse.use(state, level, pos, player, hand, hit, null, this::useWithoutItem);
+	}
+	*///?}
+
+	//? if >=1.20.5 {
 	@Override
-	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+	//?}
+	public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
 		this.toggle(state, level, pos, player);
 		return InteractionResult.sidedSuccess(level.isClientSide);
 	}
 
+	// Explosions that trigger blocks (wind charges) only exist since 1.21
+	//? if >=1.21 {
 	@Override
-	protected void onExplosionHit(BlockState state, Level level, BlockPos pos, Explosion explosion, BiConsumer<ItemStack, BlockPos> dropConsumer) {
+	public void onExplosionHit(BlockState state, Level level, BlockPos pos, Explosion explosion, BiConsumer<ItemStack, BlockPos> dropConsumer) {
 		if (explosion.canTriggerBlocks() && !state.getValue(POWERED)) {
 			this.toggle(state, level, pos, null);
 		}
 
 		super.onExplosionHit(state, level, pos, explosion, dropConsumer);
 	}
+	//?}
 
 	private void toggle(BlockState state, Level level, BlockPos pos, @Nullable Player player) {
 		BlockState blockState = state.cycle(OPEN);
@@ -144,7 +168,7 @@ public class ManholeBlock extends HorizontalDirectionalBlock implements SimpleWa
 	}
 
 	@Override
-	protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston) {
+	public void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston) {
 		if (!level.isClientSide) {
 			boolean bl = level.hasNeighborSignal(pos);
 			if (bl != state.getValue(POWERED)) {
@@ -162,7 +186,7 @@ public class ManholeBlock extends HorizontalDirectionalBlock implements SimpleWa
 	}
 
 	@Override
-	protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+	public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
 		if (state.getValue(WATERLOGGED)) {
 			level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
 		}
@@ -171,7 +195,7 @@ public class ManholeBlock extends HorizontalDirectionalBlock implements SimpleWa
 	}
 
 	@Override
-	protected FluidState getFluidState(BlockState state) {
+	public FluidState getFluidState(BlockState state) {
 		return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
 	}
 }

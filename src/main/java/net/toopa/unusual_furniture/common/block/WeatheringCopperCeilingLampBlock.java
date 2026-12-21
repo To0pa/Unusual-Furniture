@@ -33,12 +33,16 @@ public class WeatheringCopperCeilingLampBlock extends CopperCeilingLampBlock imp
 	}
 
 	@Override
-	protected boolean isRandomlyTicking(BlockState state) {
+	public boolean isRandomlyTicking(BlockState state) {
 		return UFObjects.COPPER_OXIDATION.containsKey(state.getBlock());
 	}
 
 	@Override
-	protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+	public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+		//? if >=1.20.5 {
 		changeOverTime(state, level, pos, random);
+		//?} else {
+		/*onRandomTick(state, level, pos, random);
+		*///?}
 	}
 }

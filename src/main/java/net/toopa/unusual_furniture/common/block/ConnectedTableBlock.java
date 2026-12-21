@@ -31,7 +31,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public class ConnectedTableBlock extends Block implements SimpleWaterloggedBlock {
 
+	//? if >=1.20.3 {
 	private static final MapCodec<ConnectedTableBlock> CODEC = simpleCodec(ConnectedTableBlock::new);
+	//?}
 
 	public static final BooleanProperty NORTH = BlockStateProperties.NORTH;
 	public static final BooleanProperty EAST = BlockStateProperties.EAST;
@@ -70,13 +72,15 @@ public class ConnectedTableBlock extends Block implements SimpleWaterloggedBlock
 		}
 	}
 
+	//? if >=1.20.3 {
 	@Override
-	protected MapCodec<? extends Block> codec() {
+	public MapCodec<? extends Block> codec() {
 		return CODEC;
 	}
+	//?}
 
 	@Override
-	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+	public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		super.createBlockStateDefinition(builder);
 		builder.add(NORTH, EAST, SOUTH, WEST, NORTH_EAST, NORTH_WEST, SOUTH_EAST, SOUTH_WEST, WATERLOGGED);
 	}
@@ -195,17 +199,21 @@ public class ConnectedTableBlock extends Block implements SimpleWaterloggedBlock
 	}
 
 	@Override
-	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
 		return shapes.get(state);
 	}
 
 	@Override
-	protected FluidState getFluidState(BlockState state) {
+	public FluidState getFluidState(BlockState state) {
 		return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
 	}
 
 	@Override
-	protected boolean isPathfindable(BlockState state, PathComputationType pathComputationType) {
+	//? if >=1.20.5 {
+	public boolean isPathfindable(BlockState state, PathComputationType pathComputationType) {
+	//?} else {
+	/*public boolean isPathfindable(BlockState state, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos, PathComputationType pathComputationType) {
+	*///?}
 		return false;
 	}
 }

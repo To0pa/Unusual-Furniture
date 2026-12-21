@@ -29,7 +29,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class PosterBlock extends DirectionalBlock {
 
+	//? if >=1.20.3 {
 	private static final MapCodec<PosterBlock> CODEC = simpleCodec(PosterBlock::new);
+	//?}
 	public static final IntegerProperty POSTER_TYPE = IntegerProperty.create("poster_type", 0, 6);
 	private static final VoxelShape SHAPE = box(0.0F, 0.0F, 15.9, 16.0F, 16.0F, 16.0F);
 	private static final Map<Direction, VoxelShape> SHAPE_MAP = VoxelShapeUtils.createFullDirectionalShapeMap(SHAPE);
@@ -39,13 +41,13 @@ public class PosterBlock extends DirectionalBlock {
 	}
 
 	@Override
-	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+	public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		super.createBlockStateDefinition(builder);
 		builder.add(FACING, POSTER_TYPE);
 	}
 
 	@Override
-	protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+	public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
 		Direction facing = state.getValue(FACING);
 		BlockPos attachedPos = pos.relative(facing.getOpposite());
 		BlockState attachedState = level.getBlockState(attachedPos);
@@ -67,7 +69,7 @@ public class PosterBlock extends DirectionalBlock {
 	}
 
 	@Override
-	protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+	public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
 		super.onPlace(state, level, pos, oldState, movedByPiston);
 		if (!level.isClientSide) {
 			level.setBlock(pos, state.setValue(POSTER_TYPE, level.random.nextInt(POSTER_TYPE.getPossibleValues().stream().max(Integer::compareTo).orElse(0) + 1)), Block.UPDATE_ALL);
@@ -75,20 +77,26 @@ public class PosterBlock extends DirectionalBlock {
 	}
 
 	@Override
-	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
 		var facing = state.getValue(FACING);
 		var little_fix = facing.getAxis() == Direction.Axis.Y ? facing.getOpposite() : facing;
 		return SHAPE_MAP.get(little_fix);
 	}
 
 	@Override
+	//? if >=1.20.5 {
 	public void appendHoverText(ItemStack itemstack, Item.TooltipContext context, List<Component> list, TooltipFlag flag) {
+	//?} else {
+	/*public void appendHoverText(ItemStack itemstack, net.minecraft.world.level.@org.jspecify.annotations.Nullable BlockGetter context, List<Component> list, TooltipFlag flag) {
+	*///?}
 		super.appendHoverText(itemstack, context, list, flag);
 		list.add(Component.translatable(this.getDescriptionId() + ".description_0"));
 	}
 
+	//? if >=1.20.3 {
 	@Override
-	protected MapCodec<? extends DirectionalBlock> codec() {
+	public MapCodec<? extends DirectionalBlock> codec() {
 		return CODEC;
 	}
+	//?}
 }

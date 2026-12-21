@@ -26,7 +26,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class TrashBlock extends HorizontalDirectionalBlock {
 
 	public static final IntegerProperty SHAPE = IntegerProperty.create("shape", 0, 1);
+	//? if >=1.20.3 {
 	private static final MapCodec<TrashBlock> CODEC = simpleCodec(TrashBlock::new);
+	//?}
 	private static final VoxelShape TOP_SHAPE = Shapes.or(
 			box(1, 0, 1, 15, 9, 15),
 			box(3, 2, 1, 13, 8, 13)
@@ -42,13 +44,13 @@ public class TrashBlock extends HorizontalDirectionalBlock {
 	}
 
 	@Override
-	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+	public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		super.createBlockStateDefinition(builder);
 		builder.add(SHAPE, FACING);
 	}
 
 	@Override
-	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
 		if (state.getValue(SHAPE) == 1) {
 			return TOP_SHAPE_MAP.get(state.getValue(FACING));
 		}
@@ -76,7 +78,11 @@ public class TrashBlock extends HorizontalDirectionalBlock {
 	}
 
 	@Override
+	//? if >=1.20.5 {
 	public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+	//?} else {
+	/*public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+	*///?}
 		if (!level.isClientSide) {
 			BlockPos other = state.getValue(SHAPE) == 0 ? pos.above() : pos.below();
 			BlockState otherState = level.getBlockState(other);
@@ -86,11 +92,17 @@ public class TrashBlock extends HorizontalDirectionalBlock {
 			}
 		}
 
+		//? if >=1.20.5 {
 		return super.playerWillDestroy(level, pos, state, player);
+		//?} else {
+		/*super.playerWillDestroy(level, pos, state, player);
+		*///?}
 	}
 
+	//? if >=1.20.3 {
 	@Override
-	protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
+	public MapCodec<? extends HorizontalDirectionalBlock> codec() {
 		return CODEC;
 	}
+	//?}
 }

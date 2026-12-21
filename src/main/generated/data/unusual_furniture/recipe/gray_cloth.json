@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:gray_carpet"
+    },
+    {
+      "item": "minecraft:gray_carpet"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "unusual_furniture:gray_cloth"
+  }
+}

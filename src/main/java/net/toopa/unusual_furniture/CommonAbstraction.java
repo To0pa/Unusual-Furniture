@@ -6,7 +6,6 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.color.block.BlockColor;
 import net.minecraft.client.color.item.ItemColor;
@@ -41,6 +40,11 @@ import net.toopa.unusual_furniture.fabric.FabricCommonAbstraction;
 
 import net.toopa.unusual_furniture.neoforge.NeoCommonAbstraction;
  *///?}
+//? forge {
+/*import java.util.ArrayList;
+
+import net.toopa.unusual_furniture.forge.ForgeCommonAbstraction;
+ *///?}
 
 public interface CommonAbstraction {
 
@@ -49,6 +53,9 @@ public interface CommonAbstraction {
 	//?}
 	//? neoforge {
 	//CommonAbstraction INSTANCE = new NeoCommonAbstraction(new ArrayList<>());
+	//?}
+	//? forge {
+	//CommonAbstraction INSTANCE = new ForgeCommonAbstraction(new ArrayList<>());
 	//?}
 
 	boolean isModLoaded(String modid);
@@ -67,7 +74,7 @@ public interface CommonAbstraction {
 
 	void registerLayerDefinition(ModelLayerLocation modelLayer, CommonTexturedModelDataProvider provider);
 
-	void registerHudRenderer(ResourceLocation id, BiConsumer<GuiGraphics, DeltaTracker> renderer);
+	void registerHudRenderer(ResourceLocation id, Consumer<GuiGraphics> renderer);
 
 	/** The handler runs on the server thread. */
 	<T extends CustomPacketPayload> void registerServerboundPayload(CustomPacketPayload.Type<T> type, StreamCodec<RegistryFriendlyByteBuf, T> codec, BiConsumer<T, ServerPlayer> handler);
@@ -83,6 +90,9 @@ public interface CommonAbstraction {
 	void sendToPlayer(ServerPlayer player, CustomPacketPayload payload);
 
 	void addRegistryAlias(Registry<?> registry, ResourceLocation oldId, ResourceLocation newId);
+
+	/** Adds server commands, each time the server builds its command list. */
+	void registerCommands(Consumer<com.mojang.brigadier.CommandDispatcher<net.minecraft.commands.CommandSourceStack>> registrar);
 
 	/** Lets vanilla oxidize, scrape and strike with lightning a modded copper block. On NeoForge this is done by data maps. */
 	void registerOxidizable(Block block, Block next);

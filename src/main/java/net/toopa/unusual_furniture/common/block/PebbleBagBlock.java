@@ -25,7 +25,9 @@ public class PebbleBagBlock extends AbstractBagBlock {
 
 	public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
 	public static final IntegerProperty PEBBLE_TYPE = IntegerProperty.create("pebble_type", 0, 4);
+	//? if >=1.20.3 {
 	private static final MapCodec<PebbleBagBlock> CODEC = simpleCodec(PebbleBagBlock::new);
+	//?}
 	private static final VoxelShape[] DEFAULT_SHAPES = {
 			Shapes.or(
 					box(4, 0, 3, 13, 8, 12),
@@ -61,18 +63,20 @@ public class PebbleBagBlock extends AbstractBagBlock {
 				.setValue(FACING, Direction.NORTH));
 	}
 
+	//? if >=1.20.3 {
 	@Override
-	protected MapCodec<? extends BushBlock> codec() {
+	public MapCodec<? extends BushBlock> codec() {
 		return CODEC;
 	}
+	//?}
 
 	@Override
-	protected IntegerProperty getPlantTypeProperty() {
+	public IntegerProperty getPlantTypeProperty() {
 		return PEBBLE_TYPE;
 	}
 
 	@Override
-	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+	public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		super.createBlockStateDefinition(builder);
 		builder.add(FACING);
 	}
@@ -86,12 +90,12 @@ public class PebbleBagBlock extends AbstractBagBlock {
 	}
 
 	@Override
-	protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
+	public boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
 		return level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP);
 	}
 
 	@Override
-	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
 		return SHAPES[state.getValue(PEBBLE_TYPE)].get(state.getValue(FACING));
 	}
 

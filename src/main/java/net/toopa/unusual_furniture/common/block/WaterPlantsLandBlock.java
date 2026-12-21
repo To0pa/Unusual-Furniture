@@ -31,7 +31,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class WaterPlantsLandBlock extends BushBlock {
 
 	public static final EnumProperty<WaterPlantProperty> PLANT_TYPE = EnumProperty.create("plant_type", WaterPlantProperty.class);
+	//? if >=1.20.3 {
 	private static final MapCodec<WaterPlantsLandBlock> CODEC = simpleCodec(WaterPlantsLandBlock::new);
+	//?}
 	private static final VoxelShape SHAPE = box(2.0F, 0.0F, 2.0F, 14.0F, 16.0F, 14.0F);
 
 	public WaterPlantsLandBlock(Properties properties) {
@@ -39,13 +41,15 @@ public class WaterPlantsLandBlock extends BushBlock {
 		this.registerDefaultState(this.stateDefinition.any().setValue(PLANT_TYPE, WaterPlantProperty.SINGLE));
 	}
 
+	//? if >=1.20.3 {
 	@Override
-	protected MapCodec<? extends BushBlock> codec() {
+	public MapCodec<? extends BushBlock> codec() {
 		return CODEC;
 	}
+	//?}
 
 	@Override
-	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+	public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		super.createBlockStateDefinition(builder);
 		builder.add(PLANT_TYPE);
 	}
@@ -61,7 +65,7 @@ public class WaterPlantsLandBlock extends BushBlock {
 	}
 
 	@Override
-	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
 		return SHAPE;
 	}
 
@@ -90,7 +94,11 @@ public class WaterPlantsLandBlock extends BushBlock {
 	}
 
 	@Override
+	//? if >=1.20.5 {
 	public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+	//?} else {
+	/*public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+	*///?}
 		if (!level.isClientSide) {
 			WaterPlantProperty type = state.getValue(PLANT_TYPE);
 			if (type == WaterPlantProperty.BOTTOM) {
@@ -105,7 +113,11 @@ public class WaterPlantsLandBlock extends BushBlock {
 				}
 			}
 		}
+		//? if >=1.20.5 {
 		return super.playerWillDestroy(level, pos, state, player);
+		//?} else {
+		/*super.playerWillDestroy(level, pos, state, player);
+		*///?}
 	}
 
 	@Override
@@ -121,7 +133,11 @@ public class WaterPlantsLandBlock extends BushBlock {
 	}
 
 	@Override
+	//? if >=1.20.5 {
 	public void appendHoverText(ItemStack itemstack, Item.TooltipContext context, List<Component> list, TooltipFlag flag) {
+	//?} else {
+	/*public void appendHoverText(ItemStack itemstack, net.minecraft.world.level.@org.jspecify.annotations.Nullable BlockGetter context, List<Component> list, TooltipFlag flag) {
+	*///?}
 		super.appendHoverText(itemstack, context, list, flag);
 		list.add(Component.translatable(this.getDescriptionId() + ".description_0"));
 	}

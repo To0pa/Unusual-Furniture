@@ -51,7 +51,9 @@ public class CurtainBlock extends HorizontalDirectionalBlock implements SimpleWa
 
 	public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 	public static final EnumProperty<ModularCurtainProperty> SHAPE = EnumProperty.create("shape", ModularCurtainProperty.class);
+	//? if >=1.20.3 {
 	private static final MapCodec<CurtainBlock> CODEC = simpleCodec(CurtainBlock::new);
+	//?}
 	/** Caps group collection on huge walls. */
 	private static final int MAX_STRUCTURE_SIZE = 4096;
 
@@ -81,22 +83,33 @@ public class CurtainBlock extends HorizontalDirectionalBlock implements SimpleWa
 	}
 
 	@Override
-	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+	public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		super.createBlockStateDefinition(builder);
 		builder.add(FACING, SHAPE, WATERLOGGED, PLACING);
 	}
 
+	//? if <1.20.5 {
+	/*@Override
+	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
+		return net.toopa.unusual_furniture.common.backport.LegacyBlockUse.use(state, level, pos, player, hand, hit, this::useItemOn, this::useWithoutItem);
+	}
+	*///?}
+
+	//? if >=1.20.5 {
 	@Override
-	protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+	//?}
+	public ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
 		// Clicking a curtain being placed confirms it
 		if (TwoStepPlacementBlockItem.isPlacing(stack)) {
 			return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
 		}
-		return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
+		return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
 	}
 
+	//? if >=1.20.5 {
 	@Override
-	protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+	//?}
+	public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
 		if (level.isClientSide) return InteractionResult.SUCCESS;
 
 		boolean currentlyOpen = state.getValue(SHAPE).isOpen();
@@ -210,7 +223,11 @@ public class CurtainBlock extends HorizontalDirectionalBlock implements SimpleWa
 	}
 
 	@Override
+	//? if >=1.20.5 {
 	public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+	//?} else {
+	/*public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+	*///?}
 		if (!level.isClientSide) {
 			// Each block cost one item, so each drops one
 			for (BlockPos part : getStructure(level, pos, state.getValue(FACING))) {
@@ -219,24 +236,28 @@ public class CurtainBlock extends HorizontalDirectionalBlock implements SimpleWa
 				}
 			}
 		}
+		//? if >=1.20.5 {
 		return super.playerWillDestroy(level, pos, state, player);
+		//?} else {
+		/*super.playerWillDestroy(level, pos, state, player);
+		*///?}
 	}
 
 	@Override
-	protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+	public List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
 		// Not paid for yet while placing
 		if (state.getValue(PLACING)) return List.of();
 		return super.getDrops(state, params);
 	}
 
 	@Override
-	protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+	public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
 		super.onPlace(state, level, pos, oldState, movedByPiston);
 		schedulePlacingCheck(state, level, pos);
 	}
 
 	@Override
-	protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+	public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
 		super.tick(state, level, pos, random);
 		checkPlacing(state, level, pos);
 	}
@@ -359,11 +380,17 @@ public class CurtainBlock extends HorizontalDirectionalBlock implements SimpleWa
 		return state.getValue(SHAPE).isOpen() ? Shapes.empty() : super.getCollisionShape(state, world, pos, context);
 	}
 
+	//? if >=1.20.3 {
 	@Override
-	protected MapCodec<? extends HorizontalDirectionalBlock> codec() {return CODEC;}
+	public MapCodec<? extends HorizontalDirectionalBlock> codec() {return CODEC;}
+	//?}
 
 	@Override
-	protected boolean isPathfindable(BlockState state, PathComputationType type) {return false;}
+	//? if >=1.20.5 {
+	public boolean isPathfindable(BlockState state, PathComputationType type) {return false;}
+	//?} else {
+	/*public boolean isPathfindable(BlockState state, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos, PathComputationType type) {return false;}
+	*///?}
 
 	@Override
 	public void setPlacedBy(Level world, BlockPos pos, BlockState blockstate, @Nullable LivingEntity entity, ItemStack itemstack) {

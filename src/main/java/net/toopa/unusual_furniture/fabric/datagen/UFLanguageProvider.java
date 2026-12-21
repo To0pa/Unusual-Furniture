@@ -4,7 +4,7 @@ package net.toopa.unusual_furniture.fabric.datagen;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider;
 import net.toopa.unusual_furniture.common.item.FrostBagItem;
-import net.toopa.unusual_furniture.common.item.TableclothItem;
+import net.toopa.unusual_furniture.common.item.ClothItem;
 import net.toopa.unusual_furniture.common.item.PlushItem;
 import net.toopa.unusual_furniture.common.reg.UFEntityTypes;
 import net.toopa.unusual_furniture.common.reg.UFObjects;
@@ -32,9 +32,18 @@ public class UFLanguageProvider extends FabricLanguageProvider {
 			HolderLookup.Provider registryLookup,
 			TranslationBuilder translationBuilder
 	) {
-		translationBuilder.add("item_group.unusual_furniture.unusual_furniture", "§f\ue800§r - Furniture");
-		translationBuilder.add("item_group.unusual_furniture.unusual_furniture_props", "§f\ue800§r - Props");
-		translationBuilder.add("item_group.unusual_furniture.unusual_tab_2", "§f\ue800§r - Building Blocks");
+		translationBuilder.add("item_group.unusual_furniture.unusual_furniture", "Unusual Furniture");
+
+		// Categories of the creative tab: name on the side tab, title of the inventory
+		Map<String, String> creativeCategoryNames = Map.of(
+				"furniture", "Furniture",
+				"props", "Props",
+				"building", "Building Blocks"
+		);
+		creativeCategoryNames.forEach((id, name) -> {
+			translationBuilder.add("item_group.unusual_furniture.category." + id, name);
+			translationBuilder.add("item_group.unusual_furniture.category." + id + ".title", "§f\ue800§r - " + name);
+		});
 
 		Map<String, String> creativeGroupNames = Map.ofEntries(
 				Map.entry("tables", "Tables"),
@@ -48,7 +57,7 @@ public class UFLanguageProvider extends FabricLanguageProvider {
 				Map.entry("drawers", "Drawers"),
 				Map.entry("benches", "Benches"),
 				Map.entry("curtains", "Curtains"),
-				Map.entry("tablecloths", "Tablecloths"),
+				Map.entry("cloths", "Cloths"),
 				Map.entry("shelves", "Shelves"),
 				Map.entry("bags", "Bags"),
 				Map.entry("pots", "Pots"),
@@ -88,8 +97,12 @@ public class UFLanguageProvider extends FabricLanguageProvider {
 
 		translationBuilder.add(UFEntityTypes.PLUSH, "Plush");
 		translationBuilder.add(UFEntityTypes.TABLE_ITEM, "Table Item");
+		translationBuilder.add("commands.unusual_furniture.frost.add.success", "Frosted %s blocks");
+		translationBuilder.add("commands.unusual_furniture.frost.add.failed", "No block there could be frosted");
+		translationBuilder.add("commands.unusual_furniture.frost.remove.success", "Removed the frost from %s blocks");
+		translationBuilder.add("commands.unusual_furniture.frost.remove.failed", "No frosted block there");
 		translationBuilder.add(FrostBagItem.DESCRIPTION_KEY, "§7Right-click a block to cover it in frost, right-click it with an empty hand to scrape it off");
-		translationBuilder.add(TableclothItem.DESCRIPTION_KEY, "§7Right-click a block to lay it on top, right-click it with an empty hand to take it back");
+		translationBuilder.add(ClothItem.DESCRIPTION_KEY, "§7Right-click a block to lay it on top, right-click it with an empty hand to take it back");
 		translationBuilder.add(PlushItem.DESCRIPTION_KEY, "§7Sneak + right-click to rotate it once placed");
 
 		// These blocks intentionally share display names, so their names cannot be generated from the registry id.

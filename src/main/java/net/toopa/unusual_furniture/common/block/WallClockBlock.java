@@ -25,7 +25,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class WallClockBlock extends HorizontalDirectionalBlock implements EntityBlock {
 
+	//? if >=1.20.3 {
 	private static final MapCodec<WallClockBlock> CODEC = simpleCodec(WallClockBlock::new);
+	//?}
 	private static final VoxelShape DEFAULT_SHAPE = box(3.0F, 1.0F, 14.0F, 14.0F, 12.0F, 16.0F);
 	private static final Map<Direction, VoxelShape> SHAPE_MAP = VoxelShapeUtils.createHorizontalShapeMap(DEFAULT_SHAPE);
 
@@ -41,12 +43,12 @@ public class WallClockBlock extends HorizontalDirectionalBlock implements Entity
 	}
 
 	@Override
-	protected RenderShape getRenderShape(BlockState state) {
+	public RenderShape getRenderShape(BlockState state) {
 		return RenderShape.ENTITYBLOCK_ANIMATED;
 	}
 
 	@Override
-	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+	public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		super.createBlockStateDefinition(builder);
 		builder.add(FACING);
 	}
@@ -66,12 +68,14 @@ public class WallClockBlock extends HorizontalDirectionalBlock implements Entity
 	}
 
 	@Override
-	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
 		return SHAPE_MAP.get(state.getValue(FACING));
 	}
 
+	//? if >=1.20.3 {
 	@Override
-	protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
+	public MapCodec<? extends HorizontalDirectionalBlock> codec() {
 		return CODEC;
 	}
+	//?}
 }

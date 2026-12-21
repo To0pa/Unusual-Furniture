@@ -7,14 +7,13 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 
 import java.util.List;
-import java.util.Optional;
+import java.util.function.Supplier;
 
 public final class UFCreativeTabs {
 
@@ -50,7 +49,7 @@ public final class UFCreativeTabs {
 			group(UFObjects.DRAWER_ITEMS),
 			group(UFObjects.BENCH_ITEMS),
 			group(UFObjects.CURTAIN_ITEMS),
-			group(UFObjects.TABLECLOTH_ITEMS),
+			group(UFObjects.CLOTH_ITEMS),
 			group(UFObjects.SHELF_ITEMS)
 	);
 
@@ -82,47 +81,54 @@ public final class UFCreativeTabs {
 			group(UFObjects.LAMP_ITEMS)
 	);
 
+	/**
+	 * A category of the mod's creative tab, shown as a tab on the side of the creative inventory.
+	 *
+	 * @param id        used in the translation keys of the category: {@code item_group.unusual_furniture.category.<id>}
+	 *                  for its name and {@code item_group.unusual_furniture.category.<id>.title} for the inventory title
+	 * @param icon      the item shown on the side tab
+	 * @param layout    the items of the category, in order
+	 */
+	public record Category(String id, Supplier<ItemStack> icon, List<TabEntry> layout) {
+		public Component name() {
+			return Component.translatable("item_group.unusual_furniture.category." + this.id);
+		}
+
+		public Component title() {
+			return Component.translatable("item_group.unusual_furniture.category." + this.id + ".title");
+		}
+	}
+
+	public static final Category FURNITURE = new Category("furniture",
+			() -> new ItemStack(UFObjects.WOOD_SETS.get("oak").chair()), FURNITURE_LAYOUT);
+	public static final Category PROPS = new Category("props",
+			() -> new ItemStack(UFObjects.HUGE_POT), PROPS_LAYOUT);
+	public static final Category BUILDING = new Category("building",
+			() -> new ItemStack(UFObjects.WOOD_SETS.get("acacia").open_riser_stairs()), BUILDING_LAYOUT);
+
+	/**
+	 * The categories of the creative tab, in the order of their side tabs (top to bottom).
+	 */
+	public static final List<Category> CATEGORIES = List.of(FURNITURE, PROPS, BUILDING);
+
 	private static CreativeModeTab.Builder creativeModeTabBuilder() {
 		return	//? fabric {
 				CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0);
-				//?} neoforge {
+				//?} else {
 				//CreativeModeTab.builder();
 				//?}
 	}
 
-	public static final ResourceKey<CreativeModeTab> FURNITURE_TAB_KEY = ResourceKey.create(BuiltInRegistries.CREATIVE_MODE_TAB.key(), UnusualFurniture.id("01_furniture"));
-	public static final CreativeModeTab FURNITURE_TAB = creativeModeTabBuilder()
+	public static final ResourceKey<CreativeModeTab> TAB_KEY = ResourceKey.create(BuiltInRegistries.CREATIVE_MODE_TAB.key(), UnusualFurniture.id("unusual_furniture"));
+	// Holds every item of every category, so they are all found by the creative search
+	public static final CreativeModeTab TAB = creativeModeTabBuilder()
 			.title(Component.translatable("item_group.unusual_furniture.unusual_furniture"))
-			.icon(() -> new ItemStack(UFObjects.WOOD_SETS.get("oak").chair()))
-			.displayItems((itemDisplayParameters, output) -> collectItems(FURNITURE_LAYOUT, output))
+			.icon(() -> FURNITURE.icon().get())
+			.displayItems((itemDisplayParameters, output) -> CATEGORIES.forEach(category -> collectItems(category.layout(), output)))
 			.build();
 
-	public static final ResourceKey<CreativeModeTab> PROPS_TAB_KEY = ResourceKey.create(BuiltInRegistries.CREATIVE_MODE_TAB.key(), UnusualFurniture.id("02_props"));
-	public static final CreativeModeTab PROPS_TAB = creativeModeTabBuilder()
-			.title(Component.translatable("item_group.unusual_furniture.unusual_furniture_props"))
-			.icon(() -> new ItemStack(UFObjects.HUGE_POT))
-			.displayItems((itemDisplayParameters, output) -> collectItems(PROPS_LAYOUT, output))
-			.build();
-
-	public static final ResourceKey<CreativeModeTab> BUILDING_TAB_KEY = ResourceKey.create(BuiltInRegistries.CREATIVE_MODE_TAB.key(), UnusualFurniture.id("03_building"));
-	public static final CreativeModeTab BUILDING_TAB = creativeModeTabBuilder()
-			.title(Component.translatable("item_group.unusual_furniture.unusual_tab_2"))
-			.icon(() -> new ItemStack(UFObjects.WOOD_SETS.get("acacia").open_riser_stairs()))
-			.displayItems((itemDisplayParameters, output) -> collectItems(BUILDING_LAYOUT, output))
-			.build();
-
-	public static Optional<List<TabEntry>> layoutFor(CreativeModeTab tab) {
-		ResourceLocation id = BuiltInRegistries.CREATIVE_MODE_TAB.getKey(tab);
-		if (FURNITURE_TAB_KEY.location().equals(id)) {
-			return Optional.of(FURNITURE_LAYOUT);
-		}
-		if (PROPS_TAB_KEY.location().equals(id)) {
-			return Optional.of(PROPS_LAYOUT);
-		}
-		if (BUILDING_TAB_KEY.location().equals(id)) {
-			return Optional.of(BUILDING_LAYOUT);
-		}
-		return Optional.empty();
+	public static boolean isModTab(CreativeModeTab tab) {
+		return TAB_KEY.location().equals(BuiltInRegistries.CREATIVE_MODE_TAB.getKey(tab));
 	}
 
 	private static void collectItems(List<TabEntry> layout, CreativeModeTab.Output output) {
@@ -132,9 +138,10 @@ public final class UFCreativeTabs {
 	}
 
 	private static void collectEntry(TabEntry entry, CreativeModeTab.Output output) {
-		switch (entry) {
-			case TabEntry.Single single -> output.accept(single.item());
-			case TabEntry.Group group -> collectGroup(group.group(), output);
+		if (entry instanceof TabEntry.Single single) {
+			output.accept(single.item());
+		} else if (entry instanceof TabEntry.Group group) {
+			collectGroup(group.group(), output);
 		}
 	}
 
@@ -144,8 +151,6 @@ public final class UFCreativeTabs {
 	}
 
 	public static void init() {
-		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, FURNITURE_TAB_KEY, FURNITURE_TAB);
-		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, PROPS_TAB_KEY, PROPS_TAB);
-		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, BUILDING_TAB_KEY, BUILDING_TAB);
+		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, TAB_KEY, TAB);
 	}
 }

@@ -1,7 +1,7 @@
 package net.toopa.unusual_furniture.mixin;
 
 import net.toopa.unusual_furniture.common.frost.Frost;
-import net.toopa.unusual_furniture.common.tablecloth.Tablecloth;
+import net.toopa.unusual_furniture.common.cloth.Cloth;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -22,11 +22,11 @@ public class ServerLevelMixin {
 		}
 	}
 
-	/** A tablecloth falls off when its table is broken or replaced. */
+	/** A cloth falls off when its table is broken or replaced. */
 	@Inject(method = "onBlockStateChange", at = @At("HEAD"))
-	private void unusual_furniture$dropTablecloth(BlockPos pos, BlockState oldState, BlockState newState, CallbackInfo ci) {
+	private void unusual_furniture$dropCloth(BlockPos pos, BlockState oldState, BlockState newState, CallbackInfo ci) {
 		if (!oldState.is(newState.getBlock())) {
-			Tablecloth.removeAndDrop((ServerLevel) (Object) this, pos);
+			Cloth.removeAndDrop((ServerLevel) (Object) this, pos);
 		}
 	}
 }
