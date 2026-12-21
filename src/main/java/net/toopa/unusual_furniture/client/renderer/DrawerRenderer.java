@@ -50,7 +50,11 @@ public class DrawerRenderer implements BlockEntityRenderer<DrawerBlockEntity> {
 		}));
 
 		ResourceLocation texture = getTexture((DrawerBlock) blockEntity.getBlockState().getBlock());
+		//? if >=1.21 {
 		this.model.renderToBuffer(poseStack, bufferSource.getBuffer(RenderType.entitySolid(texture)), packedLight, packedOverlay);
+		//?} else {
+		/*this.model.renderToBuffer(poseStack, bufferSource.getBuffer(RenderType.entitySolid(texture)), packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, 1.0F);
+		*///?}
 
 		poseStack.popPose();
 	}

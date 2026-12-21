@@ -24,7 +24,11 @@ public interface IToggleableLamp {
 
 		setLit(level, pos, state, !state.getValue(LIT));
 		playToggleSound(level, player, pos);
+		//? if >=1.20.5 {
 		return InteractionResult.SUCCESS_NO_ITEM_USED;
+		//?} else {
+		/*return InteractionResult.SUCCESS;
+		*///?}
 	}
 
 	/** Call from {@code neighborChanged}. */

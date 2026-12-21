@@ -8,7 +8,10 @@ import org.jspecify.annotations.Nullable;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+//? if >=1.20.5 {
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.CustomData;
+//?}
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -21,7 +24,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
@@ -49,9 +51,14 @@ public abstract class TwoStepPlacementBlockItem extends BlockItem {
 	}
 
 	private static @Nullable CompoundTag getPendingTag(ItemStack stack) {
+		//? if >=1.20.5 {
 		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
 		if (data == null) return null;
 		CompoundTag tag = data.copyTag();
+		//?} else {
+		/*CompoundTag tag = stack.getTag();
+		if (tag == null) return null;
+		*///?}
 		return tag.contains(PENDING_TAG) ? tag.getCompound(PENDING_TAG) : null;
 	}
 
@@ -69,11 +76,19 @@ public abstract class TwoStepPlacementBlockItem extends BlockItem {
 		CompoundTag pending = new CompoundTag();
 		pending.putLong(POS_KEY, pos.asLong());
 		pending.putLong(TIME_KEY, time);
+		//? if >=1.20.5 {
 		CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.put(PENDING_TAG, pending));
+		//?} else {
+		/*stack.getOrCreateTag().put(PENDING_TAG, pending);
+		*///?}
 	}
 
 	private static void clearPending(ItemStack stack) {
+		//? if >=1.20.5 {
 		CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.remove(PENDING_TAG));
+		//?} else {
+		/*stack.removeTagKey(PENDING_TAG);
+		*///?}
 	}
 
 	/** Server tick while placing. */
@@ -95,7 +110,7 @@ public abstract class TwoStepPlacementBlockItem extends BlockItem {
 		if (origin != null) {
 			int cost = getPlacingCost(player.level(), origin);
 			int available = countAvailable(player);
-			if (!player.hasInfiniteMaterials() && available < cost) {
+			if (!player.getAbilities().instabuild && available < cost) {
 				hints.add(Component.translatable("gui.unusual_furniture.placing.not_enough", cost, available).withStyle(ChatFormatting.RED));
 			}
 		}
@@ -117,7 +132,7 @@ public abstract class TwoStepPlacementBlockItem extends BlockItem {
 
 	/** Takes from the held stack first. */
 	private void consumeItems(Player player, ItemStack stack, int cost) {
-		if (player.hasInfiniteMaterials()) return;
+		if (player.getAbilities().instabuild) return;
 		int fromHand = Math.min(cost, stack.getCount());
 		stack.shrink(fromHand);
 		int remaining = cost - fromHand;
@@ -214,7 +229,7 @@ public abstract class TwoStepPlacementBlockItem extends BlockItem {
 		}
 
 		int cost = getPlacingCost(level, origin);
-		if (player != null && !player.hasInfiniteMaterials() && countAvailable(player) < cost) {
+		if (player != null && !player.getAbilities().instabuild && countAvailable(player) < cost) {
 			// Not enough items: keep placing, the hint says why
 			return InteractionResult.FAIL;
 		}

@@ -108,11 +108,19 @@ public class PlushEntity extends Entity {
 	/* Data                                                                  */
 	/* --------------------------------------------------------------------- */
 
+	//? if >=1.20.5 {
 	@Override
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
 		builder.define(DATA_ITEM, ItemStack.EMPTY);
 		builder.define(DATA_ROTATION, 0);
 	}
+	//?} else {
+	/*@Override
+	protected void defineSynchedData() {
+		this.entityData.define(DATA_ITEM, ItemStack.EMPTY);
+		this.entityData.define(DATA_ROTATION, 0);
+	}
+	*///?}
 
 	public ItemStack getItem() {
 		return entityData.get(DATA_ITEM);
@@ -138,7 +146,11 @@ public class PlushEntity extends Entity {
 	@Override
 	protected void readAdditionalSaveData(CompoundTag tag) {
 		if (tag.contains(TAG_ITEM)) {
+			//? if >=1.20.5 {
 			setItem(ItemStack.parse(registryAccess(), tag.getCompound(TAG_ITEM)).orElse(ItemStack.EMPTY));
+			//?} else {
+			/*setItem(ItemStack.of(tag.getCompound(TAG_ITEM)));
+			*///?}
 		}
 		setRotation(tag.getInt(TAG_ROTATION));
 	}
@@ -146,7 +158,11 @@ public class PlushEntity extends Entity {
 	@Override
 	protected void addAdditionalSaveData(CompoundTag tag) {
 		if (!getItem().isEmpty()) {
+			//? if >=1.20.5 {
 			tag.put(TAG_ITEM, getItem().save(registryAccess()));
+			//?} else {
+			/*tag.put(TAG_ITEM, getItem().save(new CompoundTag()));
+			*///?}
 		}
 		tag.putInt(TAG_ROTATION, getRotation());
 	}

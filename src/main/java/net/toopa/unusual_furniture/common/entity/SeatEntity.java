@@ -126,10 +126,17 @@ public class SeatEntity extends Entity {
 		reservedPos = null;
 	}
 
+	//? if >=1.21 {
 	@Override
 	public Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity tracker) {
 		return new ClientboundAddEntityPacket(this, tracker, canRotate ? 1 : 0);
 	}
+	//?} else {
+	/*@Override
+	public Packet<ClientGamePacketListener> getAddEntityPacket() {
+		return new ClientboundAddEntityPacket(this, canRotate ? 1 : 0);
+	}
+	*///?}
 
 	@Override
 	public void recreateFromPacket(ClientboundAddEntityPacket packet) {
@@ -222,11 +229,25 @@ public class SeatEntity extends Entity {
 		return shape == null ? super.makeBoundingBox() : shape.move(blockPosition());
 	}
 
+	//? if >=1.20.5 {
 	@Override
 	protected Vec3 getPassengerAttachmentPoint(Entity entity, EntityDimensions dims, float partialTick) {
 		if (shape == null) return super.getPassengerAttachmentPoint(entity, dims, partialTick);
 		return new Vec3(0, (float) (shape.getYsize() * 0.75) + 0.2f, 0);
 	}
+	//?} else {
+	/*@Override
+	public double getPassengersRidingOffset() {
+		if (shape == null) return super.getPassengersRidingOffset();
+		// Same height as the attachment point above: players sit 0.25 lower here (0.35 riding offset instead of 0.6)
+		return shape.getYsize() * 0.75 + 0.2 - 0.25;
+	}
+
+	@Override
+	protected float getEyeHeight(net.minecraft.world.entity.Pose pose, EntityDimensions dims) {
+		return 0.5f;
+	}
+	*///?}
 
 	protected void clampRotation(Entity entity) {
 		entity.setYBodyRot(getYRot());
@@ -250,7 +271,11 @@ public class SeatEntity extends Entity {
 	}
 
 	@Override
+	//? if >=1.20.5 {
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
+	//?} else {
+	/*protected void defineSynchedData() {
+	*///?}
 	}
 
 	@Override

@@ -77,7 +77,7 @@ public class TableItemEntity extends Entity {
 			level.addFreshEntity(entity);
 			entity.playSound(SoundEvents.ITEM_FRAME_ADD_ITEM, 1.0F, 1.0F);
 			level.gameEvent(player, GameEvent.ENTITY_PLACE, at);
-			if (!player.hasInfiniteMaterials()) {
+			if (!player.getAbilities().instabuild) {
 				stack.shrink(1);
 			}
 		}
@@ -88,12 +88,21 @@ public class TableItemEntity extends Entity {
 	/* Data                                                                  */
 	/* --------------------------------------------------------------------- */
 
+	//? if >=1.20.5 {
 	@Override
 	protected void defineSynchedData(SynchedEntityData.Builder builder) {
 		builder.define(DATA_ITEM, ItemStack.EMPTY);
 		builder.define(DATA_YAW, 0.0F);
 		builder.define(DATA_SLIDING, false);
 	}
+	//?} else {
+	/*@Override
+	protected void defineSynchedData() {
+		this.entityData.define(DATA_ITEM, ItemStack.EMPTY);
+		this.entityData.define(DATA_YAW, 0.0F);
+		this.entityData.define(DATA_SLIDING, false);
+	}
+	*///?}
 
 	public ItemStack getItem() {
 		return entityData.get(DATA_ITEM);
@@ -119,7 +128,11 @@ public class TableItemEntity extends Entity {
 	@Override
 	protected void readAdditionalSaveData(CompoundTag tag) {
 		if (tag.contains(TAG_ITEM)) {
+			//? if >=1.20.5 {
 			setItem(ItemStack.parse(registryAccess(), tag.getCompound(TAG_ITEM)).orElse(ItemStack.EMPTY));
+			//?} else {
+			/*setItem(ItemStack.of(tag.getCompound(TAG_ITEM)));
+			*///?}
 		}
 		setYaw(tag.getFloat(TAG_YAW));
 	}
@@ -127,7 +140,11 @@ public class TableItemEntity extends Entity {
 	@Override
 	protected void addAdditionalSaveData(CompoundTag tag) {
 		if (!getItem().isEmpty()) {
+			//? if >=1.20.5 {
 			tag.put(TAG_ITEM, getItem().save(registryAccess()));
+			//?} else {
+			/*tag.put(TAG_ITEM, getItem().save(new CompoundTag()));
+			*///?}
 		}
 		tag.putFloat(TAG_YAW, getYaw());
 	}

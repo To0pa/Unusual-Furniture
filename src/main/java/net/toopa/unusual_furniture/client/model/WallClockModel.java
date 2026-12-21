@@ -53,9 +53,15 @@ public class WallClockModel extends Model {
 	}
 
 	@Override
+	//? if >=1.21 {
 	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int j, int k) {
 		main.render(poseStack, vertexConsumer, i, j, k);
 	}
+	//?} else {
+	/*public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int j, float red, float green, float blue, float alpha) {
+		main.render(poseStack, vertexConsumer, i, j, red, green, blue, alpha);
+	}
+	*///?}
 
 	public ModelPart getMain() {
 		return main;

@@ -18,10 +18,18 @@ public class FrostData extends SavedData {
 	private final LongOpenHashSet positions = new LongOpenHashSet();
 
 	public static FrostData get(ServerLevel level) {
+		//? if >=1.20.5 {
 		return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(FrostData::new, FrostData::load, null), NAME);
+		//?} else {
+		/*return level.getDataStorage().computeIfAbsent(FrostData::load, FrostData::new, NAME);
+		*///?}
 	}
 
+	//? if >=1.20.5 {
 	private static FrostData load(CompoundTag tag, HolderLookup.Provider registries) {
+	//?} else {
+	/*private static FrostData load(CompoundTag tag) {
+	*///?}
 		FrostData data = new FrostData();
 		for (long pos : tag.getLongArray(POSITIONS_KEY)) {
 			data.positions.add(pos);
@@ -30,7 +38,11 @@ public class FrostData extends SavedData {
 	}
 
 	@Override
+	//? if >=1.20.5 {
 	public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+	//?} else {
+	/*public CompoundTag save(CompoundTag tag) {
+	*///?}
 		tag.putLongArray(POSITIONS_KEY, positions.toLongArray());
 		return tag;
 	}

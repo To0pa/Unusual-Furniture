@@ -1,5 +1,6 @@
 package net.toopa.unusual_furniture.common.frost;
 
+import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.longs.LongSets;
@@ -18,9 +19,11 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -65,6 +68,46 @@ public final class Frost {
 		if (!data.isEmpty() && data.remove(pos)) {
 			broadcast(level, new FrostSyncPayload(false, NONE, new long[]{pos.asLong()}));
 		}
+	}
+
+	/**
+	 * Frosts, among these, the blocks open to the sky: those with no full block right on top of them (the top of a
+	 * pile, or under a slab, a fence...) and no roof higher up (any block stopping movement, leaves included).
+	 * Sends one update. Returns how many were frosted.
+	 */
+	public static int placeAll(ServerLevel level, Iterable<BlockPos> positions) {
+		FrostData data = FrostData.get(level);
+		LongArrayList added = new LongArrayList();
+		for (BlockPos pos : positions) {
+			BlockPos above = pos.above();
+			// The highest block stopping movement in this column is this one or the one right above
+			int roofless = level.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()) - 2;
+			if (canFrost(level.getBlockState(pos))
+					&& pos.getY() >= roofless
+					&& !Block.isShapeFullBlock(level.getBlockState(above).getShape(level, above))
+					&& data.add(pos)) {
+				added.add(pos.asLong());
+			}
+		}
+		if (!added.isEmpty()) {
+			broadcast(level, new FrostSyncPayload(false, added.toLongArray(), NONE));
+		}
+		return added.size();
+	}
+
+	/** Removes the frost from these blocks, sending one update. Returns how many had frost. */
+	public static int removeAll(ServerLevel level, Iterable<BlockPos> positions) {
+		FrostData data = FrostData.get(level);
+		LongArrayList removed = new LongArrayList();
+		for (BlockPos pos : positions) {
+			if (data.remove(pos)) {
+				removed.add(pos.asLong());
+			}
+		}
+		if (!removed.isEmpty()) {
+			broadcast(level, new FrostSyncPayload(false, NONE, removed.toLongArray()));
+		}
+		return removed.size();
 	}
 
 	/** Whether this click could scrape frost: an empty main hand on a frosted block. */

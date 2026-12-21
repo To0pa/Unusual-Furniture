@@ -17,7 +17,7 @@ public final class UFParticleTypes {
 	public static final SimpleParticleType FURNITURE_SMOKE =
 			//? fabric {
 			FabricParticleTypes.simple(false);
-			//?} neoforge {
+			//?} else {
 			//new SimpleParticleType(false);
 			//?}
 

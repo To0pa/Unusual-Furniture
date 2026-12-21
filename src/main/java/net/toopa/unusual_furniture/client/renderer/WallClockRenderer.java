@@ -58,7 +58,11 @@ public class WallClockRenderer implements BlockEntityRenderer<WallClockBlockEnti
 		}));
 
 		if (blockEntity.getBlockState().getBlock() instanceof WallClockBlock clockBlock) {
+			//? if >=1.21 {
 			this.model.renderToBuffer(poseStack, bufferSource.getBuffer(RenderType.entityTranslucent(getTexture(clockBlock))), packedLight, packedOverlay);
+			//?} else {
+			/*this.model.renderToBuffer(poseStack, bufferSource.getBuffer(RenderType.entityTranslucent(getTexture(clockBlock))), packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, 1.0F);
+			*///?}
 		}
 		poseStack.popPose();
 	}
