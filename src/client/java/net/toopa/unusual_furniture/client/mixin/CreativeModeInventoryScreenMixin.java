@@ -83,17 +83,17 @@ abstract class CreativeModeInventoryScreenMixin extends EffectRenderingInventory
 	//? <26.1 {
 	@Inject(method = "slotClicked", at = @At("HEAD"), cancellable = true)
 	private void unusual_furniture$toggleGroupOnSlotClick(Slot slot, int slotId, int button, ClickType clickType, CallbackInfo ci) {
+		// Toggling moves the rows: vanilla would go on and pick up whatever is now in the clicked slot
 		if (unusual_furniture$handleGroupSlotClick(slot)) {
-			//? if <1.20.5 {
-			/*// No creative slot lock before 1.20.5: the group icon must not be picked up
 			ci.cancel();
-			*///?}
 		}
 	}
 	//?} else {
-	//@Inject(method = "slotClicked", at = @At("HEAD"))
+	//@Inject(method = "slotClicked", at = @At("HEAD"), cancellable = true)
 	//private void unusual_furniture$toggleGroupOnSlotClick(Slot slot, int slotId, int button, ContainerInput containerInput, CallbackInfo ci) {
-	//	unusual_furniture$handleGroupSlotClick(slot);
+	//	if (unusual_furniture$handleGroupSlotClick(slot)) {
+	//		ci.cancel();
+	//	}
 	//}
 	//?}
 

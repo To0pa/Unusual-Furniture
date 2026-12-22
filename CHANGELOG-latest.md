@@ -1,2 +1,3 @@
 - Properly fixed [#11](https://github.com/To0pa/Unusual-Furniture/issues/11)
 - Frost and tablecloths now draw in the right place on Sable sub-levels
+- Fixed opening or closing a creative tab group sometimes picking up an item
