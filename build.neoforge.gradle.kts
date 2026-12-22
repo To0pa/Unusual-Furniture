@@ -68,6 +68,18 @@ dependencies {
 
 	compileOnly("org.jspecify:jspecify:${sc.properties["deps.jspecify"]}")
 
+	// Tells where Sable's sub-levels are drawn, does nothing when Sable is not installed
+	if (sc.current.version == "1.21.1") {
+		val sableCompanion = "dev.ryanhcode.sable-companion:sable-companion-common-1.21.1"
+		val sableCompanionVersion: String = sc.properties["deps.sable_companion"]
+		jarJar(implementation(sableCompanion) {
+			version {
+				strictly("[$sableCompanionVersion,2)")
+				prefer(sableCompanionVersion)
+			}
+		})
+	}
+
 	// common optimization mods to test
 	if (sc.current.version == "1.21.1") {
 		localRuntime("maven.modrinth:sodium:mc1.21.1-0.8.13-neoforge")

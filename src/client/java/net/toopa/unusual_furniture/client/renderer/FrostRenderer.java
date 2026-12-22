@@ -81,7 +81,7 @@ public final class FrostRenderer {
 		for (LongIterator iterator = positions.iterator(); iterator.hasNext(); ) {
 			long packed = iterator.nextLong();
 			cursor.set(packed);
-			if (cursor.distToCenterSqr(cam) > maxDistanceSqr) {
+			if (SubLevels.toWorld(cursor, Vec3.atCenterOf(cursor)).distanceToSqr(cam) > maxDistanceSqr) {
 				continue;
 			}
 			BlockState state = level.getBlockState(cursor);

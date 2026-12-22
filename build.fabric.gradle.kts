@@ -68,6 +68,11 @@ dependencies {
 
 	modLocalRuntime("com.terraformersmc:modmenu:${sc.properties["deps.modmenu"]}")
 
+	// Tells where Sable's sub-levels are drawn, does nothing when Sable is not installed
+	if (sc.current.version == "1.21.1") {
+		include(modImplementation("dev.ryanhcode.sable-companion:sable-companion-fabric-1.21.1:${sc.properties["deps.sable_companion"]}")!!)
+	}
+
 	// common optimization mods to test
 	if (sc.current.version == "1.21.1") {
 		modLocalRuntime("maven.modrinth:sodium:mc1.21.1-0.8.13-fabric")

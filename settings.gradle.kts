@@ -53,6 +53,7 @@ gradle.lifecycle.beforeProject {
 		strictMaven("https://maven.terraformersmc.com/releases/", "TerraformersMC", "com.terraformersmc")
 		strictMaven("https://maven.gegy.dev", "Gegy", "dev.lambdaurora", "io.github.queerbric")
 		strictMaven("https://repo.sleeping.town", "Sleeping town", "dev.emi")
+		strictMaven("https://maven.ryanhcode.dev/releases", "RyanHCode", "dev.ryanhcode.sable-companion")
 	}
 }
 

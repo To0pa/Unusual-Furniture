@@ -47,9 +47,10 @@ final class FrostEdges {
 		if (shape.isEmpty() || !solid(level, pos, state)) {
 			return;
 		}
+		Vec3 eye = SubLevels.toBlockSpace(pos, cam);
 		for (Direction direction : Direction.Plane.HORIZONTAL) {
 			double top = edgeTop(shape, direction, 0);
-			if (Double.isNaN(top) || cam.y < pos.getY() + top) {
+			if (Double.isNaN(top) || eye.y < pos.getY() + top) {
 				continue;
 			}
 			BlockPos next = pos.relative(direction);
@@ -109,7 +110,7 @@ final class FrostEdges {
 	/** A piece over the whole top of the block at {@code pos}, its frost against the {@code toward} edge. */
 	private static void quad(VertexConsumer consumer, PoseStack poseStack, ClientLevel level, BlockPos pos, float y, Direction toward, int piece, Vec3 cam) {
 		poseStack.pushPose();
-		poseStack.translate(pos.getX() - cam.x, pos.getY() - cam.y, pos.getZ() - cam.z);
+		SubLevels.moveTo(poseStack, pos, Vec3.atLowerCornerOf(pos), cam);
 		PoseStack.Pose pose = poseStack.last();
 		int light = LevelRenderer.getLightColor(level, pos.above());
 		// Corners going around so the quad faces up

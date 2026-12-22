@@ -200,7 +200,9 @@ public final class OverlayRenderer {
 	public void draw(VertexConsumer consumer, PoseStack poseStack, ClientLevel level, BlockPos pos, BlockState state, Mesh mesh, Vec3 cam) {
 		Vec3 offset = state.getOffset(level, pos);
 		poseStack.pushPose();
-		poseStack.translate(pos.getX() - cam.x + offset.x, pos.getY() - cam.y + offset.y, pos.getZ() - cam.z + offset.z);
+		SubLevels.moveTo(poseStack, pos, new Vec3(pos.getX() + offset.x, pos.getY() + offset.y, pos.getZ() + offset.z), cam);
+		// Faces and normals are in the block's own space, so the camera has to be too
+		Vec3 eye = SubLevels.toBlockSpace(pos, cam);
 		PoseStack.Pose pose = poseStack.last();
 		for (OverlayQuad quad : mesh.quads()) {
 			Direction cullFace = quad.cullFace();
@@ -212,9 +214,9 @@ public final class OverlayRenderer {
 			float nz = quad.normal()[2];
 			float[] xyz = quad.xyz();
 			if (quad.backCulled()) {
-				double viewX = pos.getX() - cam.x + offset.x + xyz[0];
-				double viewY = pos.getY() - cam.y + offset.y + xyz[1];
-				double viewZ = pos.getZ() - cam.z + offset.z + xyz[2];
+				double viewX = pos.getX() - eye.x + offset.x + xyz[0];
+				double viewY = pos.getY() - eye.y + offset.y + xyz[1];
+				double viewZ = pos.getZ() - eye.z + offset.z + xyz[2];
 				if (viewX * nx + viewY * ny + viewZ * nz >= 0) {
 					continue;
 				}

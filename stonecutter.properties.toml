@@ -25,6 +25,8 @@ deps.jspecify = "1.0.0"
 ["1.21.1"]
 # List of releases to be marked compatible on Modrinth/Curseforge
 mod.mc_releases = ["1.21.1"]
+# Bundled in the jar; Sable only exists for 1.21.1
+deps.sable_companion = "1.6.0"
 
 [fabric]
 # fabricloader version range in fabric.mod.json

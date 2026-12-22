@@ -103,7 +103,7 @@ public final class ClothRenderer {
 		for (Long2ByteMap.Entry entry : cloths.long2ByteEntrySet()) {
 			long packed = entry.getLongKey();
 			cursor.set(packed);
-			if (cursor.distToCenterSqr(cam) > maxDistanceSqr) {
+			if (SubLevels.toWorld(cursor, Vec3.atCenterOf(cursor)).distanceToSqr(cam) > maxDistanceSqr) {
 				continue;
 			}
 			BlockState state = level.getBlockState(cursor);
