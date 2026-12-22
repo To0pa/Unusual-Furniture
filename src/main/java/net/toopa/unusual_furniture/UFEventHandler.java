@@ -33,36 +33,44 @@ import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 
 public class UFEventHandler {
 
+	private UFEventHandler() {}
+
 	public static InteractionResult onBlockClick(Player player, Level level, InteractionHand hand, BlockHitResult hitResult) {
 		var blockPos = hitResult.getBlockPos();
 		var block = level.getBlockState(blockPos);
 		// Sneaking always scrapes frost, then takes the cloth off; otherwise the block's own right-click comes first
-		if (player.isSecondaryUseActive() && Frost.tryScrape(player, level, hand, hitResult))
+		if (player.isSecondaryUseActive() && Frost.tryScrape(player, level, hand, hitResult)) {
 			return InteractionResult.sidedSuccess(level.isClientSide);
-		if (player.isSecondaryUseActive() && Cloth.tryTakeOff(player, level, hand, hitResult))
+		}
+		if (player.isSecondaryUseActive() && Cloth.tryTakeOff(player, level, hand, hitResult)) {
 			return InteractionResult.sidedSuccess(level.isClientSide);
+		}
 		if (block.is(UFBlockTags.SITTABLE_BLOCKS)) {
-			if (ISittableBlock.sitOn(level, blockPos, player))
+			if (ISittableBlock.sitOn(level, blockPos, player)) {
 				return InteractionResult.CONSUME;
+			}
 		}
 		// A cloth is laid on the block by the item itself, not put down as a table item
 		boolean layingCloth = player.getItemInHand(hand).getItem() instanceof ClothItem && Cloth.canCover(block);
 		if (block.is(UFBlockTags.ALLOWS_PLACING_ITEMS) && !player.isSecondaryUseActive() && !player.isSpectator() && !layingCloth) {
-			if (TableItemEntity.tryPlace(level, player, hand, hitResult))
+			if (TableItemEntity.tryPlace(level, player, hand, hitResult)) {
 				return InteractionResult.sidedSuccess(level.isClientSide);
+			}
 		}
 		if (Frost.canScrape(player, level, hand, blockPos)) {
 			InteractionResult used = useWithoutItem(block, level, player, hand, hitResult);
-			if (used.consumesAction())
+			if (used.consumesAction()) {
 				return used;
+			}
 			Frost.tryScrape(player, level, hand, hitResult);
 			return InteractionResult.sidedSuccess(level.isClientSide);
 		}
 		// Frost comes off first, then the cloth, the same way
 		if (Cloth.canTakeOff(player, level, hand, blockPos)) {
 			InteractionResult used = useWithoutItem(block, level, player, hand, hitResult);
-			if (used.consumesAction())
+			if (used.consumesAction()) {
 				return used;
+			}
 			Cloth.tryTakeOff(player, level, hand, hitResult);
 			return InteractionResult.sidedSuccess(level.isClientSide);
 		}

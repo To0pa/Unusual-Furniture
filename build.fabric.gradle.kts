@@ -24,9 +24,12 @@ val compatibleVersions: List<String> = sc.properties.rawOrNull("mod", "mc_releas
 	?.asList().orEmpty().map { it.toString() }
 
 loom {
+	// Separates client-only code into a dedicated `client` source set
+	splitEnvironmentSourceSets()
 	mods {
 		register(sc.properties["mod.id"]) {
 			sourceSet(sourceSets.main.get())
+			sourceSet(sourceSets.getByName("client"))
 		}
 	}
 	fabricModJsonPath = rootProject.file("src/main/resources/fabric.mod.json") // Useful for interface injection
@@ -95,6 +98,13 @@ java {
 }
 
 tasks {
+	// The client source set has resources of its own
+	withType<ProcessResources>().configureEach {
+		val mixinJava = "JAVA_${requiredJava.majorVersion}"
+		inputs.property("java", mixinJava)
+		filesMatching("*.mixins.json") { expand("java" to mixinJava) }
+	}
+
 	processResources {
 		fun MutableMap<String, String>.register(key: String, property: String) {
 			val value: String = sc.properties[property]
@@ -113,10 +123,6 @@ tasks {
 		}
 
 		filesMatching("fabric.mod.json") { expand(props) }
-
-		val mixinJava = "JAVA_${requiredJava.majorVersion}"
-		inputs.property("java", mixinJava)
-		filesMatching("*.mixins.json") { expand("java" to mixinJava) }
 
 		exclude("META-INF/neoforge.mods.toml", "META-INF/mods.toml", "pack.mcmeta", ".cache/**", "**/.DS_Store")
 	}

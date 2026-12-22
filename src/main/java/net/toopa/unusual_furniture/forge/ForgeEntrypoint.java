@@ -40,8 +40,8 @@ public class ForgeEntrypoint {
 	public ForgeEntrypoint() {
 		IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
 		ForgeCommonAbstraction.EVENT_BUS = modBus;
-		for (var a : ForgeCommonAbstraction.instance().lateActions()) {
-			a.accept(modBus);
+		for (var action : ForgeCommonAbstraction.instance().lateActions()) {
+			action.accept(modBus);
 		}
 		if (FMLEnvironment.dist.isClient()) {
 			UnusualFurnitureClient.initEarly();

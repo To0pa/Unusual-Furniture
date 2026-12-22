@@ -121,12 +121,12 @@ public class CoffeeTableBlock extends TableBlock {
 		}
 
 		List<BlockPos> ordered = new ArrayList<>(group);
-		ordered.sort(Comparator.comparingInt((BlockPos p) -> p.getZ()).thenComparingInt(p -> p.getX()));
+		ordered.sort(Comparator.<BlockPos>comparingInt(BlockPos::getZ).thenComparingInt(BlockPos::getX));
 		Map<BlockPos, CoffeeTableProperty> parts = new HashMap<>();
 		for (BlockPos pos : ordered) {
 			if (parts.containsKey(pos)) continue;
 			List<BlockPos> square = List.of(pos, pos.east(), pos.south(), pos.south().east());
-			if (square.stream().allMatch(p -> group.contains(p) && !parts.containsKey(p))) {
+			if (square.stream().allMatch(corner -> group.contains(corner) && !parts.containsKey(corner))) {
 				for (CoffeeTableProperty part : CoffeeTableProperty.values()) {
 					if (part != CoffeeTableProperty.SINGLE) parts.put(pos.offset(part.x, 0, part.z), part);
 				}

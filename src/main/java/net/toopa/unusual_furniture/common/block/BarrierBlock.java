@@ -43,7 +43,6 @@ public class BarrierBlock extends Block implements SimpleWaterloggedBlock {
 
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext context) {
-
 		return defaultBlockState()
 				.setValue(AXIS, context.getHorizontalDirection().getAxis())
 				.setValue(WATERLOGGED, context.getLevel().getFluidState(context.getClickedPos()).getType() == Fluids.WATER);

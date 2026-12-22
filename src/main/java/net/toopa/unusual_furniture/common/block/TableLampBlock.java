@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Map;
 
 import net.toopa.unusual_furniture.common.block.properties.FloorLampProperty;
-import net.toopa.unusual_furniture.common.item.TableLampBlockItem;
 import net.toopa.unusual_furniture.common.item.TwoStepPlacementBlockItem;
 import org.jspecify.annotations.Nullable;
 
@@ -35,6 +34,9 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+//? if <1.20.5 {
+/*import net.toopa.unusual_furniture.common.backport.LegacyBlockUse;
+*///?}
 
 /** Column lamp (base, pole, shade): switched from the shade, broken together, drops one lamp. */
 public class TableLampBlock extends Block implements IToggleableLamp, ITwoStepPlaceableBlock {
@@ -173,8 +175,8 @@ public class TableLampBlock extends Block implements IToggleableLamp, ITwoStepPl
 
 	//? if <1.20.5 {
 	/*@Override
-	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
-		return net.toopa.unusual_furniture.common.backport.LegacyBlockUse.use(state, level, pos, player, hand, hit, this::useItemOn, this::useWithoutItem);
+	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+		return LegacyBlockUse.use(state, level, pos, player, hand, hit, this::useItemOn, this::useWithoutItem);
 	}
 	*///?}
 

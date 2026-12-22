@@ -46,6 +46,9 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+//? if <1.20.5 {
+/*import net.toopa.unusual_furniture.common.backport.LegacyBlockUse;
+*///?}
 
 public class CurtainBlock extends HorizontalDirectionalBlock implements SimpleWaterloggedBlock, ITwoStepPlaceableBlock {
 
@@ -90,8 +93,8 @@ public class CurtainBlock extends HorizontalDirectionalBlock implements SimpleWa
 
 	//? if <1.20.5 {
 	/*@Override
-	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
-		return net.toopa.unusual_furniture.common.backport.LegacyBlockUse.use(state, level, pos, player, hand, hit, this::useItemOn, this::useWithoutItem);
+	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+		return LegacyBlockUse.use(state, level, pos, player, hand, hit, this::useItemOn, this::useWithoutItem);
 	}
 	*///?}
 
@@ -116,12 +119,12 @@ public class CurtainBlock extends HorizontalDirectionalBlock implements SimpleWa
 		List<BlockPos> group = new ArrayList<>();
 		collectConnectedCurtains(level, pos, state.getValue(FACING), group);
 
-		for (BlockPos p : group) {
-			BlockState s = level.getBlockState(p);
-			if (s.getBlock() instanceof CurtainBlock cBlock) {
-				ModularCurtainProperty newShape = cBlock.computeShape(s, level, p, !currentlyOpen);
-				if (s.getValue(SHAPE) != newShape) {
-					level.setBlock(p, s.setValue(SHAPE, newShape), Block.UPDATE_ALL);
+		for (BlockPos curtainPos : group) {
+			BlockState curtainState = level.getBlockState(curtainPos);
+			if (curtainState.getBlock() instanceof CurtainBlock cBlock) {
+				ModularCurtainProperty newShape = cBlock.computeShape(curtainState, level, curtainPos, !currentlyOpen);
+				if (curtainState.getValue(SHAPE) != newShape) {
+					level.setBlock(curtainPos, curtainState.setValue(SHAPE, newShape), Block.UPDATE_ALL);
 				}
 			}
 		}
@@ -153,12 +156,12 @@ public class CurtainBlock extends HorizontalDirectionalBlock implements SimpleWa
 		List<BlockPos> group = new ArrayList<>();
 		collectConnectedCurtains(level, origin, originState.getValue(FACING), group);
 
-		for (BlockPos p : group) {
-			BlockState oldState = level.getBlockState(p);
+		for (BlockPos curtainPos : group) {
+			BlockState oldState = level.getBlockState(curtainPos);
 			if (oldState.getBlock() instanceof CurtainBlock cBlock) {
-				ModularCurtainProperty newShape = cBlock.computeShape(oldState, level, p);
+				ModularCurtainProperty newShape = cBlock.computeShape(oldState, level, curtainPos);
 				if (oldState.getValue(SHAPE) != newShape) {
-					level.setBlock(p, oldState.setValue(SHAPE, newShape), Block.UPDATE_ALL);
+					level.setBlock(curtainPos, oldState.setValue(SHAPE, newShape), Block.UPDATE_ALL);
 				}
 			}
 		}
@@ -189,13 +192,13 @@ public class CurtainBlock extends HorizontalDirectionalBlock implements SimpleWa
 
 		List<BlockPos> group = new ArrayList<>();
 		collectConnectedCurtains(level, origin, originState.getValue(FACING), group);
-		for (BlockPos p : group) {
-			BlockState oldState = level.getBlockState(p);
+		for (BlockPos curtainPos : group) {
+			BlockState oldState = level.getBlockState(curtainPos);
 			if (oldState.getBlock() instanceof CurtainBlock cBlock) {
-				ModularCurtainProperty newShape = cBlock.computeShape(oldState, level, p);
+				ModularCurtainProperty newShape = cBlock.computeShape(oldState, level, curtainPos);
 				if (oldState.getValue(SHAPE) != newShape) {
 					// Whole group handled here: no neighbour updates needed
-					level.setBlock(p, oldState.setValue(SHAPE, newShape), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+					level.setBlock(curtainPos, oldState.setValue(SHAPE, newShape), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
 				}
 			}
 		}
@@ -279,8 +282,8 @@ public class CurtainBlock extends HorizontalDirectionalBlock implements SimpleWa
 
 	private boolean isSameCurtain(Level level, BlockPos pos, Direction facing) {
 		if (!level.isLoaded(pos)) return false;
-		BlockState s = level.getBlockState(pos);
-		return s.is(UFBlockTags.CURTAIN) && s.getBlock() instanceof CurtainBlock && s.getValue(FACING) == facing;
+		BlockState curtainState = level.getBlockState(pos);
+		return curtainState.is(UFBlockTags.CURTAIN) && curtainState.getBlock() instanceof CurtainBlock && curtainState.getValue(FACING) == facing;
 	}
 
 	public ModularCurtainProperty computeShape(BlockState state, Level level, BlockPos pos) {
@@ -299,32 +302,40 @@ public class CurtainBlock extends HorizontalDirectionalBlock implements SimpleWa
 
 		boolean isOpen = forceOpenState != null ? forceOpenState : state.getValue(SHAPE).isOpen();
 
-		if (!connectedAbove && !connectedBelow && !connectedLeft && !connectedRight)
+		if (!connectedAbove && !connectedBelow && !connectedLeft && !connectedRight) {
 			return isOpen ? ModularCurtainProperty.TOP_OPEN : ModularCurtainProperty.SINGLE_CLOSED;
-		if (connectedAbove && connectedBelow && !connectedLeft && !connectedRight)
+		}
+		if (connectedAbove && connectedBelow && !connectedLeft && !connectedRight) {
 			return isOpen ? ModularCurtainProperty.MIDDLE_OPEN : ModularCurtainProperty.MIDDLE_CLOSED;
+		}
 
 		if (!connectedAbove && connectedBelow) {
-			if (connectedLeft && !connectedRight)
+			if (connectedLeft && !connectedRight) {
 				return isOpen ? ModularCurtainProperty.LEFT_TOP_OPEN : ModularCurtainProperty.TOP_CLOSED;
-			if (!connectedLeft && connectedRight)
+			}
+			if (!connectedLeft && connectedRight) {
 				return isOpen ? ModularCurtainProperty.RIGHT_TOP_OPEN : ModularCurtainProperty.TOP_CLOSED;
+			}
 			return isOpen ? ModularCurtainProperty.TOP_OPEN : ModularCurtainProperty.TOP_CLOSED;
 		}
 
 		if (connectedAbove && !connectedBelow) {
-			if (connectedLeft && !connectedRight)
+			if (connectedLeft && !connectedRight) {
 				return isOpen ? ModularCurtainProperty.LEFT_BOTTOM_OPEN : ModularCurtainProperty.BOTTOM_CLOSED;
-			if (!connectedLeft && connectedRight)
+			}
+			if (!connectedLeft && connectedRight) {
 				return isOpen ? ModularCurtainProperty.RIGHT_BOTTOM_OPEN : ModularCurtainProperty.BOTTOM_CLOSED;
+			}
 			return isOpen ? ModularCurtainProperty.MIDDLE_OPEN : ModularCurtainProperty.BOTTOM_CLOSED;
 		}
 
 		if (connectedAbove) {
-			if (connectedLeft && !connectedRight)
+			if (connectedLeft && !connectedRight) {
 				return isOpen ? ModularCurtainProperty.LEFT_MIDDLE_OPEN : ModularCurtainProperty.MIDDLE_CLOSED;
-			if (!connectedLeft)
+			}
+			if (!connectedLeft) {
 				return isOpen ? ModularCurtainProperty.RIGHT_MIDDLE_OPEN : ModularCurtainProperty.MIDDLE_CLOSED;
+			}
 			return isOpen ? ModularCurtainProperty.MIDDLE_OPEN : ModularCurtainProperty.MIDDLE_CLOSED;
 		}
 
@@ -389,7 +400,7 @@ public class CurtainBlock extends HorizontalDirectionalBlock implements SimpleWa
 	//? if >=1.20.5 {
 	public boolean isPathfindable(BlockState state, PathComputationType type) {return false;}
 	//?} else {
-	/*public boolean isPathfindable(BlockState state, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos, PathComputationType type) {return false;}
+	/*public boolean isPathfindable(BlockState state, BlockGetter level, BlockPos pos, PathComputationType type) {return false;}
 	*///?}
 
 	@Override

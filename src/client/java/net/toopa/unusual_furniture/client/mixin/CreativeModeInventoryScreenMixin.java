@@ -1,4 +1,4 @@
-package net.toopa.unusual_furniture.mixin;
+package net.toopa.unusual_furniture.client.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
@@ -6,7 +6,7 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.toopa.unusual_furniture.client.UFCreativeCategoryTabs;
 import net.toopa.unusual_furniture.client.UFCreativeTabGrouping;
 import net.toopa.unusual_furniture.client.UFGuiSprites;
-import net.toopa.unusual_furniture.common.UnusualFurniture;
+import net.toopa.unusual_furniture.UnusualFurniture;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -42,7 +42,7 @@ import java.util.function.Consumer;
 
 @Mixin(CreativeModeInventoryScreen.class)
 //? <26.1 {
-public abstract class CreativeModeInventoryScreenMixin extends EffectRenderingInventoryScreen<CreativeModeInventoryScreen.ItemPickerMenu> {
+abstract class CreativeModeInventoryScreenMixin extends EffectRenderingInventoryScreen<CreativeModeInventoryScreen.ItemPickerMenu> {
 //?} else {
 //public abstract class CreativeModeInventoryScreenMixin extends AbstractContainerScreen<CreativeModeInventoryScreen.ItemPickerMenu> {
 //?}
@@ -269,9 +269,7 @@ public abstract class CreativeModeInventoryScreenMixin extends EffectRenderingIn
 		ItemStack stack = slot.getItem();
 		Optional<String> groupKey = UFCreativeTabGrouping.groupKeyFor(stack);
 		if (groupKey.isPresent()) {
-			return Optional.of(UFCreativeTabGrouping.isExpanded(groupKey.get())
-					? UNUSUAL_FURNITURE$OPEN_SLOT_SPRITE
-					: UNUSUAL_FURNITURE$CLOSED_SLOT_SPRITE);
+			return Optional.of(UFCreativeTabGrouping.isExpanded(groupKey.get()) ? UNUSUAL_FURNITURE$OPEN_SLOT_SPRITE : UNUSUAL_FURNITURE$CLOSED_SLOT_SPRITE);
 		}
 		return UFCreativeTabGrouping.isGroupMember(stack) ? Optional.of(UNUSUAL_FURNITURE$CLOSED_SLOT_SPRITE) : Optional.empty();
 	}
@@ -279,9 +277,7 @@ public abstract class CreativeModeInventoryScreenMixin extends EffectRenderingIn
 	@Unique
 	private Optional<ResourceLocation> unusual_furniture$badgeFor(Slot slot) {
 		return UFCreativeTabGrouping.groupKeyFor(slot.getItem())
-				.map(groupKey -> UFCreativeTabGrouping.isExpanded(groupKey)
-						? UNUSUAL_FURNITURE$COLLAPSE_SPRITE
-						: UNUSUAL_FURNITURE$EXPAND_SPRITE);
+				.map(groupKey -> UFCreativeTabGrouping.isExpanded(groupKey) ? UNUSUAL_FURNITURE$COLLAPSE_SPRITE : UNUSUAL_FURNITURE$EXPAND_SPRITE);
 	}
 
 	@Unique

@@ -36,6 +36,10 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+//? if <1.20.5 {
+/*import net.minecraft.world.InteractionHand;
+import net.toopa.unusual_furniture.common.backport.LegacyBlockUse;
+*///?}
 
 public class ManholeBlock extends HorizontalDirectionalBlock implements SimpleWaterloggedBlock {
 
@@ -97,7 +101,7 @@ public class ManholeBlock extends HorizontalDirectionalBlock implements SimpleWa
 	//? if >=1.20.5 {
 	public boolean isPathfindable(BlockState state, PathComputationType pathComputationType) {
 	//?} else {
-	/*public boolean isPathfindable(BlockState state, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos, PathComputationType pathComputationType) {
+	/*public boolean isPathfindable(BlockState state, BlockGetter level, BlockPos pos, PathComputationType pathComputationType) {
 	*///?}
 		return switch (pathComputationType) {
 			case LAND, AIR -> state.getValue(OPEN);
@@ -125,8 +129,8 @@ public class ManholeBlock extends HorizontalDirectionalBlock implements SimpleWa
 
 	//? if <1.20.5 {
 	/*@Override
-	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
-		return net.toopa.unusual_furniture.common.backport.LegacyBlockUse.use(state, level, pos, player, hand, hit, null, this::useWithoutItem);
+	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+		return LegacyBlockUse.use(state, level, pos, player, hand, hit, null, this::useWithoutItem);
 	}
 	*///?}
 
@@ -170,14 +174,14 @@ public class ManholeBlock extends HorizontalDirectionalBlock implements SimpleWa
 	@Override
 	public void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston) {
 		if (!level.isClientSide) {
-			boolean bl = level.hasNeighborSignal(pos);
-			if (bl != state.getValue(POWERED)) {
-				if (state.getValue(OPEN) != bl) {
-					state = state.setValue(OPEN, bl);
-					this.playSound(null, level, pos, bl);
+			boolean powered = level.hasNeighborSignal(pos);
+			if (powered != state.getValue(POWERED)) {
+				if (state.getValue(OPEN) != powered) {
+					state = state.setValue(OPEN, powered);
+					this.playSound(null, level, pos, powered);
 				}
 
-				level.setBlock(pos, state.setValue(POWERED, bl), 2);
+				level.setBlock(pos, state.setValue(POWERED, powered), 2);
 				if (state.getValue(WATERLOGGED)) {
 					level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
 				}

@@ -91,14 +91,38 @@ public final class UFCreativeTabGrouping {
 		if (entry instanceof TabEntry.Single single) {
 			items.add(new ItemStack(single.item()));
 		} else if (entry instanceof TabEntry.Group group) {
-			appendGroup(group.group(), group.subFolders(), items);
+			if (group.subFolders()) {
+				appendNestedGroup(group.group(), items);
+			} else {
+				appendFlatGroup(group.group(), items);
+			}
 		}
 	}
 
-	private static void appendGroup(RegistryGroup<Item> group, boolean subFolders, List<ItemStack> items) {
+	/** A folder with the group's own items first, then each sub group as a folder of its own (one level deep). */
+	private static void appendNestedGroup(RegistryGroup<Item> group, List<ItemStack> items) {
+		if (appendFolder(group, items)) {
+			group.entries().keySet().forEach(item -> addMember(item, items));
+			group.children().forEach(child -> appendFlatGroup(child, items));
+		}
+	}
+
+	/** A folder listing its sub groups' items directly, instead of showing them as folders of their own. */
+	private static void appendFlatGroup(RegistryGroup<Item> group, List<ItemStack> items) {
+		if (appendFolder(group, items)) {
+			group.flatten().keySet().forEach(item -> addMember(item, items));
+		}
+	}
+
+	/**
+	 * Adds the icon that opens and closes the group, unless the group has no items.
+	 *
+	 * @return whether the group is open, so its members follow the icon
+	 */
+	private static boolean appendFolder(RegistryGroup<Item> group, List<ItemStack> items) {
 		Optional<Item> iconItem = group.flatten().keySet().stream().findFirst();
 		if (iconItem.isEmpty()) {
-			return;
+			return false;
 		}
 		String groupKey = group.key().orElseGet(() -> BuiltInRegistries.ITEM.getKey(iconItem.get()).getPath());
 		ItemStack icon = new ItemStack(iconItem.get());
@@ -107,17 +131,7 @@ public final class UFCreativeTabGrouping {
 		//?}
 		groupKeyByIcon.put(icon, groupKey);
 		items.add(icon);
-		if (!isExpanded(groupKey)) {
-			return;
-		}
-		if (subFolders) {
-			// Own items first, then each sub group as a folder of its own (one level deep)
-			group.entries().keySet().forEach(item -> addMember(item, items));
-			group.children().forEach(child -> appendGroup(child, false, items));
-		} else {
-			// Sub groups are not shown as folders of their own: their items are listed directly in this one
-			group.flatten().keySet().forEach(item -> addMember(item, items));
-		}
+		return isExpanded(groupKey);
 	}
 
 	private static void addMember(Item item, List<ItemStack> items) {

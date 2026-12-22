@@ -1,5 +1,6 @@
 package net.toopa.unusual_furniture.common.item;
 
+import java.util.OptionalDouble;
 import java.util.List;
 
 import net.toopa.unusual_furniture.common.entity.PlushEntity;
@@ -38,10 +39,11 @@ public class PlushItem extends Item {
 		Level level = context.getLevel();
 		// On top of the clicked block, or in front of the clicked side
 		BlockPos column = face == Direction.UP ? context.getClickedPos() : context.getClickedPos().relative(face);
-		Double surface = PlushEntity.findSurface(level, column);
-		if (surface == null) {
+		OptionalDouble found = PlushEntity.findSurface(level, column);
+		if (found.isEmpty()) {
 			return InteractionResult.FAIL;
 		}
+		double surface = found.getAsDouble();
 
 		double x = column.getX() + 0.5;
 		double z = column.getZ() + 0.5;

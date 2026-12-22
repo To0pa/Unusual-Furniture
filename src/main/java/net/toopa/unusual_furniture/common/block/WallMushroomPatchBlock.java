@@ -81,7 +81,7 @@ public class WallMushroomPatchBlock extends AbstractWallBagBlock {
 	//? if >=1.20.5 {
 	public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
 	//?} else {
-	/*public ItemStack getCloneItemStack(net.minecraft.world.level.BlockGetter level, BlockPos pos, BlockState state) {
+	/*public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
 	*///?}
 		return new ItemStack(UFObjects.MUSHROOM_PATCH);
 	}

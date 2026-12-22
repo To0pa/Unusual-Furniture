@@ -1,4 +1,4 @@
-package net.toopa.unusual_furniture.mixin;
+package net.toopa.unusual_furniture.client.mixin;
 
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 
@@ -11,7 +11,7 @@ import net.minecraft.world.entity.player.Inventory;
 
 /** Scrolling while placing adjusts the placement instead of the hotbar slot. */
 @Mixin(MouseHandler.class)
-public abstract class MouseHandlerMixin {
+abstract class MouseHandlerMixin {
 
 	@WrapWithCondition(method = "onScroll", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Inventory;swapPaint(D)V"))
 	private boolean unusual_furniture$scrollWhilePlacing(Inventory inventory, double direction) {

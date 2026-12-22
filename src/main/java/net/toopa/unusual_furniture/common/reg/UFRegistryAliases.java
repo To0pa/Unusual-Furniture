@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 import net.toopa.unusual_furniture.CommonAbstraction;
-import net.toopa.unusual_furniture.common.UnusualFurniture;
+import net.toopa.unusual_furniture.UnusualFurniture;
 
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;

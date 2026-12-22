@@ -8,7 +8,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 
-import net.toopa.unusual_furniture.common.UnusualFurniture;
+import net.toopa.unusual_furniture.UnusualFurniture;
 import net.toopa.unusual_furniture.common.reg.UFObjects;
 
 import net.minecraft.core.HolderLookup;

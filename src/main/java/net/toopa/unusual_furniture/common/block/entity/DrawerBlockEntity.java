@@ -19,6 +19,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.entity.ContainerOpenersCounter;
 import net.minecraft.world.level.block.state.BlockState;
+//? if <1.20.5 {
+/*import net.minecraft.world.Container;
+*///?}
 
 public class DrawerBlockEntity extends BaseContainerBlockEntity {
 
@@ -154,7 +157,7 @@ public class DrawerBlockEntity extends BaseContainerBlockEntity {
 
 	@Override
 	public boolean stillValid(Player player) {
-		return net.minecraft.world.Container.stillValidBlockEntity(this, player);
+		return Container.stillValidBlockEntity(this, player);
 	}
 
 	@Override

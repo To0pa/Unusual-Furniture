@@ -98,7 +98,7 @@ public class WaterPlantsBlock extends AbstractBagBlock {
 	//? if >=1.20.5 {
 	public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
 	//?} else {
-	/*public ItemStack getCloneItemStack(net.minecraft.world.level.BlockGetter level, BlockPos pos, BlockState state) {
+	/*public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
 	*///?}
 		return new ItemStack(UFObjects.WATER_PLANTS);
 	}

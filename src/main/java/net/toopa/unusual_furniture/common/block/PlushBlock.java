@@ -1,5 +1,6 @@
 package net.toopa.unusual_furniture.common.block;
 
+import java.util.OptionalDouble;
 import java.util.Map;
 
 import com.mojang.serialization.MapCodec;
@@ -30,6 +31,10 @@ import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+//? if <1.20.5 {
+/*import net.minecraft.world.InteractionHand;
+import net.toopa.unusual_furniture.common.backport.LegacyBlockUse;
+*///?}
 
 /**
  * Legacy plush block. Plushes are entities now ({@link PlushEntity}): the block stays registered so that
@@ -77,8 +82,8 @@ public class PlushBlock extends HorizontalDirectionalBlock {
 
 	//? if <1.20.5 {
 	/*@Override
-	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
-		return net.toopa.unusual_furniture.common.backport.LegacyBlockUse.use(state, level, pos, player, hand, hit, null, this::useWithoutItem);
+	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+		return LegacyBlockUse.use(state, level, pos, player, hand, hit, null, this::useWithoutItem);
 	}
 	*///?}
 
@@ -140,8 +145,8 @@ public class PlushBlock extends HorizontalDirectionalBlock {
 		level.removeBlock(pos, false);
 
 		// Rest on what was under the block, so the plush does not float above slabs and the like
-		Double surface = PlushEntity.findSurface(level, pos);
-		double y = surface != null && surface > pos.getY() - 1 ? surface : pos.getY();
+		OptionalDouble surface = PlushEntity.findSurface(level, pos);
+		double y = surface.isPresent() && surface.getAsDouble() > pos.getY() - 1 ? surface.getAsDouble() : pos.getY();
 		PlushEntity plush = new PlushEntity(level, pos.getX() + 0.5, y, pos.getZ() + 0.5, stack, rotation);
 		level.addFreshEntity(plush);
 	}
@@ -159,7 +164,7 @@ public class PlushBlock extends HorizontalDirectionalBlock {
 	//? if >=1.20.5 {
 	public boolean isPathfindable(BlockState state, PathComputationType pathComputationType) {
 	//?} else {
-	/*public boolean isPathfindable(BlockState state, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos, PathComputationType pathComputationType) {
+	/*public boolean isPathfindable(BlockState state, BlockGetter level, BlockPos pos, PathComputationType pathComputationType) {
 	*///?}
 		return false;
 	}

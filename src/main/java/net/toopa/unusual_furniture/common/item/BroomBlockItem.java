@@ -1,5 +1,6 @@
 package net.toopa.unusual_furniture.common.item;
 
+import java.util.Optional;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -48,8 +49,9 @@ public class BroomBlockItem extends TwoStepPlacementBlockItem {
 
 	@Override
 	public void onScroll(ServerPlayer player, ItemStack stack, int direction) {
-		BlockPos origin = getPendingPos(stack);
-		if (origin == null || direction == 0) return;
+		Optional<BlockPos> pending = getPendingPos(stack);
+		if (pending.isEmpty() || direction == 0) return;
+		BlockPos origin = pending.get();
 
 		Level level = player.level();
 		BlockState state = level.getBlockState(origin);

@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 @Mixin(BushBlock.class)
-public class BushBlockMixin {
+class BushBlockMixin {
 
 	@ModifyReturnValue(
 			method = "mayPlaceOn",

@@ -1,4 +1,4 @@
-package net.toopa.unusual_furniture.mixin;
+package net.toopa.unusual_furniture.client.mixin;
 
 import net.toopa.unusual_furniture.client.renderer.FrostRenderer;
 import net.toopa.unusual_furniture.client.renderer.ClothRenderer;
@@ -19,7 +19,7 @@ import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.LightTexture;
 
 @Mixin(LevelRenderer.class)
-public class LevelRendererMixin {
+class LevelRendererMixin {
 
 	/** Right after the block breaking overlay, which frost is drawn like. */
 	//? if >=1.21 {

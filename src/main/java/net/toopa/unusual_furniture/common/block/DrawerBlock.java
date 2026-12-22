@@ -31,6 +31,10 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
+//? if <1.20.5 {
+/*import net.minecraft.world.InteractionHand;
+import net.toopa.unusual_furniture.common.backport.LegacyBlockUse;
+*///?}
 
 public class DrawerBlock extends BaseEntityBlock {
 
@@ -84,8 +88,8 @@ public class DrawerBlock extends BaseEntityBlock {
 
 	//? if <1.20.5 {
 	/*@Override
-	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
-		return net.toopa.unusual_furniture.common.backport.LegacyBlockUse.use(state, level, pos, player, hand, hit, null, this::useWithoutItem);
+	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+		return LegacyBlockUse.use(state, level, pos, player, hand, hit, null, this::useWithoutItem);
 	}
 	*///?}
 
@@ -97,8 +101,8 @@ public class DrawerBlock extends BaseEntityBlock {
 			return InteractionResult.SUCCESS;
 		}
 
-		BlockEntity be = level.getBlockEntity(pos);
-		if (be instanceof DrawerBlockEntity drawer) {
+		BlockEntity blockEntity = level.getBlockEntity(pos);
+		if (blockEntity instanceof DrawerBlockEntity drawer) {
 			player.openMenu(drawer);
 		}
 		return InteractionResult.CONSUME;
@@ -107,8 +111,8 @@ public class DrawerBlock extends BaseEntityBlock {
 	@Override
 	public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
 		if (!state.is(newState.getBlock())) {
-			BlockEntity be = level.getBlockEntity(pos);
-			if (be instanceof DrawerBlockEntity drawer) {
+			BlockEntity blockEntity = level.getBlockEntity(pos);
+			if (blockEntity instanceof DrawerBlockEntity drawer) {
 				Containers.dropContents(level, pos, drawer);
 				level.updateNeighbourForOutputSignal(pos, this);
 			}
@@ -126,9 +130,7 @@ public class DrawerBlock extends BaseEntityBlock {
 	@Override
 	@Nullable
 	public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-		return level.isClientSide
-				? createTickerHelper(type, UFBlockEntityTypes.DRAWER_BLOCK_ENTITY, DrawerBlockEntity::drawerAnimateTick)
-				: null;
+		return level.isClientSide ? createTickerHelper(type, UFBlockEntityTypes.DRAWER_BLOCK_ENTITY, DrawerBlockEntity::drawerAnimateTick) : null;
 	}
 
 	@Override

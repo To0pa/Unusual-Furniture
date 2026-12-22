@@ -1,7 +1,7 @@
 package net.toopa.unusual_furniture.common.frost;
 
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
-import net.toopa.unusual_furniture.common.UnusualFurniture;
+import net.toopa.unusual_furniture.UnusualFurniture;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;

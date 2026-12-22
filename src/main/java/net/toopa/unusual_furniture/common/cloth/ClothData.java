@@ -2,7 +2,7 @@ package net.toopa.unusual_furniture.common.cloth;
 
 import it.unimi.dsi.fastutil.longs.Long2ByteMap;
 import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
-import net.toopa.unusual_furniture.common.UnusualFurniture;
+import net.toopa.unusual_furniture.UnusualFurniture;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;

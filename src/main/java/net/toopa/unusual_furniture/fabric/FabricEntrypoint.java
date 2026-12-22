@@ -3,8 +3,6 @@ package net.toopa.unusual_furniture.fabric;
 //? fabric {
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 
-import net.minecraft.world.item.CreativeModeTab;
-
 import net.minecraft.world.item.CreativeModeTabs;
 
 import net.toopa.unusual_furniture.UFEventHandler;

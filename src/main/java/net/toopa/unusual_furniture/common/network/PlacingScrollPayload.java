@@ -1,6 +1,6 @@
 package net.toopa.unusual_furniture.common.network;
 
-import net.toopa.unusual_furniture.common.UnusualFurniture;
+import net.toopa.unusual_furniture.UnusualFurniture;
 import net.toopa.unusual_furniture.common.item.TwoStepPlacementBlockItem;
 
 import net.minecraft.network.RegistryFriendlyByteBuf;

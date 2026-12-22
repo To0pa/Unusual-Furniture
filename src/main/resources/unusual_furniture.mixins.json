@@ -12,10 +12,5 @@
     "BushBlockMixin",
     "PlayerListMixin",
     "ServerLevelMixin"
-  ],
-  "client": [
-    "CreativeModeInventoryScreenMixin",
-    "LevelRendererMixin",
-    "MouseHandlerMixin"
   ]
 }

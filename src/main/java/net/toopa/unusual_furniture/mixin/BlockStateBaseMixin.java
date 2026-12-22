@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.phys.Vec3;
 
 @Mixin(BlockBehaviour.BlockStateBase.class)
-public abstract class BlockStateBaseMixin {
+abstract class BlockStateBaseMixin {
 
 	@ModifyReturnValue(method = "getOffset", at = @At("RETURN"))
 	private Vec3 unusual_furniture$adjustOffset(

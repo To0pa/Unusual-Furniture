@@ -1,5 +1,7 @@
 package net.toopa.unusual_furniture.common.frost;
 
+import java.util.Locale;
+
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -38,19 +40,19 @@ public final class FrostCommand {
 				.then(Commands.literal("frost")
 						.then(Commands.literal("add")
 								.then(Commands.argument("from", BlockPosArgument.blockPos())
-										.executes(context -> run(context, true, false))
+										.executes(context -> run(context, Action.ADD, "from"))
 										.then(Commands.argument("to", BlockPosArgument.blockPos())
-												.executes(context -> run(context, true, true)))))
+												.executes(context -> run(context, Action.ADD, "to")))))
 						.then(Commands.literal("remove")
 								.then(Commands.argument("from", BlockPosArgument.blockPos())
-										.executes(context -> run(context, false, false))
+										.executes(context -> run(context, Action.REMOVE, "from"))
 										.then(Commands.argument("to", BlockPosArgument.blockPos())
-												.executes(context -> run(context, false, true)))))));
+												.executes(context -> run(context, Action.REMOVE, "to")))))));
 	}
 
-	private static int run(CommandContext<CommandSourceStack> context, boolean add, boolean area) throws CommandSyntaxException {
+	private static int run(CommandContext<CommandSourceStack> context, Action action, String endArgument) throws CommandSyntaxException {
 		BlockPos from = BlockPosArgument.getLoadedBlockPos(context, "from");
-		BlockPos to = area ? BlockPosArgument.getLoadedBlockPos(context, "to") : from;
+		BlockPos to = BlockPosArgument.getLoadedBlockPos(context, endArgument);
 		BoundingBox box = BoundingBox.fromCorners(from, to);
 		long size = (long) box.getXSpan() * box.getYSpan() * box.getZSpan();
 		if (size > MAX_BLOCKS) {
@@ -59,12 +61,20 @@ public final class FrostCommand {
 
 		ServerLevel level = context.getSource().getLevel();
 		Iterable<BlockPos> positions = BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ());
-		int count = add ? Frost.placeAll(level, positions) : Frost.removeAll(level, positions);
+		int count = switch (action) {
+			case ADD -> Frost.placeAll(level, positions);
+			case REMOVE -> Frost.removeAll(level, positions);
+		};
 		if (count == 0) {
-			throw (add ? ADD_FAILED : REMOVE_FAILED).create();
+			throw (action == Action.ADD ? ADD_FAILED : REMOVE_FAILED).create();
 		}
-		String key = "commands.unusual_furniture.frost." + (add ? "add" : "remove") + ".success";
+		String key = "commands.unusual_furniture.frost." + action.name().toLowerCase(Locale.ROOT) + ".success";
 		context.getSource().sendSuccess(() -> Component.translatable(key, count), true);
 		return count;
+	}
+
+	private enum Action {
+		ADD,
+		REMOVE
 	}
 }

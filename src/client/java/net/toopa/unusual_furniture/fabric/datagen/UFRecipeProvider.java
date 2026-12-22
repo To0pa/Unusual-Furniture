@@ -29,7 +29,7 @@ import net.minecraft.world.item.Items;
 
 import net.minecraft.world.item.crafting.Ingredient;
 
-import net.toopa.unusual_furniture.common.UnusualFurniture;
+import net.toopa.unusual_furniture.UnusualFurniture;
 import net.toopa.unusual_furniture.common.reg.UFItemTags;
 import net.toopa.unusual_furniture.common.reg.UFObjects;
 import net.toopa.unusual_furniture.common.util.DyeSet;
@@ -68,10 +68,9 @@ public class UFRecipeProvider extends FabricRecipeProvider {
 
 		// The legacy tables have no recipe
 		UFObjects.WOODEN_TABLE_BLOCKS.forEachEntry((block, reLo) -> {
-			WoodSet woodSet = UFObjects.getWoodSet(block);
-			if (woodSet == null) throw new AssertionError("WoodSet is null");
+			WoodSet woodSet = UFObjects.getWoodSet(block).orElseThrow(() -> new AssertionError("WoodSet is null"));
 			var plankSlab = BlockFamilies.getAllFamilies()
-					.filter(f -> f.getBaseBlock() == woodSet.plank())
+					.filter(family -> family.getBaseBlock() == woodSet.plank())
 					.findFirst()
 					.orElseThrow()
 					.get(BlockFamily.Variant.SLAB);
@@ -97,10 +96,9 @@ public class UFRecipeProvider extends FabricRecipeProvider {
 				.save(exporter);
 
 		UFObjects.CHAIR_BLOCKS.forEachEntry((block, reLo) -> {
-			WoodSet woodSet = UFObjects.getWoodSet(block);
-			if (woodSet == null) throw new AssertionError("WoodSet is null");
+			WoodSet woodSet = UFObjects.getWoodSet(block).orElseThrow(() -> new AssertionError("WoodSet is null"));
 			var plankSlab = BlockFamilies.getAllFamilies()
-					.filter(f -> f.getBaseBlock() == woodSet.plank())
+					.filter(family -> family.getBaseBlock() == woodSet.plank())
 					.findFirst()
 					.orElseThrow()
 					.get(BlockFamily.Variant.SLAB);
@@ -116,10 +114,9 @@ public class UFRecipeProvider extends FabricRecipeProvider {
 		});
 
 		UFObjects.STOOL_BLOCKS.forEachEntry((block, reLo) -> {
-			WoodSet woodSet = UFObjects.getWoodSet(block);
-			if (woodSet == null) throw new AssertionError("WoodSet is null");
+			WoodSet woodSet = UFObjects.getWoodSet(block).orElseThrow(() -> new AssertionError("WoodSet is null"));
 			var plankSlab = BlockFamilies.getAllFamilies()
-					.filter(f -> f.getBaseBlock() == woodSet.plank())
+					.filter(family -> family.getBaseBlock() == woodSet.plank())
 					.findFirst()
 					.orElseThrow()
 					.get(BlockFamily.Variant.SLAB);
@@ -134,10 +131,8 @@ public class UFRecipeProvider extends FabricRecipeProvider {
 		});
 
 		UFObjects.SOFA_BLOCKS.forEachEntry((block, reLo) -> {
-			DyeSet dyeSet = UFObjects.getDyeSet(block);
-			if (dyeSet == null) throw new AssertionError("DyeSet is null");
-			WoodSet woodSet = UFObjects.getWoodSet(block);
-			if (woodSet == null) throw new AssertionError("WoodSet is null");
+			DyeSet dyeSet = UFObjects.getDyeSet(block).orElseThrow(() -> new AssertionError("DyeSet is null"));
+			WoodSet woodSet = UFObjects.getWoodSet(block).orElseThrow(() -> new AssertionError("WoodSet is null"));
 			var wool = dyeSet.base();
 			var planks = woodSet.plank();
 			ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, block)
@@ -152,8 +147,7 @@ public class UFRecipeProvider extends FabricRecipeProvider {
 		});
 
 		UFObjects.WOODEN_CEILING_LAMP_BLOCKS.forEachEntry((block, reLo) -> {
-			WoodSet woodSet = UFObjects.getWoodSet(block);
-			if (woodSet == null) throw new AssertionError("WoodSet is null");
+			WoodSet woodSet = UFObjects.getWoodSet(block).orElseThrow(() -> new AssertionError("WoodSet is null"));
 			var planks = woodSet.plank();
 			ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, block)
 					.pattern(" a ")
@@ -185,10 +179,9 @@ public class UFRecipeProvider extends FabricRecipeProvider {
 						.save(exporter, UnusualFurniture.id(getConversionRecipeName(waxed, Items.HONEYCOMB)).toString()));
 
 		UFObjects.DRAWER_BLOCKS.forEachEntry((block, reLo) -> {
-			WoodSet woodSet = UFObjects.getWoodSet(block);
-			if (woodSet == null) throw new AssertionError("WoodSet is null");
+			WoodSet woodSet = UFObjects.getWoodSet(block).orElseThrow(() -> new AssertionError("WoodSet is null"));
 			var plankSlab = BlockFamilies.getAllFamilies()
-					.filter(f -> f.getBaseBlock() == woodSet.plank())
+					.filter(family -> family.getBaseBlock() == woodSet.plank())
 					.findFirst()
 					.orElseThrow()
 					.get(BlockFamily.Variant.SLAB);
@@ -204,8 +197,7 @@ public class UFRecipeProvider extends FabricRecipeProvider {
 		});
 
 		UFObjects.BENCH_BLOCKS.forEachEntry((block, reLo) -> {
-			WoodSet woodSet = UFObjects.getWoodSet(block);
-			if (woodSet == null) throw new AssertionError("WoodSet is null");
+			WoodSet woodSet = UFObjects.getWoodSet(block).orElseThrow(() -> new AssertionError("WoodSet is null"));
 			ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, block)
 					.pattern("a  ")
 					.pattern("aba")
@@ -218,8 +210,7 @@ public class UFRecipeProvider extends FabricRecipeProvider {
 		});
 
 		UFObjects.CURTAIN_BLOCKS.forEachEntry((block, reLo) -> {
-			DyeSet dyeSet = UFObjects.getDyeSet(block);
-			if (dyeSet == null) throw new AssertionError("DyeSet is null");
+			DyeSet dyeSet = UFObjects.getDyeSet(block).orElseThrow(() -> new AssertionError("DyeSet is null"));
 			var wool = dyeSet.base();
 			ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, block)
 					.pattern("a")
@@ -232,10 +223,9 @@ public class UFRecipeProvider extends FabricRecipeProvider {
 		});
 
 		UFObjects.SHELF_BLOCKS.forEachEntry((block, reLo) -> {
-			WoodSet woodSet = UFObjects.getWoodSet(block);
-			if (woodSet == null) throw new AssertionError("WoodSet is null");
+			WoodSet woodSet = UFObjects.getWoodSet(block).orElseThrow(() -> new AssertionError("WoodSet is null"));
 			var plankSlab = BlockFamilies.getAllFamilies()
-					.filter(f -> f.getBaseBlock() == woodSet.plank())
+					.filter(family -> family.getBaseBlock() == woodSet.plank())
 					.findFirst()
 					.orElseThrow()
 					.get(BlockFamily.Variant.SLAB);
@@ -387,10 +377,9 @@ public class UFRecipeProvider extends FabricRecipeProvider {
 				.save(exporter);
 
 		UFObjects.TRASH_BLOCKS.forEachEntry((block, reLo) -> {
-			WoodSet woodSet = UFObjects.getWoodSet(block);
-			if (woodSet == null) throw new AssertionError("WoodSet is null");
+			WoodSet woodSet = UFObjects.getWoodSet(block).orElseThrow(() -> new AssertionError("WoodSet is null"));
 			var plankSlab = BlockFamilies.getAllFamilies()
-					.filter(f -> f.getBaseBlock() == woodSet.plank())
+					.filter(family -> family.getBaseBlock() == woodSet.plank())
 					.findFirst()
 					.orElseThrow()
 					.get(BlockFamily.Variant.SLAB);
@@ -489,10 +478,9 @@ public class UFRecipeProvider extends FabricRecipeProvider {
 				.save(exporter);
 
 		UFObjects.WOODEN_BARRIER_BLOCKS.forEachEntry((block, reLo) -> {
-			WoodSet woodSet = UFObjects.getWoodSet(block);
-			if (woodSet == null) throw new AssertionError("WoodSet is null");
+			WoodSet woodSet = UFObjects.getWoodSet(block).orElseThrow(() -> new AssertionError("WoodSet is null"));
 			var plankSlab = BlockFamilies.getAllFamilies()
-					.filter(f -> f.getBaseBlock() == woodSet.plank())
+					.filter(family -> family.getBaseBlock() == woodSet.plank())
 					.findFirst()
 					.orElseThrow()
 					.get(BlockFamily.Variant.SLAB);
@@ -509,10 +497,9 @@ public class UFRecipeProvider extends FabricRecipeProvider {
 		});
 
 		UFObjects.BLACKBOARD_MENU_BLOCKS.forEachEntry((block, reLo) -> {
-			WoodSet woodSet = UFObjects.getWoodSet(block);
-			if (woodSet == null) throw new AssertionError("WoodSet is null");
+			WoodSet woodSet = UFObjects.getWoodSet(block).orElseThrow(() -> new AssertionError("WoodSet is null"));
 			var plankSlab = BlockFamilies.getAllFamilies()
-					.filter(f -> f.getBaseBlock() == woodSet.plank())
+					.filter(family -> family.getBaseBlock() == woodSet.plank())
 					.findFirst()
 					.orElseThrow()
 					.get(BlockFamily.Variant.SLAB);
@@ -530,10 +517,9 @@ public class UFRecipeProvider extends FabricRecipeProvider {
 		});
 
 		UFObjects.CLOCK_BLOCKS.forEachEntry((block, reLo) -> {
-			WoodSet woodSet = UFObjects.getWoodSet(block);
-			if (woodSet == null) throw new AssertionError("WoodSet is null");
+			WoodSet woodSet = UFObjects.getWoodSet(block).orElseThrow(() -> new AssertionError("WoodSet is null"));
 			var plankSlab = BlockFamilies.getAllFamilies()
-					.filter(f -> f.getBaseBlock() == woodSet.plank())
+					.filter(family -> family.getBaseBlock() == woodSet.plank())
 					.findFirst()
 					.orElseThrow()
 					.get(BlockFamily.Variant.SLAB);
@@ -581,8 +567,7 @@ public class UFRecipeProvider extends FabricRecipeProvider {
 				.save(exporter);
 
 		UFObjects.TABLE_LAMP_BLOCKS.forEachEntry((block, reLo) -> {
-			DyeSet dyeSet = UFObjects.getDyeSet(block);
-			if (dyeSet == null) throw new AssertionError("DyeSet is null");
+			DyeSet dyeSet = UFObjects.getDyeSet(block).orElseThrow(() -> new AssertionError("DyeSet is null"));
 			var wool = dyeSet.base();
 			ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, block)
 					.pattern(" a ")
@@ -660,10 +645,9 @@ public class UFRecipeProvider extends FabricRecipeProvider {
 				.save(exporter);
 
 		UFObjects.CARVED_PLANK_BLOCKS.forEachEntry((block, reLo) -> {
-			WoodSet woodSet = UFObjects.getWoodSet(block);
-			if (woodSet == null) throw new AssertionError("WoodSet is null");
+			WoodSet woodSet = UFObjects.getWoodSet(block).orElseThrow(() -> new AssertionError("WoodSet is null"));
 			var plankSlab = BlockFamilies.getAllFamilies()
-					.filter(f -> f.getBaseBlock() == woodSet.plank())
+					.filter(family -> family.getBaseBlock() == woodSet.plank())
 					.findFirst()
 					.orElseThrow()
 					.get(BlockFamily.Variant.SLAB);
@@ -679,10 +663,9 @@ public class UFRecipeProvider extends FabricRecipeProvider {
 		});
 
 		UFObjects.OPEN_RISER_STAIR_BLOCKS.forEachEntry((block, reLo) -> {
-			WoodSet woodSet = UFObjects.getWoodSet(block);
-			if (woodSet == null) throw new AssertionError("WoodSet is null");
+			WoodSet woodSet = UFObjects.getWoodSet(block).orElseThrow(() -> new AssertionError("WoodSet is null"));
 			var plankStairs = BlockFamilies.getAllFamilies()
-					.filter(f -> f.getBaseBlock() == woodSet.plank())
+					.filter(family -> family.getBaseBlock() == woodSet.plank())
 					.findFirst()
 					.orElseThrow()
 					.get(BlockFamily.Variant.STAIRS);
@@ -697,8 +680,7 @@ public class UFRecipeProvider extends FabricRecipeProvider {
 		});
 
 		UFObjects.RAILING_BLOCKS.forEachEntry((block, reLo) -> {
-			WoodSet woodSet = UFObjects.getWoodSet(block);
-			if (woodSet == null) throw new AssertionError("WoodSet is null");
+			WoodSet woodSet = UFObjects.getWoodSet(block).orElseThrow(() -> new AssertionError("WoodSet is null"));
 			var strippedWood = AxeItemAccessor.getStrippedBlocks().get(woodSet.wood());
 			ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, block)
 					.pattern("aaa")
@@ -711,10 +693,9 @@ public class UFRecipeProvider extends FabricRecipeProvider {
 		});
 
 		UFObjects.WOODEN_BEAM_BLOCKS.forEachEntry((block, reLo) -> {
-			WoodSet woodSet = UFObjects.getWoodSet(block);
-			if (woodSet == null) throw new AssertionError("WoodSet is null");
+			WoodSet woodSet = UFObjects.getWoodSet(block).orElseThrow(() -> new AssertionError("WoodSet is null"));
 			var plankSlab = BlockFamilies.getAllFamilies()
-					.filter(f -> f.getBaseBlock() == woodSet.plank())
+					.filter(family -> family.getBaseBlock() == woodSet.plank())
 					.findFirst()
 					.orElseThrow()
 					.get(BlockFamily.Variant.SLAB);

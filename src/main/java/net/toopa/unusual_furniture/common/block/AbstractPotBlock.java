@@ -13,6 +13,9 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.pathfinder.PathComputationType;
+//? if <1.20.5 {
+/*import net.minecraft.world.level.BlockGetter;
+*///?}
 
 public abstract class AbstractPotBlock extends Block implements SimpleWaterloggedBlock {
 
@@ -54,7 +57,7 @@ public abstract class AbstractPotBlock extends Block implements SimpleWaterlogge
 	//? if >=1.20.5 {
 	public boolean isPathfindable(BlockState state, PathComputationType pathComputationType) {
 	//?} else {
-	/*public boolean isPathfindable(BlockState state, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos, PathComputationType pathComputationType) {
+	/*public boolean isPathfindable(BlockState state, BlockGetter level, BlockPos pos, PathComputationType pathComputationType) {
 	*///?}
 		return false;
 	}

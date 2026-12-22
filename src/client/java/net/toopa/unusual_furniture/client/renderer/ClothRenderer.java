@@ -9,7 +9,7 @@ import java.util.Map;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import it.unimi.dsi.fastutil.longs.Long2ByteMap;
-import net.toopa.unusual_furniture.common.UnusualFurniture;
+import net.toopa.unusual_furniture.UnusualFurniture;
 import net.toopa.unusual_furniture.common.network.ClothSyncPayload;
 import net.toopa.unusual_furniture.common.reg.UFBlockTags;
 import net.toopa.unusual_furniture.common.cloth.Cloth;
@@ -68,7 +68,11 @@ public final class ClothRenderer {
 		}
 		Cloth.applySync(level, payload);
 		for (OverlayRenderer overlay : OVERLAYS.values()) {
-			overlay.reset(level, payload.reset());
+			if (payload.reset()) {
+				overlay.forgetAll(level);
+			} else {
+				overlay.forgetOtherLevel(level);
+			}
 			for (long pos : payload.removed()) {
 				overlay.forget(pos);
 			}
@@ -110,7 +114,7 @@ public final class ClothRenderer {
 			OverlayRenderer overlay = OVERLAYS.get(DyeColor.byId(entry.getByteValue()));
 			OverlayRenderer.Mesh mesh = overlay.meshAt(level, pos, packed, state, surroundings(level, pos, cloths));
 			if (mesh.renderType() != null) {
-				visible.computeIfAbsent(mesh, m -> new ArrayList<>()).add(new Visible(overlay, pos, state));
+				visible.computeIfAbsent(mesh, key -> new ArrayList<>()).add(new Visible(overlay, pos, state));
 			}
 		}
 		if (visible.isEmpty()) {
@@ -248,8 +252,8 @@ public final class ClothRenderer {
 		return shape.isEmpty() ? Float.NaN : (float) shape.max(Direction.Axis.Y);
 	}
 
-	private static boolean sameHeight(float a, float b) {
-		return !Float.isNaN(a) && !Float.isNaN(b) && Math.abs(a - b) < EPSILON;
+	private static boolean sameHeight(float first, float second) {
+		return !Float.isNaN(first) && !Float.isNaN(second) && Math.abs(first - second) < EPSILON;
 	}
 
 	private record Visible(OverlayRenderer overlay, BlockPos pos, BlockState state) {

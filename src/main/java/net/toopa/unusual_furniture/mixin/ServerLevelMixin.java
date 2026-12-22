@@ -12,7 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
 
 @Mixin(ServerLevel.class)
-public class ServerLevelMixin {
+class ServerLevelMixin {
 
 	/** Frost goes with its block: breaking or replacing the block removes it, a state change like opening a door doesn't. */
 	@Inject(method = "onBlockStateChange", at = @At("HEAD"))

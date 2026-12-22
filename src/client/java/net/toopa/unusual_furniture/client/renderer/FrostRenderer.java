@@ -9,7 +9,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongSet;
-import net.toopa.unusual_furniture.common.UnusualFurniture;
+import net.toopa.unusual_furniture.UnusualFurniture;
 import net.toopa.unusual_furniture.common.frost.Frost;
 import net.toopa.unusual_furniture.common.network.FrostSyncPayload;
 
@@ -51,7 +51,11 @@ public final class FrostRenderer {
 			return;
 		}
 		Frost.applySync(level, payload);
-		OVERLAY.reset(level, payload.reset());
+		if (payload.reset()) {
+			OVERLAY.forgetAll(level);
+		} else {
+			OVERLAY.forgetOtherLevel(level);
+		}
 		for (long pos : payload.removed()) {
 			OVERLAY.forget(pos);
 		}
@@ -74,8 +78,8 @@ public final class FrostRenderer {
 		double maxDistanceSqr = maxDistance * maxDistance;
 		Map<OverlayRenderer.Mesh, List<Visible>> visible = new IdentityHashMap<>();
 		BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-		for (LongIterator it = positions.iterator(); it.hasNext(); ) {
-			long packed = it.nextLong();
+		for (LongIterator iterator = positions.iterator(); iterator.hasNext(); ) {
+			long packed = iterator.nextLong();
 			cursor.set(packed);
 			if (cursor.distToCenterSqr(cam) > maxDistanceSqr) {
 				continue;
@@ -86,7 +90,7 @@ public final class FrostRenderer {
 			}
 			OverlayRenderer.Mesh mesh = OVERLAY.meshAt(level, cursor, packed, state, OverlayRenderer.Surroundings.NONE);
 			if (mesh.renderType() != null) {
-				visible.computeIfAbsent(mesh, m -> new ArrayList<>()).add(new Visible(cursor.immutable(), state));
+				visible.computeIfAbsent(mesh, key -> new ArrayList<>()).add(new Visible(cursor.immutable(), state));
 			}
 		}
 		if (visible.isEmpty()) {

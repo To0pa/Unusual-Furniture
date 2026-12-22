@@ -21,6 +21,9 @@ file = "META-INF/accesstransformer.cfg"
 [[mixins]]
 config = "unusual_furniture.mixins.json"
 
+[[mixins]]
+config = "unusual_furniture.client.mixins.json"
+
 [[dependencies.unusual_furniture]]
 modId = "minecraft"
 type = "required"

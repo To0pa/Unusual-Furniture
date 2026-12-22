@@ -36,6 +36,10 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+//? if <1.20.5 {
+/*import net.minecraft.world.InteractionHand;
+import net.toopa.unusual_furniture.common.backport.LegacyBlockUse;
+*///?}
 
 public class ToolboxBlock extends HorizontalDirectionalBlock implements SimpleWaterloggedBlock {
 
@@ -110,8 +114,8 @@ public class ToolboxBlock extends HorizontalDirectionalBlock implements SimpleWa
 
 	//? if <1.20.5 {
 	/*@Override
-	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
-		return net.toopa.unusual_furniture.common.backport.LegacyBlockUse.use(state, level, pos, player, hand, hit, null, this::useWithoutItem);
+	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+		return LegacyBlockUse.use(state, level, pos, player, hand, hit, null, this::useWithoutItem);
 	}
 	*///?}
 
@@ -141,7 +145,7 @@ public class ToolboxBlock extends HorizontalDirectionalBlock implements SimpleWa
 	//? if >=1.20.5 {
 	public boolean isPathfindable(BlockState state, PathComputationType pathComputationType) {
 	//?} else {
-	/*public boolean isPathfindable(BlockState state, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos, PathComputationType pathComputationType) {
+	/*public boolean isPathfindable(BlockState state, BlockGetter level, BlockPos pos, PathComputationType pathComputationType) {
 	*///?}
 		return false;
 	}

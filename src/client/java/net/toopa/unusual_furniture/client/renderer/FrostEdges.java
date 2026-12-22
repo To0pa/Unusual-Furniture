@@ -4,7 +4,7 @@ import java.util.List;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.toopa.unusual_furniture.common.UnusualFurniture;
+import net.toopa.unusual_furniture.UnusualFurniture;
 import net.toopa.unusual_furniture.common.frost.Frost;
 
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -86,9 +86,7 @@ final class FrostEdges {
 		boolean covers = false;
 		List<AABB> boxes = shape.toAabbs();
 		for (AABB box : boxes) {
-			boolean onEdge = side.getAxisDirection() == Direction.AxisDirection.POSITIVE
-					? box.max(side.getAxis()) >= 1 - EPSILON
-					: box.min(side.getAxis()) <= EPSILON;
+			boolean onEdge = side.getAxisDirection() == Direction.AxisDirection.POSITIVE ? box.max(side.getAxis()) >= 1 - EPSILON : box.min(side.getAxis()) <= EPSILON;
 			if (!onEdge) {
 				continue;
 			}

@@ -21,8 +21,13 @@ val requiredJava: JavaVersion = when {
 val compatibleVersions: List<String> = sc.properties.rawOrNull("mod", "mc_releases")
 	?.asList().orEmpty().map { it.toString() }
 
+// Adds the `client` source set used by Fabric to the main sources.
+// NeoForge doesn't support split sources, so this option only mimics them, and relies on Fabric to verify the code.
 sourceSets {
 	main {
+		java.srcDir("src/client/java")
+		resources.srcDir("src/client/resources")
+		java.srcDir(rootProject.tasks.named("generateClientPackageInfos"))
 		// Data generation runs on Fabric, the other loader of the same version reads its output
 		resources.srcDir(rootProject.file("versions/${sc.current.version}-fabric/src/main/generated"))
 		resources.exclude(".cache/**")

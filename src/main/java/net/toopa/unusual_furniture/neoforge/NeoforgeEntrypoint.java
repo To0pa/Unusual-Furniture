@@ -24,13 +24,13 @@ import net.toopa.unusual_furniture.client.UnusualFurnitureClient;
 import net.toopa.unusual_furniture.common.reg.*;
 
 @Mod(UnusualFurniture.MOD_ID)
-@EventBusSubscriber(modid = net.toopa.unusual_furniture.common.UnusualFurniture.MOD_ID)
+@EventBusSubscriber(modid = UnusualFurniture.MOD_ID)
 public class NeoforgeEntrypoint {
 
 	public NeoforgeEntrypoint(IEventBus modBus) {
 		NeoCommonAbstraction.EVENT_BUS = modBus;
-		for (var a : NeoCommonAbstraction.instance().lateActions()) {
-			a.accept(modBus);
+		for (var action : NeoCommonAbstraction.instance().lateActions()) {
+			action.accept(modBus);
 		}
 		if (FMLEnvironment.dist.isClient()) {
 			UnusualFurnitureClient.initEarly();

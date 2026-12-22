@@ -1,6 +1,7 @@
 package net.toopa.unusual_furniture.common.util;
 
 import java.util.Map;
+import java.util.function.Function;
 import java.util.stream.Stream;
 
 import net.toopa.unusual_furniture.common.block.CurtainBlock;
@@ -23,6 +24,6 @@ public record DyeSet(
 				Stream.of(base),
 				sofas.values().stream(),
 				Stream.of(curtain, floorLamp)
-		).flatMap(s -> s);
+		).flatMap(Function.identity());
 	}
 }

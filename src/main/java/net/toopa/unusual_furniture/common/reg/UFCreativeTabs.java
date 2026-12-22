@@ -1,6 +1,6 @@
 package net.toopa.unusual_furniture.common.reg;
 
-import net.toopa.unusual_furniture.common.UnusualFurniture;
+import net.toopa.unusual_furniture.UnusualFurniture;
 import net.toopa.unusual_furniture.common.util.RegistryGroup;
 
 import net.minecraft.core.Registry;

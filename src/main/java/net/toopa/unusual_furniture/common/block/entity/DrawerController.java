@@ -21,7 +21,7 @@ public class DrawerController {
 		return Mth.lerp(f, this.oOpenness, this.openness);
 	}
 
-	public void shouldBeOpen(boolean bl) {
-		this.shouldBeOpen = bl;
+	public void shouldBeOpen(boolean open) {
+		this.shouldBeOpen = open;
 	}
 }

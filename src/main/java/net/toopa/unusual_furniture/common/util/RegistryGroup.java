@@ -30,15 +30,15 @@ public class RegistryGroup<T> implements Iterable<Map.Entry<T, ResourceLocation>
 	}
 
 	public RegistryGroup<T> child() {
-		RegistryGroup<T> c = new RegistryGroup<>();
-		children.add(c);
-		return c;
+		RegistryGroup<T> child = new RegistryGroup<>();
+		children.add(child);
+		return child;
 	}
 
 	public RegistryGroup<T> child(String key) {
-		RegistryGroup<T> c = new RegistryGroup<>(key);
-		children.add(c);
-		return c;
+		RegistryGroup<T> child = new RegistryGroup<>(key);
+		children.add(child);
+		return child;
 	}
 
 	/**
@@ -63,8 +63,8 @@ public class RegistryGroup<T> implements Iterable<Map.Entry<T, ResourceLocation>
 
 	public void forEachEntry(BiConsumer<T, ResourceLocation> consumer) {
 		entries.forEach(consumer);
-		for (RegistryGroup<T> c : children) {
-			c.forEachEntry(consumer);
+		for (RegistryGroup<T> child : children) {
+			child.forEachEntry(consumer);
 		}
 	}
 
@@ -76,8 +76,8 @@ public class RegistryGroup<T> implements Iterable<Map.Entry<T, ResourceLocation>
 
 	private void collect(LinkedHashMap<T, ResourceLocation> out) {
 		out.putAll(entries);
-		for (RegistryGroup<T> c : children) {
-			c.collect(out);
+		for (RegistryGroup<T> child : children) {
+			child.collect(out);
 		}
 	}
 

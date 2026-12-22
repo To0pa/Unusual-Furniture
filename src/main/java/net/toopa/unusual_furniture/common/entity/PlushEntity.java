@@ -1,5 +1,7 @@
 package net.toopa.unusual_furniture.common.entity;
 
+import java.util.OptionalDouble;
+
 import net.toopa.unusual_furniture.common.reg.UFEntityTypes;
 import net.toopa.unusual_furniture.common.reg.UFSoundEvents;
 import org.jspecify.annotations.Nullable;
@@ -76,9 +78,9 @@ public class PlushEntity extends Entity {
 
 	/**
 	 * The height a plush placed in the column of {@code pos} would sit at: the top of the block there,
-	 * or of the block below when it is empty. Returns {@code null} if nothing can hold it.
+	 * or of the block below when it is empty. Empty if nothing can hold it.
 	 */
-	public static @Nullable Double findSurface(Level level, BlockPos pos) {
+	public static OptionalDouble findSurface(Level level, BlockPos pos) {
 		double cx = pos.getX() + 0.5;
 		double cz = pos.getZ() + 0.5;
 
@@ -92,10 +94,10 @@ public class PlushEntity extends Entity {
 			double top = column.getY() + shape.max(Direction.Axis.Y);
 			BlockHitResult hit = shape.clip(new Vec3(cx, top + 1.0E-4, cz), new Vec3(cx, column.getY() - 1.0E-4, cz), column);
 			if (hit != null && hit.getType() != HitResult.Type.MISS) {
-				return hit.getLocation().y;
+				return OptionalDouble.of(hit.getLocation().y);
 			}
 		}
-		return null;
+		return OptionalDouble.empty();
 	}
 
 	/** Whether a plush can stand at this position. Like cushions, it may overlap blocks, but not another plush. */

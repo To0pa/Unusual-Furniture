@@ -1,5 +1,6 @@
 package net.toopa.unusual_furniture.common.item;
 
+import java.util.Optional;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -50,26 +51,22 @@ public abstract class TwoStepPlacementBlockItem extends BlockItem {
 		super(block, properties);
 	}
 
-	private static @Nullable CompoundTag getPendingTag(ItemStack stack) {
+	private static Optional<CompoundTag> getPendingTag(ItemStack stack) {
 		//? if >=1.20.5 {
-		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-		if (data == null) return null;
-		CompoundTag tag = data.copyTag();
+		Optional<CompoundTag> custom = Optional.ofNullable(stack.get(DataComponents.CUSTOM_DATA)).map(CustomData::copyTag);
 		//?} else {
-		/*CompoundTag tag = stack.getTag();
-		if (tag == null) return null;
+		/*Optional<CompoundTag> custom = Optional.ofNullable(stack.getTag());
 		*///?}
-		return tag.contains(PENDING_TAG) ? tag.getCompound(PENDING_TAG) : null;
+		return custom.filter(tag -> tag.contains(PENDING_TAG)).map(tag -> tag.getCompound(PENDING_TAG));
 	}
 
-	public static @Nullable BlockPos getPendingPos(ItemStack stack) {
-		if (!(stack.getItem() instanceof TwoStepPlacementBlockItem)) return null;
-		CompoundTag pending = getPendingTag(stack);
-		return pending == null ? null : BlockPos.of(pending.getLong(POS_KEY));
+	public static Optional<BlockPos> getPendingPos(ItemStack stack) {
+		if (!(stack.getItem() instanceof TwoStepPlacementBlockItem)) return Optional.empty();
+		return getPendingTag(stack).map(pending -> BlockPos.of(pending.getLong(POS_KEY)));
 	}
 
 	public static boolean isPlacing(ItemStack stack) {
-		return getPendingPos(stack) != null;
+		return getPendingPos(stack).isPresent();
 	}
 
 	private static void setPending(ItemStack stack, BlockPos pos, long time) {
@@ -106,8 +103,9 @@ public abstract class TwoStepPlacementBlockItem extends BlockItem {
 	public List<Component> getPlacingHints(Player player, ItemStack stack) {
 		List<Component> hints = new ArrayList<>();
 		hints.add(FINISH_HINT);
-		BlockPos origin = getPendingPos(stack);
-		if (origin != null) {
+		Optional<BlockPos> pending = getPendingPos(stack);
+		if (pending.isPresent()) {
+			BlockPos origin = pending.get();
 			int cost = getPlacingCost(player.level(), origin);
 			int available = countAvailable(player);
 			if (!player.getAbilities().instabuild && available < cost) {
@@ -196,8 +194,9 @@ public abstract class TwoStepPlacementBlockItem extends BlockItem {
 		super.inventoryTick(stack, level, entity, slot, selected);
 		if (level.isClientSide) return;
 
-		BlockPos origin = getPendingPos(stack);
-		if (origin == null) return;
+		Optional<BlockPos> pending = getPendingPos(stack);
+		if (pending.isEmpty()) return;
+		BlockPos origin = pending.get();
 
 		if (!isPlacingBlock(level.getBlockState(origin))) {
 			// The block was broken or replaced meanwhile
@@ -218,8 +217,9 @@ public abstract class TwoStepPlacementBlockItem extends BlockItem {
 	private InteractionResult confirm(Level level, @Nullable Player player, ItemStack stack) {
 		if (level.isClientSide) return InteractionResult.SUCCESS;
 
-		CompoundTag pending = getPendingTag(stack);
-		if (pending == null) return InteractionResult.PASS;
+		Optional<CompoundTag> stored = getPendingTag(stack);
+		if (stored.isEmpty()) return InteractionResult.PASS;
+		CompoundTag pending = stored.get();
 		if (level.getGameTime() - pending.getLong(TIME_KEY) < CONFIRM_DELAY) return InteractionResult.CONSUME;
 
 		BlockPos origin = BlockPos.of(pending.getLong(POS_KEY));

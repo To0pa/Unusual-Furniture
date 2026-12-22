@@ -1,6 +1,6 @@
 package net.toopa.unusual_furniture.common.reg;
 
-import net.toopa.unusual_furniture.common.UnusualFurniture;
+import net.toopa.unusual_furniture.UnusualFurniture;
 import net.toopa.unusual_furniture.common.entity.PlushEntity;
 import net.toopa.unusual_furniture.common.entity.SeatEntity;
 import net.toopa.unusual_furniture.common.entity.TableItemEntity;

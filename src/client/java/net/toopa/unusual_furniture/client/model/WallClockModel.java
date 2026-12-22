@@ -2,7 +2,7 @@ package net.toopa.unusual_furniture.client.model;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.toopa.unusual_furniture.common.UnusualFurniture;
+import net.toopa.unusual_furniture.UnusualFurniture;
 
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -15,17 +15,18 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.RenderType;
 
-public class DrawerModel extends Model {
-	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(UnusualFurniture.id("drawer"), "main_layer");
-	private final ModelPart main;
-	private final ModelPart top;
-	private final ModelPart bottom;
+public class WallClockModel extends Model {
+	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(UnusualFurniture.id("wall_clock"), "main_layer");
 
-	public DrawerModel(ModelPart root) {
+	private final ModelPart main;
+	private final ModelPart minute;
+	private final ModelPart hour;
+
+	public WallClockModel(ModelPart root) {
 		super(RenderType::entityCutout);
 		this.main = root.getChild("main");
-		this.top = this.main.getChild("top");
-		this.bottom = this.main.getChild("bottom");
+		this.minute = this.main.getChild("minute");
+		this.hour = this.main.getChild("hour");
 	}
 
 	public static LayerDefinition createBodyLayer() {
@@ -34,17 +35,21 @@ public class DrawerModel extends Model {
 
 		PartDefinition main = partdefinition.addOrReplaceChild("main", CubeListBuilder.create()
 				.texOffs(0, 0)
-				.addBox(-8.0F, -16.0F, -8.0F, 16.0F, 16.0F, 16.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 24.0F, 0.0F));
+				.addBox(-6.0F, -12.0F, 6.0F, 11.0F, 11.0F, 2.0F, new CubeDeformation(0.0F))
+				.texOffs(0, 13)
+				.addBox(-3.5F, -16.0F, 7.8F, 6.0F, 4.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 24.0F, 0.0F));
 
-		main.addOrReplaceChild("top", CubeListBuilder.create()
-				.texOffs(0, 32)
-				.addBox(-7.0F, -13.0F, -8.001F, 14.0F, 6.0F, 10.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 0.0F, 0.0F));
+		PartDefinition minute = main.addOrReplaceChild("minute", CubeListBuilder.create(), PartPose.offset(-0.5F, -6.5F, 5.9F));
+		minute.addOrReplaceChild("cube_r1", CubeListBuilder.create()
+				.texOffs(12, 14)
+				.addBox(-0.5F, -0.5F, 0.0F, 1.0F, 4.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -3.1416F));
 
-		main.addOrReplaceChild("bottom", CubeListBuilder.create()
-				.texOffs(0, 32)
-				.addBox(-7.0F, -7.0F, -8.001F, 14.0F, 6.0F, 10.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 0.0F, 0.0F));
+		PartDefinition hour = main.addOrReplaceChild("hour", CubeListBuilder.create(), PartPose.offset(-0.5F, -6.5F, 5.8F));
+		hour.addOrReplaceChild("cube_r2", CubeListBuilder.create()
+				.texOffs(12, 13)
+				.addBox(-0.5F, -0.5F, 0.0F, 4.0F, 1.0F, 0.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -1.5708F));
 
-		return LayerDefinition.create(meshdefinition, 64, 64);
+		return LayerDefinition.create(meshdefinition, 32, 32);
 	}
 
 	@Override
@@ -62,11 +67,11 @@ public class DrawerModel extends Model {
 		return main;
 	}
 
-	public ModelPart getTop() {
-		return top;
+	public ModelPart getMinute() {
+		return minute;
 	}
 
-	public ModelPart getBottom() {
-		return bottom;
+	public ModelPart getHour() {
+		return hour;
 	}
 }

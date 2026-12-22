@@ -17,7 +17,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 @Mixin(Block.class)
-public class BlockMixin {
+class BlockMixin {
 
 	@Inject(method = "setPlacedBy", at = @At("HEAD"))
 	private void unusual_furniture$sendSmokeParticles(Level level, BlockPos blockPos, BlockState blockState, LivingEntity livingEntity, ItemStack itemStack, CallbackInfo ci) {

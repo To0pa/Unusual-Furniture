@@ -63,11 +63,11 @@ public class DrawerRenderer implements BlockEntityRenderer<DrawerBlockEntity> {
 		return TEXTURE_CACHE.computeIfAbsent(block, DrawerBlock::getDrawerTexture);
 	}
 
-	private static float drawerCurve(float t) {
-		t = Mth.clamp(t, 0.0F, 1.0F);
+	private static float drawerCurve(float progress) {
+		progress = Mth.clamp(progress, 0.0F, 1.0F);
 
-		float t2 = t * t;
-		float t3 = t2 * t;
+		float t2 = progress * progress;
+		float t3 = t2 * progress;
 
 		return 3.0F * t2 - 2.0F * t3;
 	}

@@ -22,6 +22,10 @@ abstract class GeneratePackageInfos : DefaultTask() {
     @get:InputFiles
     abstract val sourceRoots: ConfigurableFileCollection
 
+    /** Source roots whose packages already get their package-info.java elsewhere. */
+    @get:InputFiles
+    abstract val skippedRoots: ConfigurableFileCollection
+
     @get:OutputDirectory
     abstract val outputDir: DirectoryProperty
 
@@ -30,7 +34,9 @@ abstract class GeneratePackageInfos : DefaultTask() {
 
     @TaskAction
     fun run() {
-        val output = outputDir.get().asFile.toPath()
+        // Packages move and disappear, so nothing is kept from an earlier run
+        outputDir.get().asFile.deleteRecursively()
+        val output = outputDir.get().asFile.toPath().createDirectories()
 
         sourceRoots.files
             .filter(File::isDirectory)
@@ -48,6 +54,11 @@ abstract class GeneratePackageInfos : DefaultTask() {
 
                 val relativePath = sourceRoot.relativize(dir)
                 if (relativePath.toString().isEmpty()) return@forEach
+
+                val inOtherRoot = skippedRoots.files.any { root ->
+                    root.resolve(relativePath.toString()).listFiles()?.any { it.name.endsWith(".java") } == true
+                }
+                if (inOtherRoot) return@forEach
 
                 val existingPackageInfo = dir.resolve("package-info.java")
                 if (existingPackageInfo.exists()) return@forEach
@@ -87,6 +98,21 @@ val targets = mapOf(
     "client" to PackageInfoTarget(clientSourceDir, clientOutputDir)
 )
 
+// Both tasks exist in every project: Forge and NeoForge have no client source set, but compile its packages
+targets.forEach { (sourceSetName, target) ->
+    val generateTaskName = "generate${sourceSetName.replaceFirstChar { it.uppercase() }}PackageInfos"
+    if (generateTaskName !in rootProject.tasks.names) {
+        rootProject.tasks.register<GeneratePackageInfos>(generateTaskName) {
+            group = "generation"
+            description = "Generates package-info.java files for the $sourceSetName source set."
+            sourceRoots.from(target.sourceDir)
+            if (sourceSetName == "client") skippedRoots.from(mainSourceDir)
+            outputDir.set(target.outputDir)
+            projectName.set(rootProject.name)
+        }
+    }
+}
+
 sourceSets.configureEach {
     val sourceSetName = name
     val target = targets[sourceSetName] ?: return@configureEach
@@ -94,16 +120,7 @@ sourceSets.configureEach {
     val generateTaskName = "generate${sourceSetName.replaceFirstChar { it.uppercase() }}PackageInfos"
     val cleanTaskName = "clean${sourceSetName.replaceFirstChar { it.uppercase() }}PackageInfos"
 
-    val generateTask = rootProject.tasks.run {
-        if (names.contains(generateTaskName)) named<GeneratePackageInfos>(generateTaskName)
-        else register<GeneratePackageInfos>(generateTaskName) {
-            group = "generation"
-            description = "Generates package-info.java files for the $sourceSetName source set."
-            sourceRoots.from(target.sourceDir)
-            outputDir.set(target.outputDir)
-            projectName.set(rootProject.name)
-        }
-    }
+    val generateTask = rootProject.tasks.named<GeneratePackageInfos>(generateTaskName)
 
     val cleanTask = rootProject.tasks.run {
         if (names.contains(cleanTaskName)) named<Delete>(cleanTaskName)
@@ -114,6 +131,7 @@ sourceSets.configureEach {
     }
 
     java.srcDir(generateTask)
+    tasks.matching { it.name == "compileClientJava" }.configureEach { dependsOn(generateTask) }
     tasks.matching { it.name == "compileJava" }.configureEach { dependsOn(generateTask) }
     tasks.matching { it.name == "sourcesJar" }.configureEach { dependsOn(generateTask) }
     tasks.named("clean") { dependsOn(cleanTask) }

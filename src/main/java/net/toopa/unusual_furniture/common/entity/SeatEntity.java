@@ -31,6 +31,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.entity.EntityInLevelCallback;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+//? if <1.20.5 {
+/*import net.minecraft.world.entity.Pose;
+*///?}
 
 @SuppressWarnings("resource")
 public class SeatEntity extends Entity {
@@ -244,7 +247,7 @@ public class SeatEntity extends Entity {
 	}
 
 	@Override
-	protected float getEyeHeight(net.minecraft.world.entity.Pose pose, EntityDimensions dims) {
+	protected float getEyeHeight(Pose pose, EntityDimensions dims) {
 		return 0.5f;
 	}
 	*///?}

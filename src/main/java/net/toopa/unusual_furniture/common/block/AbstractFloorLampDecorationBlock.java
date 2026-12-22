@@ -258,7 +258,7 @@ public abstract class AbstractFloorLampDecorationBlock extends HorizontalDirecti
 	//? if >=1.20.5 {
 	public boolean isPathfindable(BlockState state, PathComputationType pathComputationType) {
 	//?} else {
-	/*public boolean isPathfindable(BlockState state, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos, PathComputationType pathComputationType) {
+	/*public boolean isPathfindable(BlockState state, BlockGetter level, BlockPos pos, PathComputationType pathComputationType) {
 	*///?}
 		return false;
 	}

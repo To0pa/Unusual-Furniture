@@ -32,6 +32,10 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+//? if <1.20.5 {
+/*import net.minecraft.world.InteractionResult;
+import net.toopa.unusual_furniture.common.backport.LegacyBlockUse;
+*///?}
 
 public class BenchBlock extends HorizontalDirectionalBlock implements ISittableBlock, SimpleWaterloggedBlock {
 
@@ -111,7 +115,7 @@ public class BenchBlock extends HorizontalDirectionalBlock implements ISittableB
 	//? if >=1.20.5 {
 	public boolean isPathfindable(BlockState state, PathComputationType type) {
 	//?} else {
-	/*public boolean isPathfindable(BlockState state, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos, PathComputationType type) {
+	/*public boolean isPathfindable(BlockState state, BlockGetter level, BlockPos pos, PathComputationType type) {
 	*///?}
 		return false;
 	}
@@ -130,8 +134,8 @@ public class BenchBlock extends HorizontalDirectionalBlock implements ISittableB
 
 	//? if <1.20.5 {
 	/*@Override
-	public net.minecraft.world.InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
-		return net.toopa.unusual_furniture.common.backport.LegacyBlockUse.use(state, level, pos, player, hand, hit, this::useItemOn, null);
+	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+		return LegacyBlockUse.use(state, level, pos, player, hand, hit, this::useItemOn, null);
 	}
 	*///?}
 

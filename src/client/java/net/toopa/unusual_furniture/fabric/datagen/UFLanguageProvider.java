@@ -16,6 +16,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import net.minecraft.world.item.BlockItem;
 
 public class UFLanguageProvider extends FabricLanguageProvider {
 
@@ -191,7 +192,7 @@ public class UFLanguageProvider extends FabricLanguageProvider {
 			var id = BuiltInRegistries.ITEM.getKey(item);
 
 			if (!id.getNamespace().equals("unusual_furniture")
-					|| item instanceof net.minecraft.world.item.BlockItem) {
+					|| item instanceof BlockItem) {
 				return;
 			}
 

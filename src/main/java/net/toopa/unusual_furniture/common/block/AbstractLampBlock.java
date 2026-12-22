@@ -1,5 +1,6 @@
 package net.toopa.unusual_furniture.common.block;
 
+import org.jspecify.annotations.Nullable;
 import java.util.List;
 
 import net.minecraft.core.BlockPos;
@@ -26,6 +27,9 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.pathfinder.PathComputationType;
+//? if <1.20.5 {
+/*import net.minecraft.world.level.BlockGetter;
+*///?}
 
 public abstract class AbstractLampBlock extends Block implements SimpleWaterloggedBlock {
 
@@ -78,7 +82,7 @@ public abstract class AbstractLampBlock extends Block implements SimpleWaterlogg
 	}
 
 	@Override
-	public void setPlacedBy(Level world, BlockPos pos, BlockState blockstate, LivingEntity entity, ItemStack itemstack) {
+	public void setPlacedBy(Level world, BlockPos pos, BlockState blockstate, @Nullable LivingEntity entity, ItemStack itemstack) {
 		super.setPlacedBy(world, pos, blockstate, entity, itemstack);
 		world.scheduleTick(pos, this, 20);
 	}
@@ -87,7 +91,7 @@ public abstract class AbstractLampBlock extends Block implements SimpleWaterlogg
 	//? if >=1.20.5 {
 	public void appendHoverText(ItemStack itemstack, Item.TooltipContext context, List<Component> list, TooltipFlag flag) {
 	//?} else {
-	/*public void appendHoverText(ItemStack itemstack, net.minecraft.world.level.@org.jspecify.annotations.Nullable BlockGetter context, List<Component> list, TooltipFlag flag) {
+	/*public void appendHoverText(ItemStack itemstack, @Nullable BlockGetter context, List<Component> list, TooltipFlag flag) {
 	*///?}
 		super.appendHoverText(itemstack, context, list, flag);
 		list.add(Component.translatable(this.getDescriptionId() + ".description_0"));
@@ -111,7 +115,7 @@ public abstract class AbstractLampBlock extends Block implements SimpleWaterlogg
 	//? if >=1.20.5 {
 	public boolean isPathfindable(BlockState state, PathComputationType pathComputationType) {
 	//?} else {
-	/*public boolean isPathfindable(BlockState state, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos, PathComputationType pathComputationType) {
+	/*public boolean isPathfindable(BlockState state, BlockGetter level, BlockPos pos, PathComputationType pathComputationType) {
 	*///?}
 		return false;
 	}

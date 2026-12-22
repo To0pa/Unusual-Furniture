@@ -1,5 +1,6 @@
 package net.toopa.unusual_furniture.common.block;
 
+import org.jspecify.annotations.Nullable;
 import net.toopa.unusual_furniture.common.block.properties.RailingDirectionProperty;
 import net.toopa.unusual_furniture.common.reg.UFBlockTags;
 import net.toopa.unusual_furniture.common.util.VoxelShapeUtils;
@@ -90,7 +91,7 @@ public class RailingBlock extends Block implements SimpleWaterloggedBlock {
 	}
 
 	@Override
-	public void setPlacedBy(Level world, BlockPos pos, BlockState blockstate, LivingEntity entity, ItemStack itemstack) {
+	public void setPlacedBy(Level world, BlockPos pos, BlockState blockstate, @Nullable LivingEntity entity, ItemStack itemstack) {
 		super.setPlacedBy(world, pos, blockstate, entity, itemstack);
 
 		Direction leftDir = getLeft(blockstate);
@@ -143,7 +144,7 @@ public class RailingBlock extends Block implements SimpleWaterloggedBlock {
 	//? if >=1.20.5 {
 	public boolean isPathfindable(BlockState state, PathComputationType pathComputationType) {
 	//?} else {
-	/*public boolean isPathfindable(BlockState state, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos, PathComputationType pathComputationType) {
+	/*public boolean isPathfindable(BlockState state, BlockGetter level, BlockPos pos, PathComputationType pathComputationType) {
 	*///?}
 		return false;
 	}

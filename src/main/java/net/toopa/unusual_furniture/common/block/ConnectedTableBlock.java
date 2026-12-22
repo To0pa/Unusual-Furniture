@@ -1,5 +1,6 @@
 package net.toopa.unusual_furniture.common.block;
 
+import java.util.Optional;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -113,7 +114,7 @@ public class ConnectedTableBlock extends Block implements SimpleWaterloggedBlock
 			return switch (count) {
 				case 0 -> SINGLE;
 				case 1 -> END;
-				case 2 -> getCornerDirection(state) != null ? CORNER : NONE;
+				case 2 -> getCornerDirection(state).isPresent() ? CORNER : NONE;
 				default -> NONE;
 			};
 		}
@@ -128,11 +129,11 @@ public class ConnectedTableBlock extends Block implements SimpleWaterloggedBlock
 	}
 
 	/** For {@link Legs#CORNER}: the connected side whose clockwise side is connected too, or null for a straight line. */
-	public static Direction getCornerDirection(BlockState state) {
+	public static Optional<Direction> getCornerDirection(BlockState state) {
 		for (Direction dir : Direction.Plane.HORIZONTAL) {
-			if (state.getValue(getProperty(dir)) && state.getValue(getProperty(dir.getClockWise()))) return dir;
+			if (state.getValue(getProperty(dir)) && state.getValue(getProperty(dir.getClockWise()))) return Optional.of(dir);
 		}
-		return null;
+		return Optional.empty();
 	}
 
 	private static VoxelShape makeShape(BlockState state) {
@@ -145,7 +146,7 @@ public class ConnectedTableBlock extends Block implements SimpleWaterloggedBlock
 				yield Shapes.or(TOP, leg(away, side), leg(away, side.getOpposite()));
 			}
 			case CORNER -> {
-				Direction dir = getCornerDirection(state);
+				Direction dir = getCornerDirection(state).orElseThrow();
 				yield Shapes.or(TOP, leg(dir.getOpposite(), dir.getCounterClockWise()));
 			}
 			case NONE -> TOP;
@@ -153,9 +154,9 @@ public class ConnectedTableBlock extends Block implements SimpleWaterloggedBlock
 	}
 
 	/** 4x4 leg in the corner between two horizontal sides. */
-	private static VoxelShape leg(Direction a, Direction b) {
-		double x = a == Direction.WEST || b == Direction.WEST ? 1.0 : 11.0;
-		double z = a == Direction.NORTH || b == Direction.NORTH ? 1.0 : 11.0;
+	private static VoxelShape leg(Direction first, Direction second) {
+		double x = first == Direction.WEST || second == Direction.WEST ? 1.0 : 11.0;
+		double z = first == Direction.NORTH || second == Direction.NORTH ? 1.0 : 11.0;
 		return box(x, 0.0, z, x + 4.0, 12.0, z + 4.0);
 	}
 
@@ -212,7 +213,7 @@ public class ConnectedTableBlock extends Block implements SimpleWaterloggedBlock
 	//? if >=1.20.5 {
 	public boolean isPathfindable(BlockState state, PathComputationType pathComputationType) {
 	//?} else {
-	/*public boolean isPathfindable(BlockState state, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos, PathComputationType pathComputationType) {
+	/*public boolean isPathfindable(BlockState state, BlockGetter level, BlockPos pos, PathComputationType pathComputationType) {
 	*///?}
 		return false;
 	}

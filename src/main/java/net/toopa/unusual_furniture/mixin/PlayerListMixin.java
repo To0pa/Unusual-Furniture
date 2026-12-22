@@ -12,7 +12,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.PlayerList;
 
 @Mixin(PlayerList.class)
-public class PlayerListMixin {
+class PlayerListMixin {
 
 	/** Vanilla sends the level's info when a player joins, respawns or changes dimension: send its frost too. */
 	@Inject(method = "sendLevelInfo", at = @At("TAIL"))

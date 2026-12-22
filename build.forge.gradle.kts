@@ -18,8 +18,13 @@ val requiredJava: JavaVersion = JavaVersion.VERSION_17
 val compatibleVersions: List<String> = sc.properties.rawOrNull("mod", "mc_releases")
 	?.asList().orEmpty().map { it.toString() }
 
+// Adds the `client` source set used by Fabric to the main sources.
+// Forge doesn't support split sources, so this option only mimics them, and relies on Fabric to verify the code.
 sourceSets {
 	main {
+		java.srcDir("src/client/java")
+		resources.srcDir("src/client/resources")
+		java.srcDir(rootProject.tasks.named("generateClientPackageInfos"))
 		// Data generation runs on Fabric, the other loader of the same version reads its output
 		resources.srcDir(rootProject.file("versions/${sc.current.version}-fabric/src/main/generated"))
 		resources.exclude(".cache/**")
@@ -28,6 +33,7 @@ sourceSets {
 
 val mixinRefmap = "${sc.properties["mod.id"]}.refmap.json"
 val mixinConfig = "${sc.properties["mod.id"]}.mixins.json"
+val clientMixinConfig = "${sc.properties["mod.id"]}.client.mixins.json"
 
 legacyForge {
 	enable {
@@ -56,6 +62,7 @@ legacyForge {
 mixin {
 	add(sourceSets.main.get(), mixinRefmap)
 	config(mixinConfig)
+	config(clientMixinConfig)
 }
 
 dependencies {
@@ -120,7 +127,7 @@ tasks {
 	jar {
 		val licenseName = "${sc.properties["mod.name"]}_LICENSE"
 		from(rootProject.file("LICENSE")) { rename { licenseName } }
-		manifest.attributes("MixinConfigs" to mixinConfig)
+		manifest.attributes("MixinConfigs" to "$mixinConfig,$clientMixinConfig")
 	}
 
 	register<Copy>("buildAndCollect") {

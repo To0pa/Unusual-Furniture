@@ -1,0 +1,14 @@
+{
+  "package": "net.toopa.unusual_furniture.client.mixin",
+  "required": true,
+  "minVersion": "0.8",
+  "compatibilityLevel": "${java}",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "CreativeModeInventoryScreenMixin",
+    "LevelRendererMixin",
+    "MouseHandlerMixin"
+  ]
+}

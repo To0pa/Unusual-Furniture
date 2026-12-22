@@ -37,7 +37,11 @@
     ]
   },
   "mixins": [
-    "unusual_furniture.mixins.json"
+    "unusual_furniture.mixins.json",
+    {
+      "config": "unusual_furniture.client.mixins.json",
+      "environment": "client"
+    }
   ],
   "depends": {
     "fabricloader": "${loader_range}",
