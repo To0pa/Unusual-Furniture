@@ -49,11 +49,11 @@ build.fabric.gradle.kts      per-loader build scripts
 build.forge.gradle.kts
 build.neoforge.gradle.kts
 build_logic/                 generates the package-info.java files that mark packages @NullMarked
-src/main/java/net/toopa/unusual_furniture/
+src/main/java/net/to0pa/unusual_furniture/
     common/                  blocks, items, entities, registration, networking, backports
     fabric/ forge/ neoforge/ loader entrypoints and platform implementations
     mixin/                   common mixins
-src/client/java/net/toopa/unusual_furniture/
+src/client/java/net/to0pa/unusual_furniture/
     client/                  client-only code: renderers, models, particles, creative tab
     client/mixin/            client mixins
     fabric/ forge/ neoforge/ client platform implementations (datagen is in fabric/datagen/)

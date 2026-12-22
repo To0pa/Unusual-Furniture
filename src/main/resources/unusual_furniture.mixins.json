@@ -1,5 +1,5 @@
 {
-  "package": "net.toopa.unusual_furniture.mixin",
+  "package": "net.to0pa.unusual_furniture.mixin",
   "required": true,
   "minVersion": "0.8",
   "compatibilityLevel": "${java}",

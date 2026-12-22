@@ -1,8 +1,8 @@
 # See https://stonecutter.kikugie.dev/wiki/v2/reference/gradle-api/structured-properties
 mod.id = "unusual_furniture"
 mod.name = "Unusual Furniture"
-mod.group = "net.toopa"
-mod.version = "2.0.7"
+mod.group = "net.to0pa"
+mod.version = "2.1.0"
 mod.description = "Vanilla styled furniture mod!"
 mod.license = "CC-BY-ND-4.0"
 

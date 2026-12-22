@@ -1,0 +1,27 @@
+package net.to0pa.unusual_furniture.common.reg;
+
+import net.to0pa.unusual_furniture.UnusualFurniture;
+
+import net.minecraft.core.Registry;
+import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.core.registries.BuiltInRegistries;
+
+//? fabric {
+import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
+//?}
+
+public final class UFParticleTypes {
+
+	private UFParticleTypes() {}
+
+	public static final SimpleParticleType FURNITURE_SMOKE =
+			//? fabric {
+			FabricParticleTypes.simple(false);
+			//?} else {
+			//new SimpleParticleType(false);
+			//?}
+
+	public static void init() {
+		Registry.register(BuiltInRegistries.PARTICLE_TYPE, UnusualFurniture.id("furniture_smoke"), FURNITURE_SMOKE);
+	}
+}

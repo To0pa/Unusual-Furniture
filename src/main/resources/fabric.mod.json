@@ -27,13 +27,13 @@
   "environment": "*",
   "entrypoints": {
     "main": [
-      "net.toopa.unusual_furniture.fabric.FabricEntrypoint"
+      "net.to0pa.unusual_furniture.fabric.FabricEntrypoint"
     ],
     "client": [
-      "net.toopa.unusual_furniture.fabric.FabricClientEntrypoint"
+      "net.to0pa.unusual_furniture.fabric.FabricClientEntrypoint"
     ],
     "fabric-datagen": [
-      "net.toopa.unusual_furniture.fabric.datagen.UnusualFurnitureDatagen"
+      "net.to0pa.unusual_furniture.fabric.datagen.UnusualFurnitureDatagen"
     ]
   },
   "mixins": [

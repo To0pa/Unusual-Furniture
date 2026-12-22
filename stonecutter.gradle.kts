@@ -26,7 +26,7 @@ stonecutter parameters {
 		match(loader, "fabric", "neoforge", "forge")
 	}
 
-	val backport = "net.toopa.unusual_furniture.common.backport"
+	val backport = "net.to0pa.unusual_furniture.common.backport"
 
 	replacements {
 		// 1.20.1 names of APIs that only moved or were renamed.
