@@ -1,7 +1,5 @@
 package net.toopa.unusual_furniture.common.block;
 
-import net.minecraft.world.phys.Vec3;
-
 import net.toopa.unusual_furniture.common.entity.SeatEntity;
 import net.toopa.unusual_furniture.common.reg.UFBlockTags;
 
@@ -13,6 +11,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 public interface ISittableBlock {
 
@@ -20,8 +19,7 @@ public interface ISittableBlock {
 		if (!world.isClientSide && !SeatEntity.isSeatOccupied(world, pos)) {
 			SeatEntity entity = SeatEntity.of(world, pos, dir);
 			SeatEntity.reserveSeat(world, pos, entity);
-			if (world.addFreshEntity(entity)) {
-				player.startRiding(entity);
+			if (world.addFreshEntity(entity) && player.startRiding(entity)) {
 				BlockState state = world.getBlockState(pos);
 				if (state.is(UFBlockTags.CHAIR) || state.is(UFBlockTags.STOOL) || state.is(UFBlockTags.BENCH)) {
 					world.playSound(null, pos, SoundEvents.WOOD_STEP, SoundSource.BLOCKS, 0.6F, 0.5F);
@@ -40,8 +38,7 @@ public interface ISittableBlock {
 		if (!world.isClientSide && !SeatEntity.isSeatOccupied(world, pos)) {
 			SeatEntity entity = SeatEntity.of(world, pos, null);
 			SeatEntity.reserveSeat(world, pos, entity);
-			if (world.addFreshEntity(entity)) {
-				player.startRiding(entity);
+			if (world.addFreshEntity(entity) && player.startRiding(entity)) {
 				return true;
 			} else {
 				entity.removeSeat();

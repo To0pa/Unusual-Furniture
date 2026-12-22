@@ -3,7 +3,6 @@ package net.toopa.unusual_furniture.common.reg;
 import net.toopa.unusual_furniture.UnusualFurniture;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 
@@ -36,13 +35,7 @@ public final class UFBlockTags {
 	/** Blocks a cloth covers on every flat top with nothing above it (both steps of stairs, chairs, ceiling lamps, railings), not only on the highest one. */
 	public static final TagKey<Block> CLOTH_COVERS_ALL_TOPS = createTag("cloth_covers_all_tops");
 
-	public static final TagKey<Block> COMMON_WATER_BUCKETS = createTag("buckets/water");
-
 	private static TagKey<Block> createTag(String name) {
 		return TagKey.create(Registries.BLOCK, UnusualFurniture.id(name));
-	}
-
-	private static TagKey<Block> createCommonTag(String name) {
-		return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", name));
 	}
 }

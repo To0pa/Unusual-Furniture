@@ -3,13 +3,11 @@ package net.toopa.unusual_furniture.common.block;
 import java.util.List;
 import java.util.Map;
 
-import com.mojang.serialization.MapCodec;
 import net.toopa.unusual_furniture.common.util.VoxelShapeUtils;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -28,6 +26,14 @@ import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+//? if >=1.20.3 {
+import com.mojang.serialization.MapCodec;
+//?}
+//? if >=1.20.5 {
+import net.minecraft.world.item.Item;
+//?} else {
+/*import org.jspecify.annotations.Nullable;
+*///?}
 
 public class GraveBlock extends HorizontalDirectionalBlock implements SimpleWaterloggedBlock {
 
@@ -77,7 +83,7 @@ public class GraveBlock extends HorizontalDirectionalBlock implements SimpleWate
 	//? if >=1.20.5 {
 	public void appendHoverText(ItemStack itemstack, Item.TooltipContext context, List<Component> list, TooltipFlag flag) {
 	//?} else {
-	/*public void appendHoverText(ItemStack itemstack, net.minecraft.world.level.@org.jspecify.annotations.Nullable BlockGetter context, List<Component> list, TooltipFlag flag) {
+	/*public void appendHoverText(ItemStack itemstack, @Nullable BlockGetter context, List<Component> list, TooltipFlag flag) {
 	*///?}
 		super.appendHoverText(itemstack, context, list, flag);
 		list.add(Component.translatable(this.getDescriptionId() + ".description_0"));

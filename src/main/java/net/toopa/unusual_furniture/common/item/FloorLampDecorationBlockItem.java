@@ -1,8 +1,8 @@
 package net.toopa.unusual_furniture.common.item;
 
-import java.util.Optional;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import net.toopa.unusual_furniture.common.block.AbstractFloorLampDecorationBlock;
 
@@ -14,6 +14,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -29,9 +30,14 @@ public class FloorLampDecorationBlockItem extends TwoStepPlacementBlockItem {
 	}
 
 	@Override
-	protected List<BlockPos> getPlacingParts(Level level, BlockPos origin) {
-		// Only the decoration carries PLACING, not its arms
-		return List.of(origin);
+	protected boolean canPlace(BlockPlaceContext context, BlockState state) {
+		if (!super.canPlace(context, state)) {
+			return false;
+		}
+		if (state.getBlock() instanceof AbstractFloorLampDecorationBlock decoration) {
+			return decoration.canPlaceArms(context.getLevel(), context.getPlayer(), context.getClickedPos(), state, state.getValue(AbstractFloorLampDecorationBlock.NUMBER_OF_ARMS));
+		}
+		return true;
 	}
 
 	@Override
@@ -61,7 +67,7 @@ public class FloorLampDecorationBlockItem extends TwoStepPlacementBlockItem {
 		int step = Integer.signum(direction);
 		for (int i = 1; i < ARM_OPTIONS; i++) {
 			int next = Mth.positiveModulo(arms + step * i, ARM_OPTIONS);
-			if (decoration.setArms(level, origin, state, next)) {
+			if (decoration.setArms(level, player, origin, state, next)) {
 				level.playSound(null, origin, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.6F, 1.2F);
 				return;
 			}

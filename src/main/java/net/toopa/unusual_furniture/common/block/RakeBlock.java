@@ -2,6 +2,9 @@ package net.toopa.unusual_furniture.common.block;
 
 import java.util.Map;
 
+//? if >=1.20.3 {
+import com.mojang.serialization.MapCodec;
+//?}
 import net.toopa.unusual_furniture.common.block.properties.BroomProperty;
 import net.toopa.unusual_furniture.common.util.VoxelShapeUtils;
 
@@ -22,6 +25,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class RakeBlock extends BroomBlock {
 
+	//? if >=1.20.3 {
+	private static final MapCodec<RakeBlock> CODEC = simpleCodec(RakeBlock::new);
+	//?}
 	private static final VoxelShape DEFAULT_STANDING_SHAPE = Shapes.or(
 			box(7.2, 6.85, 8.75F, 9.2, 24.85, 10.75F),
 			box(7.1, 19.75F, 8.65, 9.3, 23.95, 10.85),
@@ -38,6 +44,13 @@ public class RakeBlock extends BroomBlock {
 	public RakeBlock(Properties properties) {
 		super(properties);
 	}
+
+	//? if >=1.20.3 {
+	@Override
+	public MapCodec<RakeBlock> codec() {
+		return CODEC;
+	}
+	//?}
 
 	@Override
 	public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {

@@ -9,7 +9,6 @@ public class DrawerController {
 
 	public void tickDrawer() {
 		this.oOpenness = this.openness;
-		float f = 0.1F;
 		if (!this.shouldBeOpen && this.openness > 0.0F) {
 			this.openness = Math.max(this.openness - 0.1F, 0.0F);
 		} else if (this.shouldBeOpen && this.openness < 1.0F) {

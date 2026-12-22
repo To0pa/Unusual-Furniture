@@ -1,18 +1,22 @@
 package net.toopa.unusual_furniture;
 
-import net.minecraft.world.item.Items;
-
 import net.toopa.unusual_furniture.common.block.ISittableBlock;
-import net.toopa.unusual_furniture.common.frost.Frost;
-import net.toopa.unusual_furniture.common.item.ClothItem;
 import net.toopa.unusual_furniture.common.cloth.Cloth;
 import net.toopa.unusual_furniture.common.entity.TableItemEntity;
+import net.toopa.unusual_furniture.common.frost.Frost;
+import net.toopa.unusual_furniture.common.item.ClothItem;
+import net.toopa.unusual_furniture.common.item.FrostBagItem;
+import net.toopa.unusual_furniture.common.item.PlushItem;
+import net.toopa.unusual_furniture.common.item.TwoStepPlacementBlockItem;
 import net.toopa.unusual_furniture.common.reg.UFBlockTags;
 import net.toopa.unusual_furniture.common.reg.UFObjects;
 
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -45,14 +49,28 @@ public class UFEventHandler {
 		if (player.isSecondaryUseActive() && Cloth.tryTakeOff(player, level, hand, hitResult)) {
 			return InteractionResult.sidedSuccess(level.isClientSide);
 		}
-		if (block.is(UFBlockTags.SITTABLE_BLOCKS)) {
-			if (ISittableBlock.sitOn(level, blockPos, player)) {
-				return InteractionResult.CONSUME;
+		ItemStack held = player.getItemInHand(hand);
+		Item heldItem = held.getItem();
+		boolean holdingOverlayItem = (heldItem instanceof ClothItem && Cloth.canCover(block) && !Cloth.isCovered(level, blockPos))
+				|| (heldItem instanceof FrostBagItem && Frost.canFrost(block) && !Frost.isFrosted(level, blockPos));
+		boolean holdingPlacing = TwoStepPlacementBlockItem.isPlacing(held);
+		if (block.is(UFBlockTags.SITTABLE_BLOCKS)
+				&& !(block.getBlock() instanceof ISittableBlock)
+				&& !player.isSecondaryUseActive()
+				&& !player.isSpectator()
+				&& !holdingOverlayItem
+				&& !holdingPlacing) {
+			if (level.isClientSide || ISittableBlock.sitOn(level, blockPos, player)) {
+				return InteractionResult.sidedSuccess(level.isClientSide);
 			}
 		}
-		// A cloth is laid on the block by the item itself, not put down as a table item
-		boolean layingCloth = player.getItemInHand(hand).getItem() instanceof ClothItem && Cloth.canCover(block);
-		if (block.is(UFBlockTags.ALLOWS_PLACING_ITEMS) && !player.isSecondaryUseActive() && !player.isSpectator() && !layingCloth) {
+		// Overlay items, plush items, and confirming a two-step placement handle their own right-click
+		if (block.is(UFBlockTags.ALLOWS_PLACING_ITEMS)
+				&& !player.isSecondaryUseActive()
+				&& !player.isSpectator()
+				&& !holdingOverlayItem
+				&& !holdingPlacing
+				&& !(heldItem instanceof PlushItem)) {
 			if (TableItemEntity.tryPlace(level, player, hand, hitResult)) {
 				return InteractionResult.sidedSuccess(level.isClientSide);
 			}

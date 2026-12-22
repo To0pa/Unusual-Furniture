@@ -1,8 +1,8 @@
 package net.toopa.unusual_furniture.common.item;
 
-import java.util.Optional;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import net.toopa.unusual_furniture.common.block.BroomBlock;
 import net.toopa.unusual_furniture.common.block.properties.BroomProperty;
@@ -27,11 +27,6 @@ public class BroomBlockItem extends TwoStepPlacementBlockItem {
 
 	public BroomBlockItem(Block block, Properties properties) {
 		super(block, properties);
-	}
-
-	@Override
-	protected List<BlockPos> getPlacingParts(Level level, BlockPos origin) {
-		return List.of(origin);
 	}
 
 	@Override

@@ -46,12 +46,16 @@ public final class UFCreativeTabGrouping {
 		selectedCategory = category;
 	}
 
+	public static void clearState() {
+		groupKeyByIcon.clear();
+		groupMembers.clear();
+	}
+
 	/**
 	 * The items of the selected category, with its groups shown as folders.
 	 */
 	public static List<ItemStack> buildDisplayItems() {
-		groupKeyByIcon.clear();
-		groupMembers.clear();
+		clearState();
 		List<ItemStack> items = new ArrayList<>();
 		selectedCategory.layout().forEach(entry -> appendEntry(entry, items));
 		return items;
@@ -110,7 +114,7 @@ public final class UFCreativeTabGrouping {
 	/** A folder listing its sub groups' items directly, instead of showing them as folders of their own. */
 	private static void appendFlatGroup(RegistryGroup<Item> group, List<ItemStack> items) {
 		if (appendFolder(group, items)) {
-			group.flatten().keySet().forEach(item -> addMember(item, items));
+			group.forEachEntry((item, id) -> addMember(item, items));
 		}
 	}
 
@@ -120,7 +124,7 @@ public final class UFCreativeTabGrouping {
 	 * @return whether the group is open, so its members follow the icon
 	 */
 	private static boolean appendFolder(RegistryGroup<Item> group, List<ItemStack> items) {
-		Optional<Item> iconItem = group.flatten().keySet().stream().findFirst();
+		Optional<Item> iconItem = group.firstEntry();
 		if (iconItem.isEmpty()) {
 			return false;
 		}

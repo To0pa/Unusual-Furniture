@@ -7,6 +7,7 @@ import org.jspecify.annotations.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -19,11 +20,15 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * An item laid flat on a table, drawn like in an item frame. Tables have no block entity:
@@ -68,13 +73,21 @@ public class TableItemEntity extends Entity {
 	 */
 	public static boolean tryPlace(Level level, Player player, InteractionHand hand, BlockHitResult hit) {
 		ItemStack stack = player.getItemInHand(hand);
-		if (stack.isEmpty() || hit.getDirection() != Direction.UP || !level.mayInteract(player, hit.getBlockPos())) {
+		BlockPos pos = hit.getBlockPos();
+		if (stack.isEmpty() || hit.getDirection() != Direction.UP || player.isSpectator() || !player.mayBuild() || !level.mayInteract(player, pos)) {
 			return false;
 		}
 		if (!level.isClientSide) {
-			Vec3 at = hit.getLocation();
+			Vec3 raw = hit.getLocation();
+			double edgeInset = 1.0E-3;
+			Vec3 at = new Vec3(
+					Mth.clamp(raw.x, pos.getX() + edgeInset, pos.getX() + 1.0 - edgeInset),
+					raw.y,
+					Mth.clamp(raw.z, pos.getZ() + edgeInset, pos.getZ() + 1.0 - edgeInset));
 			TableItemEntity entity = new TableItemEntity(level, at, stack, player.getYRot());
-			level.addFreshEntity(entity);
+			if (!level.addFreshEntity(entity)) {
+				return false;
+			}
 			entity.playSound(SoundEvents.ITEM_FRAME_ADD_ITEM, 1.0F, 1.0F);
 			level.gameEvent(player, GameEvent.ENTITY_PLACE, at);
 			if (!player.getAbilities().instabuild) {
@@ -118,7 +131,7 @@ public class TableItemEntity extends Entity {
 	}
 
 	public void setYaw(float yaw) {
-		entityData.set(DATA_YAW, Mth.wrapDegrees(yaw));
+		entityData.set(DATA_YAW, Float.isFinite(yaw) ? Mth.wrapDegrees(yaw) : 0.0F);
 	}
 
 	public boolean isSliding() {
@@ -127,7 +140,7 @@ public class TableItemEntity extends Entity {
 
 	@Override
 	protected void readAdditionalSaveData(CompoundTag tag) {
-		if (tag.contains(TAG_ITEM)) {
+		if (tag.contains(TAG_ITEM, Tag.TAG_COMPOUND)) {
 			//? if >=1.20.5 {
 			setItem(ItemStack.parse(registryAccess(), tag.getCompound(TAG_ITEM)).orElse(ItemStack.EMPTY));
 			//?} else {
@@ -172,14 +185,35 @@ public class TableItemEntity extends Entity {
 		}
 	}
 
-	/** Whether the block under the item still allows placing items. */
+	/** Whether the block under the item still allows placing items and has a surface there. */
 	public boolean isSupported() {
-		BlockState below = level().getBlockState(BlockPos.containing(getX(), getY() - 1.0E-3, getZ()));
-		return below.is(UFBlockTags.ALLOWS_PLACING_ITEMS);
+		BlockPos supportPos = BlockPos.containing(getX(), getY() - 1.0E-3, getZ());
+		if (!level().isLoaded(supportPos)) {
+			return true;
+		}
+		BlockState below = level().getBlockState(supportPos);
+		if (!below.is(UFBlockTags.ALLOWS_PLACING_ITEMS)) {
+			return false;
+		}
+		VoxelShape shape = below.getShape(level(), supportPos);
+		if (shape.isEmpty()) {
+			return false;
+		}
+		AABB probe = new AABB(getX() - 0.05, getY() - 0.05, getZ() - 0.05, getX() + 0.05, getY() + 0.01, getZ() + 0.05)
+				.move(-supportPos.getX(), -supportPos.getY(), -supportPos.getZ());
+		for (AABB box : shape.toAabbs()) {
+			if (box.intersects(probe)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	@Override
 	public InteractionResult interact(Player player, InteractionHand hand) {
+		if (player.isSpectator() || !player.mayBuild() || !level().mayInteract(player, blockPosition())) {
+			return InteractionResult.PASS;
+		}
 		if (!level().isClientSide) {
 			takeItem(player);
 		}
@@ -189,8 +223,12 @@ public class TableItemEntity extends Entity {
 	@Override
 	public boolean skipAttackInteraction(Entity attacker) {
 		if (attacker instanceof Player player) {
-			if (level().mayInteract(player, blockPosition()) && !level().isClientSide) {
-				takeItem(player);
+			if (!player.isSpectator() && player.mayBuild() && level().mayInteract(player, blockPosition()) && !level().isClientSide) {
+				if (player.getAbilities().instabuild) {
+					dropItem(player);
+				} else {
+					takeItem(player);
+				}
 			}
 			return true;
 		}
@@ -200,6 +238,10 @@ public class TableItemEntity extends Entity {
 	@Override
 	public boolean hurt(DamageSource source, float amount) {
 		if (isInvulnerableTo(source)) {
+			return false;
+		}
+		if (source.getEntity() instanceof Player player
+				&& (player.isSpectator() || !player.mayBuild() || !level().mayInteract(player, blockPosition()))) {
 			return false;
 		}
 		if (!level().isClientSide && !isRemoved()) {
@@ -222,15 +264,24 @@ public class TableItemEntity extends Entity {
 		}
 	}
 
-	/** Removes it, dropping the item on the ground. */
+	/** Removes it, dropping the item on the ground unless broken in creative mode. */
 	public void dropItem(@Nullable Entity breaker) {
 		if (isRemoved()) {
 			return;
 		}
+		ItemStack drop = getItem().copy();
 		playSound(SoundEvents.ITEM_FRAME_REMOVE_ITEM, 1.0F, 1.0F);
-		spawnAtLocation(getItem().copy(), 0.1F);
-		gameEvent(GameEvent.ENTITY_DIE, breaker);
 		discard();
+		boolean creative = breaker instanceof Player player && player.getAbilities().instabuild;
+		if (!creative && level().getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
+			spawnAtLocation(drop, 0.1F);
+		}
+		gameEvent(GameEvent.ENTITY_DIE, breaker);
+	}
+
+	@Override
+	public PushReaction getPistonPushReaction() {
+		return PushReaction.IGNORE;
 	}
 
 	@Override

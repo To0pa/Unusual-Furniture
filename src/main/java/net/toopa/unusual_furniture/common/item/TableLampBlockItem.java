@@ -9,10 +9,10 @@ import net.toopa.unusual_furniture.common.block.properties.FloorLampProperty;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -46,7 +46,8 @@ public class TableLampBlockItem extends TwoStepPlacementBlockItem {
 
 	@Override
 	protected void whilePlacing(Level level, Entity entity, BlockPos origin) {
-		setHeight(level, origin, getTargetHeight(entity, origin));
+		if (!(entity instanceof Player player)) return;
+		setHeight(level, player, origin, getTargetHeight(entity, origin));
 	}
 
 	/** Height putting the top where the look ray passes closest to the lamp axis. */
@@ -66,26 +67,35 @@ public class TableLampBlockItem extends TwoStepPlacementBlockItem {
 		return Mth.clamp(Mth.floor(y) - base.getY() + 1, 1, MAX_HEIGHT);
 	}
 
-	private void setHeight(Level level, BlockPos base, int height) {
+	private void setHeight(Level level, Player player, BlockPos base, int height) {
 		int current = getPlacingParts(level, base).size();
+		if (current == 0 || current == height) {
+			return;
+		}
 
 		while (current < height) {
 			BlockPos next = base.above(current);
 			BlockState below = level.getBlockState(next.below());
 			BlockState part = below.setValue(TableLampBlock.SHAPE, FloorLampProperty.TOP);
-			if (!canGrowInto(level, next, part)) break;
+			if (!canGrowInto(level, player, next, part)) break;
 			level.setBlock(next, part, Block.UPDATE_ALL);
 			current++;
 		}
 
 		while (current > height) {
 			current--;
-			level.setBlock(base.above(current), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+			BlockPos part = base.above(current);
+			level.setBlock(part, level.getFluidState(part).createLegacyBlock(), Block.UPDATE_ALL);
 		}
 	}
 
-	private boolean canGrowInto(Level level, BlockPos pos, BlockState state) {
-		return level.isInWorldBounds(pos)
+	private boolean canGrowInto(Level level, Player player, BlockPos pos, BlockState state) {
+		return level.isLoaded(pos)
+				&& level.isInWorldBounds(pos)
+				&& level.getWorldBorder().isWithinBounds(pos)
+				&& player.mayBuild()
+				&& level.mayInteract(player, pos)
+				&& level.getFluidState(pos).isEmpty()
 				&& level.getBlockState(pos).canBeReplaced()
 				&& !level.getBlockState(pos.above()).is(getBlock())
 				&& level.isUnobstructed(state, pos, CollisionContext.empty());

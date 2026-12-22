@@ -132,7 +132,7 @@ These house rules apply to all Java code in the mod:
 - **Mojang codecs for JSON/NBT (de)serialization** where a codec fits; don't walk JSON trees by hand or round-trip through strings.
 - **No `null` returns.** Express a missing value in the type system with `Optional<T>`. Only when that's impossible (e.g. an override of a fixed signature), annotate the method `@Nullable` (JSpecify). For fields and parameters, prefer `@Nullable`; anything not marked can be assumed non-null.
 - **No boolean flag parameters.** Don't write methods whose `boolean` parameter changes what the method does; use separate well-named methods or an enum. Booleans as *data* are fine.
-- **No inline fully-qualified names.** Add an `import` and use the simple name. Exceptions: two types sharing a simple name, and javadoc links to classes that aren't imported.
+- **No inline big -qualified names.** Add an `import` and use the simple name. Exceptions: two types sharing a simple name, and javadoc links to classes that aren't imported.
 - **Readable variable names.** `packet`, not `p`; `graphics`, not `g`. Well-known abbreviations are fine: `mc`, `ctx`, `buf`, `id`, `pos`, coordinates `x`/`y`/`z`/`w`/`h`/`u`/`v`, catch parameter `e`, loop counters in tiny obvious loops.
 - **Prefer method references over forwarding lambdas.**
 - Always make constructors `private` in utility classes.

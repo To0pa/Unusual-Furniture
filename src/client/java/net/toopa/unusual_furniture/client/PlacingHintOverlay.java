@@ -1,8 +1,7 @@
 package net.toopa.unusual_furniture.client;
 
-import java.util.stream.Stream;
-import java.util.Optional;
 import java.util.List;
+import java.util.Optional;
 
 import net.toopa.unusual_furniture.UnusualFurniture;
 import net.toopa.unusual_furniture.common.item.TwoStepPlacementBlockItem;
@@ -23,17 +22,37 @@ public final class PlacingHintOverlay {
 	private PlacingHintOverlay() {
 	}
 
-	private static Optional<ItemStack> getPlacingStack(Player player) {
-		return Stream.of(player.getMainHandItem(), player.getOffhandItem())
-				.filter(stack -> stack.getItem() instanceof TwoStepPlacementBlockItem && TwoStepPlacementBlockItem.isPlacing(stack))
-				.findFirst();
+	private static Optional<ItemStack> findPlacingStack(Player player) {
+		ItemStack main = player.getMainHandItem();
+		if (isPlacing(main)) {
+			return Optional.of(main);
+		}
+		ItemStack off = player.getOffhandItem();
+		if (isPlacing(off)) {
+			return Optional.of(off);
+		}
+		return Optional.empty();
+	}
+
+	private static boolean isPlacing(ItemStack stack) {
+		return stack.getItem() instanceof TwoStepPlacementBlockItem && TwoStepPlacementBlockItem.isPlacing(stack);
+	}
+
+	private static boolean hasScrollablePlacingStack(Player player) {
+		return isScrollablePlacing(player.getMainHandItem()) || isScrollablePlacing(player.getOffhandItem());
+	}
+
+	private static boolean isScrollablePlacing(ItemStack stack) {
+		return stack.getItem() instanceof TwoStepPlacementBlockItem item
+				&& TwoStepPlacementBlockItem.isPlacing(stack)
+				&& item.usesScroll();
 	}
 
 	public static void render(GuiGraphics graphics) {
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.player == null || mc.options.hideGui) return;
+		if (mc.player == null || mc.options.hideGui || mc.screen != null) return;
 
-		Optional<ItemStack> placing = getPlacingStack(mc.player);
+		Optional<ItemStack> placing = findPlacingStack(mc.player);
 		if (placing.isEmpty() || !(placing.get().getItem() instanceof TwoStepPlacementBlockItem item)) return;
 
 		List<Component> hints = item.getPlacingHints(mc.player, placing.get());
@@ -49,8 +68,7 @@ public final class PlacingHintOverlay {
 		Player player = Minecraft.getInstance().player;
 		if (player == null || direction == 0) return false;
 
-		Optional<ItemStack> placing = getPlacingStack(player);
-		if (placing.isEmpty() || !(placing.get().getItem() instanceof TwoStepPlacementBlockItem item) || !item.usesScroll()) return false;
+		if (!hasScrollablePlacingStack(player)) return false;
 
 		ClientAbstraction.INSTANCE.sendToServer(new PlacingScrollPayload(direction));
 		return true;

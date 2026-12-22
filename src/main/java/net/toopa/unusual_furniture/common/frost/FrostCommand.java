@@ -60,6 +60,9 @@ public final class FrostCommand {
 		}
 
 		ServerLevel level = context.getSource().getLevel();
+		if (!level.hasChunksAt(new BlockPos(box.minX(), box.minY(), box.minZ()), new BlockPos(box.maxX(), box.maxY(), box.maxZ()))) {
+			throw BlockPosArgument.ERROR_NOT_LOADED.create();
+		}
 		Iterable<BlockPos> positions = BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ());
 		int count = switch (action) {
 			case ADD -> Frost.placeAll(level, positions);

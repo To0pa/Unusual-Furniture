@@ -1,7 +1,6 @@
 package net.toopa.unusual_furniture.common.reg;
 
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 
 import net.toopa.unusual_furniture.CommonAbstraction;
@@ -14,21 +13,19 @@ public final class UFRegistryAliases {
 
 	private UFRegistryAliases() {}
 
-	private static final List<String> WOODS = List.of(
-			"oak", "spruce", "birch", "jungle", "acacia", "dark_oak",
-			"mangrove", "cherry", "bamboo", "crimson", "warped"
-	);
-
-	private static final List<String> DYES = List.of(
-			"white", "light_gray", "gray", "black", "brown", "red", "orange", "yellow",
-			"lime", "green", "cyan", "light_blue", "blue", "purple", "magenta", "pink"
-	);
-
 	private static final Map<String, String> BLOCK_ALIASES = blockAliases();
 	private static final Map<String, String> ITEM_ALIASES = itemAliases();
 
 	public static void addAliases() {
+		addBlockAliases();
+		addItemAliases();
+	}
+
+	public static void addBlockAliases() {
 		addAliases(BuiltInRegistries.BLOCK, BLOCK_ALIASES);
+	}
+
+	public static void addItemAliases() {
 		addAliases(BuiltInRegistries.ITEM, ITEM_ALIASES);
 	}
 
@@ -45,19 +42,20 @@ public final class UFRegistryAliases {
 	private static Map<String, String> blockAliases() {
 		Map<String, String> aliases = new LinkedHashMap<>();
 
-		for (String wood : WOODS) {
-			alias(aliases, wood + "_celling_lamp", wood + "_ceiling_lamp");
-			alias(aliases, "carved_" + wood, "carved_" + wood + "_planks");
+		for (UFObjects.WoodDef wood : UFObjects.WOODS) {
+			String name = wood.name();
+			alias(aliases, name + "_celling_lamp", name + "_ceiling_lamp");
+			alias(aliases, "carved_" + name, "carved_" + name + "_planks");
 			// The connected coffee tables became the tables (the large tables kept no alias: their id is reused)
-			alias(aliases, wood + "_coffee_table", wood + "_table");
+			alias(aliases, name + "_coffee_table", name + "_table");
 		}
 		alias(aliases, "copper_celling_lamp", "copper_ceiling_lamp");
 		alias(aliases, "industrial_table", "legacy_industrial_table");
 		alias(aliases, "industrial_coffee_table", "coffee_table");
 
 		// Sofas used to exist per colour only, with oak legs
-		for (String dye : DYES) {
-			alias(aliases, dye + "_sofa", "oak_" + dye + "_sofa");
+		for (UFObjects.DyeDef dye : UFObjects.DYES) {
+			alias(aliases, dye.name() + "_sofa", "oak_" + dye.name() + "_sofa");
 		}
 
 		alias(aliases, "wall_tropical_plant", "tropical_plant_wall");
@@ -106,8 +104,8 @@ public final class UFRegistryAliases {
 		alias(aliases, "water_plants_water", "bag_of_water_plants");
 
 		// Tablecloths were renamed cloths
-		for (String dye : DYES) {
-			alias(aliases, dye + "_tablecloth", dye + "_cloth");
+		for (UFObjects.DyeDef dye : UFObjects.DYES) {
+			alias(aliases, dye.name() + "_tablecloth", dye.name() + "_cloth");
 		}
 
 		// Wall plants are part of their bag item now.

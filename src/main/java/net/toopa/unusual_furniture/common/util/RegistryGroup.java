@@ -11,9 +11,9 @@ import java.util.function.IntFunction;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
-import net.minecraft.resources.ResourceLocation;
-
 import org.jspecify.annotations.Nullable;
+
+import net.minecraft.resources.ResourceLocation;
 
 public class RegistryGroup<T> implements Iterable<Map.Entry<T, ResourceLocation>> {
 
@@ -66,6 +66,20 @@ public class RegistryGroup<T> implements Iterable<Map.Entry<T, ResourceLocation>
 		for (RegistryGroup<T> child : children) {
 			child.forEachEntry(consumer);
 		}
+	}
+
+	/** First entry in this group or its children without allocating a flattened copy. */
+	public Optional<T> firstEntry() {
+		if (!entries.isEmpty()) {
+			return Optional.of(entries.keySet().iterator().next());
+		}
+		for (RegistryGroup<T> child : children) {
+			Optional<T> found = child.firstEntry();
+			if (found.isPresent()) {
+				return found;
+			}
+		}
+		return Optional.empty();
 	}
 
 	public LinkedHashMap<T, ResourceLocation> flatten() {

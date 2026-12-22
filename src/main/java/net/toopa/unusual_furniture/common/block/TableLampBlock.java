@@ -17,7 +17,9 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
+//? if >=1.20.5 {
 import net.minecraft.world.item.Item;
+//?}
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -25,7 +27,6 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
@@ -47,24 +48,19 @@ public class TableLampBlock extends Block implements IToggleableLamp, ITwoStepPl
 					box(5.0F, 0.0F, 5.0F, 11.0F, 1.0F, 11.0F),
 					box(6.0F, 15.0F, 6.0F, 10.0F, 16.0F, 10.0F),
 					box(7.0F, 1.0F, 7.0F, 9.0F, 10.0F, 9.0F),
-					box(3.0F, 7.0F, 3.0F, 13.0F, 15.0F, 13.0F),
-					box(6.0F, 9.0F, 6.0F, 10.0F, 13.0F, 10.0F),
 					box(3.0F, 7.0F, 3.0F, 13.0F, 15.0F, 13.0F)
-			),
+			).optimize(),
 			FloorLampProperty.TOP, Shapes.or(
 					box(6.0F, 15.0F, 6.0F, 10.0F, 16.0F, 10.0F),
 					box(7.0F, 0.0F, 7.0F, 9.0F, 10.0F, 9.0F),
-					box(3.0F, 7.0F, 3.0F, 13.0F, 15.0F, 13.0F),
-					box(6.0F, 9.0F, 6.0F, 10.0F, 13.0F, 10.0F),
 					box(3.0F, 7.0F, 3.0F, 13.0F, 15.0F, 13.0F)
-			),
+			).optimize(),
 			FloorLampProperty.BOTTOM, Shapes.or(
 					box(7.0F, 0.0F, 7.0F, 9.0F, 16.0F, 9.0F),
 					box(5.0F, 0.0F, 5.0F, 11.0F, 1.0F, 11.0F)
-			),
+			).optimize(),
 			FloorLampProperty.MIDDLE, box(7.0F, 0.0F, 7.0F, 9.0F, 16.0F, 9.0F)
 	);
-
 
 	public TableLampBlock(Properties properties) {
 		super(properties.lightLevel(state ->
@@ -114,10 +110,6 @@ public class TableLampBlock extends Block implements IToggleableLamp, ITwoStepPl
 
 	@Override
 	public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor world, BlockPos currentPos, BlockPos facingPos) {
-		if (facing == Direction.DOWN && !state.canSurvive(world, currentPos)) {
-			return Blocks.AIR.defaultBlockState();
-		}
-
 		FloorLampProperty type = state.getValue(SHAPE);
 
 		if (facing == Direction.UP) {
@@ -154,15 +146,15 @@ public class TableLampBlock extends Block implements IToggleableLamp, ITwoStepPl
 		BlockPos pos = context.getClickedPos();
 		LevelAccessor level = context.getLevel();
 
-		boolean hasPlantAbove = level.getBlockState(pos.above()).is(this);
-		boolean hasPlantBelow = level.getBlockState(pos.below()).is(this);
+		boolean hasLampAbove = level.getBlockState(pos.above()).is(this);
+		boolean hasLampBelow = level.getBlockState(pos.below()).is(this);
 
 		FloorLampProperty type;
-		if (hasPlantAbove && hasPlantBelow) {
+		if (hasLampAbove && hasLampBelow) {
 			type = FloorLampProperty.MIDDLE;
-		} else if (hasPlantAbove) {
+		} else if (hasLampAbove) {
 			type = FloorLampProperty.BOTTOM;
-		} else if (hasPlantBelow) {
+		} else if (hasLampBelow) {
 			type = FloorLampProperty.TOP;
 		} else {
 			type = FloorLampProperty.SINGLE;
@@ -195,8 +187,8 @@ public class TableLampBlock extends Block implements IToggleableLamp, ITwoStepPl
 	@Override
 	//?}
 	public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-		// Only the shade is a switch
-		if (!hasShade(state)) return InteractionResult.PASS;
+		// Only the shade is a switch, and not while mid-placement
+		if (state.getValue(PLACING) || !hasShade(state)) return InteractionResult.PASS;
 		return toggle(state, level, pos, player);
 	}
 
@@ -263,7 +255,7 @@ public class TableLampBlock extends Block implements IToggleableLamp, ITwoStepPl
 	//? if >=1.20.5 {
 	public void appendHoverText(ItemStack itemstack, Item.TooltipContext context, List<Component> list, TooltipFlag flag) {
 	//?} else {
-	/*public void appendHoverText(ItemStack itemstack, net.minecraft.world.level.@org.jspecify.annotations.Nullable BlockGetter context, List<Component> list, TooltipFlag flag) {
+	/*public void appendHoverText(ItemStack itemstack, @Nullable BlockGetter context, List<Component> list, TooltipFlag flag) {
 	*///?}
 		super.appendHoverText(itemstack, context, list, flag);
 		list.add(Component.translatable(this.getDescriptionId() + ".description_0"));

@@ -61,6 +61,14 @@ public final class FrostRenderer {
 		}
 	}
 
+	public static void clearPositions() {
+		OVERLAY.clearPositions();
+	}
+
+	public static void clearCache() {
+		OVERLAY.clearCache();
+	}
+
 	/** @param poseStack the level's pose stack, empty when the camera rotation is in the model view matrix */
 	public static void render(Camera camera, PoseStack poseStack) {
 		Minecraft minecraft = Minecraft.getInstance();
@@ -101,15 +109,18 @@ public final class FrostRenderer {
 		// One texture at a time: the buffer source draws a batch as soon as another render type is asked for
 		visible.forEach((mesh, list) -> {
 			RenderType renderType = mesh.renderType();
+			if (renderType == null) {
+				return;
+			}
 			VertexConsumer consumer = buffers.getBuffer(renderType);
-			for (Visible v : list) {
-				OVERLAY.draw(consumer, poseStack, level, v.pos(), v.state(), mesh, cam);
+			for (Visible entry : list) {
+				OVERLAY.draw(consumer, poseStack, level, entry.pos(), entry.state(), mesh, cam);
 			}
 			buffers.endBatch(renderType);
 		});
 
 		VertexConsumer edges = buffers.getBuffer(FrostEdges.renderType());
-		visible.values().forEach(list -> list.forEach(v -> FrostEdges.draw(edges, poseStack, level, v.pos(), v.state(), cam)));
+		visible.values().forEach(list -> list.forEach(entry -> FrostEdges.draw(edges, poseStack, level, entry.pos(), entry.state(), cam)));
 		buffers.endBatch(FrostEdges.renderType());
 	}
 

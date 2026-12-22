@@ -1,13 +1,19 @@
 package net.toopa.unusual_furniture.client;
 
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
 import net.toopa.unusual_furniture.common.reg.UFCreativeTabs;
 import net.toopa.unusual_furniture.common.reg.UFCreativeTabs.Category;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.item.ItemStack;
 
 //? <26.1 {
 import net.minecraft.client.gui.GuiGraphics;
@@ -15,9 +21,6 @@ import net.minecraft.client.gui.GuiGraphics;
 //import net.minecraft.client.gui.GuiGraphicsExtractor;
 //import net.minecraft.client.renderer.RenderPipelines;
 //?}
-
-import java.util.List;
-import java.util.Optional;
 
 /**
  * The category tabs on the left side of the creative inventory, shown while the mod's creative tab is selected.
@@ -45,9 +48,14 @@ public final class UFCreativeCategoryTabs {
 	private static final int SELECTED_TAB_SHIFT = 2;
 	private static final int ICON_X_OFFSET = 9;
 	private static final int ICON_Y_OFFSET = 5;
+	private static final Map<Category, ItemStack> ICON_CACHE = new IdentityHashMap<>();
 
 	private static List<Category> categories() {
 		return UFCreativeTabs.CATEGORIES;
+	}
+
+	private static ItemStack iconOf(Category category) {
+		return ICON_CACHE.computeIfAbsent(category, entry -> entry.icon().get());
 	}
 
 	private static int tabX(int leftPos, Category category) {
@@ -73,17 +81,18 @@ public final class UFCreativeCategoryTabs {
 	}
 
 	/**
-	 * Selects the category of the tab under the mouse, if there is one.
+	 * Selects the category of the tab under the mouse, if it is different from the current one.
 	 *
-	 * @return whether a tab was clicked
+	 * @return whether the selected category changed
 	 */
 	public static boolean click(int leftPos, int topPos, double mouseX, double mouseY) {
 		Optional<Category> clicked = categoryAt(leftPos, topPos, mouseX, mouseY);
-		clicked.ifPresent(category -> {
-			UFCreativeTabGrouping.selectCategory(category);
-			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
-		});
-		return clicked.isPresent();
+		if (clicked.isEmpty() || clicked.get() == UFCreativeTabGrouping.selectedCategory()) {
+			return false;
+		}
+		UFCreativeTabGrouping.selectCategory(clicked.get());
+		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+		return true;
 	}
 
 	//? <26.1 {
@@ -99,7 +108,7 @@ public final class UFCreativeCategoryTabs {
 			//?} else {
 			/*graphics.blit(RECIPE_BOOK_TEXTURE, x, y, selected ? SELECTED_TAB_U : TAB_U, TAB_V, TAB_WIDTH, TAB_HEIGHT);
 			*///?}
-			graphics.renderFakeItem(category.icon().get(), x + ICON_X_OFFSET, y + ICON_Y_OFFSET);
+			graphics.renderFakeItem(iconOf(category), x + ICON_X_OFFSET, y + ICON_Y_OFFSET);
 		}
 	}
 
@@ -115,7 +124,7 @@ public final class UFCreativeCategoryTabs {
 	//		int x = tabX(leftPos, category);
 	//		int y = tabY(topPos, i);
 	//		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, selected ? SELECTED_TAB_SPRITE : TAB_SPRITE, x, y, TAB_WIDTH, TAB_HEIGHT);
-	//		graphics.fakeItem(category.icon().get(), x + ICON_X_OFFSET, y + ICON_Y_OFFSET);
+	//		graphics.fakeItem(iconOf(category), x + ICON_X_OFFSET, y + ICON_Y_OFFSET);
 	//	}
 	//}
 	//

@@ -1,10 +1,13 @@
 package net.toopa.unusual_furniture.common.item;
 
-import java.util.OptionalDouble;
 import java.util.List;
+import java.util.OptionalDouble;
 
 import net.toopa.unusual_furniture.common.entity.PlushEntity;
 import net.toopa.unusual_furniture.common.reg.UFEntityTypes;
+//? if <1.20.5 {
+/*import org.jspecify.annotations.Nullable;
+*///?}
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -39,6 +42,10 @@ public class PlushItem extends Item {
 		Level level = context.getLevel();
 		// On top of the clicked block, or in front of the clicked side
 		BlockPos column = face == Direction.UP ? context.getClickedPos() : context.getClickedPos().relative(face);
+		Player player = context.getPlayer();
+		if (player != null && (!player.mayBuild() || !level.mayInteract(player, column))) {
+			return InteractionResult.FAIL;
+		}
 		OptionalDouble found = PlushEntity.findSurface(level, column);
 		if (found.isEmpty()) {
 			return InteractionResult.FAIL;
@@ -51,12 +58,13 @@ public class PlushItem extends Item {
 			return InteractionResult.FAIL;
 		}
 
-		Player player = context.getPlayer();
 		ItemStack stack = context.getItemInHand();
 		if (!level.isClientSide) {
 			float yaw = player != null ? player.getYRot() : context.getRotation();
 			PlushEntity plush = new PlushEntity(level, x, surface, z, stack, PlushEntity.rotationFromYaw(yaw));
-			level.addFreshEntity(plush);
+			if (!level.addFreshEntity(plush)) {
+				return InteractionResult.FAIL;
+			}
 			level.playSound(null, x, surface, z, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 1.0F, 0.8F);
 			level.gameEvent(player, GameEvent.ENTITY_PLACE, plush.position());
 		}
@@ -70,7 +78,7 @@ public class PlushItem extends Item {
 	//? if >=1.20.5 {
 	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
 	//?} else {
-	/*public void appendHoverText(ItemStack stack, net.minecraft.world.level.@org.jspecify.annotations.Nullable Level context, List<Component> tooltip, TooltipFlag flag) {
+	/*public void appendHoverText(ItemStack stack, @Nullable Level context, List<Component> tooltip, TooltipFlag flag) {
 	*///?}
 		super.appendHoverText(stack, context, tooltip, flag);
 		tooltip.add(Component.translatable(DESCRIPTION_KEY));

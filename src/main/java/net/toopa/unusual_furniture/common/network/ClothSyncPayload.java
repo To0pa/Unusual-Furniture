@@ -2,13 +2,14 @@ package net.toopa.unusual_furniture.common.network;
 
 import net.toopa.unusual_furniture.UnusualFurniture;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /**
  * Cloths for the client. With {@code reset}, {@code added} is every cloth of the player's level.
- * Positions are {@link net.minecraft.core.BlockPos#asLong()}, {@code colors} the dye colour id of each added cloth.
+ * Positions are {@link BlockPos#asLong()}, {@code colors} the dye colour id of each added cloth.
  */
 public record ClothSyncPayload(boolean reset, long[] added, byte[] colors, long[] removed) implements CustomPacketPayload {
 

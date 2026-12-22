@@ -18,7 +18,6 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 
 import net.toopa.unusual_furniture.client.UnusualFurnitureClient;
 import net.toopa.unusual_furniture.common.reg.*;
@@ -50,7 +49,13 @@ public class NeoforgeEntrypoint {
 	@SubscribeEvent
 	static void register(RegisterEvent event) {
 		if (event.getRegistryKey().equals(Registries.BLOCK)) {
-			UFObjects.init();
+			UFObjects.setup();
+			UFObjects.registerBlocks();
+			UFRegistryAliases.addBlockAliases();
+		}
+		if (event.getRegistryKey().equals(Registries.ITEM)) {
+			UFObjects.registerItems();
+			UFRegistryAliases.addItemAliases();
 		}
 		if (event.getRegistryKey().equals(Registries.BLOCK_ENTITY_TYPE)) {
 			UFBlockEntityTypes.init();
@@ -67,11 +72,6 @@ public class NeoforgeEntrypoint {
 		if (event.getRegistryKey().equals(Registries.SOUND_EVENT)) {
 			UFSoundEvents.init();
 		}
-	}
-
-	@SubscribeEvent
-	static void onCommonSetup(FMLCommonSetupEvent event) {
-		event.enqueueWork(UFRegistryAliases::addAliases);
 	}
 
 	@SubscribeEvent

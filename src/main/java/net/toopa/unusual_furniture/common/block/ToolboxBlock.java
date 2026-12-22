@@ -3,9 +3,11 @@ package net.toopa.unusual_furniture.common.block;
 import java.util.List;
 import java.util.Map;
 
+//? if >=1.20.3 {
 import com.mojang.serialization.MapCodec;
+//?}
 import net.toopa.unusual_furniture.common.util.VoxelShapeUtils;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -14,7 +16,9 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+//? if >=1.20.5 {
 import net.minecraft.world.item.Item;
+//?}
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -51,7 +55,7 @@ public class ToolboxBlock extends HorizontalDirectionalBlock implements SimpleWa
 	private static final VoxelShape SHAPE = Shapes.or(
 			box(1, 0, 5, 15, 8, 11),
 			box(7, 4, 4, 9, 7, 5),
-			box(4, 8, 8, 12, 10, 8)
+			box(4, 8, 7.5, 12, 10, 8.5)
 	).optimize();
 	private static final Map<Direction, VoxelShape> SHAPE_MAP = VoxelShapeUtils.createHorizontalShapeMap(SHAPE);
 
@@ -79,7 +83,7 @@ public class ToolboxBlock extends HorizontalDirectionalBlock implements SimpleWa
 	//? if >=1.20.5 {
 	public void appendHoverText(ItemStack itemstack, Item.TooltipContext context, List<Component> list, TooltipFlag flag) {
 	//?} else {
-	/*public void appendHoverText(ItemStack itemstack, net.minecraft.world.level.@org.jspecify.annotations.Nullable BlockGetter context, List<Component> list, TooltipFlag flag) {
+	/*public void appendHoverText(ItemStack itemstack, @Nullable BlockGetter context, List<Component> list, TooltipFlag flag) {
 	*///?}
 		super.appendHoverText(itemstack, context, list, flag);
 		list.add(Component.translatable(this.getDescriptionId() + ".description_0"));
@@ -100,7 +104,7 @@ public class ToolboxBlock extends HorizontalDirectionalBlock implements SimpleWa
 
 	private void toggle(BlockState state, Level level, BlockPos pos, @Nullable Player player) {
 		BlockState blockState = state.cycle(OPEN);
-		level.setBlock(pos, blockState, 2);
+		level.setBlock(pos, blockState, Block.UPDATE_CLIENTS);
 
 		this.playSound(player, level, pos, blockState.getValue(OPEN));
 	}

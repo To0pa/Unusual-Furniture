@@ -2,6 +2,10 @@ package net.toopa.unusual_furniture.common.block;
 
 import java.util.Optional;
 
+//? if >=1.20.3 {
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+//?}
 import net.toopa.unusual_furniture.common.reg.UFObjects;
 
 import net.minecraft.core.BlockPos;
@@ -14,12 +18,27 @@ import net.minecraft.world.level.block.state.BlockState;
 /** Copper ceiling lamp that oxidizes over time, like the vanilla copper blocks. The waxed lamps are plain {@link CopperCeilingLampBlock}s. */
 public class WeatheringCopperCeilingLampBlock extends CopperCeilingLampBlock implements WeatheringCopper {
 
+	//? if >=1.20.3 {
+	private static final MapCodec<WeatheringCopperCeilingLampBlock> CODEC = RecordCodecBuilder.mapCodec(instance ->
+			instance.group(
+					WeatherState.CODEC.fieldOf("weathering_state").forGetter(WeatheringCopperCeilingLampBlock::getAge),
+					propertiesCodec()
+			).apply(instance, WeatheringCopperCeilingLampBlock::new));
+	//?}
+
 	private final WeatherState weatherState;
 
 	public WeatheringCopperCeilingLampBlock(WeatherState weatherState, Properties properties) {
 		super(properties);
 		this.weatherState = weatherState;
 	}
+
+	//? if >=1.20.3 {
+	@Override
+	public MapCodec<WeatheringCopperCeilingLampBlock> codec() {
+		return CODEC;
+	}
+	//?}
 
 	@Override
 	public WeatherState getAge() {

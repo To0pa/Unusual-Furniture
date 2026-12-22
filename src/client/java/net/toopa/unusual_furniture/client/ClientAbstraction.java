@@ -1,17 +1,17 @@
 package net.toopa.unusual_furniture.client;
 
-import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.toopa.unusual_furniture.CommonAbstraction;
+
 import net.minecraft.client.color.block.BlockColor;
-import net.minecraft.client.color.item.ItemColor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SpriteSet;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
@@ -19,10 +19,12 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 
 //? <26.1 {
+import net.minecraft.client.renderer.RenderType;
 //?} else {
 //import net.minecraft.client.renderer.rendertype.RenderType;
 //?}
@@ -36,7 +38,7 @@ import net.toopa.unusual_furniture.fabric.FabricClientAbstraction;
 /*import net.toopa.unusual_furniture.forge.ForgeClientAbstraction;
  *///?}
 
-/** The client half of {@link net.toopa.unusual_furniture.CommonAbstraction}. */
+/** The client half of {@link CommonAbstraction}. */
 public interface ClientAbstraction {
 
 	//? fabric {
@@ -55,36 +57,22 @@ public interface ClientAbstraction {
 
 	<T extends Entity> void registerEntityRenderer(EntityType<? extends T> type, EntityRendererProvider<T> provider);
 
+	<T extends BlockEntity> void registerBlockEntityRenderer(Supplier<BlockEntityType<T>> type, BlockEntityRendererProvider<T> provider);
+
 	void registerLayerDefinition(ModelLayerLocation modelLayer, CommonTexturedModelDataProvider provider);
 
 	void registerHudRenderer(ResourceLocation id, Consumer<GuiGraphics> renderer);
+
+	void registerClientReloadListener(ResourceLocation id, Runnable onReload);
+
+	void registerClientDisconnectListener(Runnable onDisconnect);
 
 	void sendToServer(CustomPacketPayload payload);
 
 	/** The handler runs on the client thread. */
 	<T extends CustomPacketPayload> void registerClientboundHandler(CustomPacketPayload.Type<T> type, Consumer<T> handler);
 
-	void registerItemColors(ItemColor color, Supplier<? extends ItemLike>... items);
-
-	void registerBlockColors(BlockColor color, Supplier<? extends Block>... blocks);
-
-	default void registerItemColors(ItemColor color, ItemLike... items) {
-		Supplier<ItemLike>[] array = new Supplier[items.length];
-		for (var i = 0; i < items.length; i++) {
-			var item = Objects.requireNonNull(items[i], "items[i] is null!");
-			array[i] = () -> item;
-		}
-		registerItemColors(color, array);
-	}
-
-	default void registerBlockColors(BlockColor color, Block... blocks) {
-		Supplier<Block>[] array = new Supplier[blocks.length];
-		for (var i = 0; i < blocks.length; i++) {
-			var block = Objects.requireNonNull(blocks[i], "blocks[i] is null!");
-			array[i] = () -> block;
-		}
-		registerBlockColors(color, array);
-	}
+	void registerBlockColors(BlockColor color, Block... blocks);
 
 	@FunctionalInterface
 	interface CommonSpriteParticleRegistration<T extends ParticleOptions> {

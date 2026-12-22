@@ -27,6 +27,9 @@ public class PlushRenderer extends EntityRenderer<PlushEntity> {
 
 	@Override
 	public void render(PlushEntity entity, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+		if (entity.getItem().isEmpty()) {
+			return;
+		}
 		poseStack.pushPose();
 		// The item renderer centres the model on the origin: lift it so its bottom is on the entity position
 		poseStack.translate(0.0F, 0.5F, 0.0F);

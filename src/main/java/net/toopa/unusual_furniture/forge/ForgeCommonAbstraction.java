@@ -13,7 +13,7 @@ import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
 import net.toopa.unusual_furniture.CommonAbstraction;
 import net.toopa.unusual_furniture.common.backport.LegacyPayloads;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.Registry;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -82,8 +82,9 @@ public record ForgeCommonAbstraction(List<Consumer<IEventBus>> lateActions) impl
 		channel(type).addListener((NetworkEvent.ClientCustomPayloadEvent event) -> {
 			NetworkEvent.Context context = event.getSource().get();
 			ServerPlayer player = context.getSender();
-			if (player != null) {
-				T payload = LegacyPayloads.decode(type, event.getPayload());
+			var payloadBuf = event.getPayload();
+			if (player != null && payloadBuf != null) {
+				T payload = LegacyPayloads.decode(type, payloadBuf);
 				context.enqueueWork(() -> handler.accept(payload, player));
 			}
 			context.setPacketHandled(true);

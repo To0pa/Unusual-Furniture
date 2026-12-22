@@ -9,7 +9,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 import net.toopa.unusual_furniture.CommonAbstraction;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.Registry;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -62,8 +62,8 @@ public record NeoCommonAbstraction(List<Consumer<IEventBus>> lateActions) implem
 	@Override
 	public <T extends CustomPacketPayload> void registerServerboundPayload(CustomPacketPayload.Type<T> type, StreamCodec<RegistryFriendlyByteBuf, T> codec, BiConsumer<T, ServerPlayer> handler) {
 		addLateAction(bus -> {
-			bus.addListener(RegisterPayloadHandlersEvent.class, e -> {
-				e.registrar("1").playToServer(type, codec, (payload, context) -> handler.accept(payload, (ServerPlayer) context.player()));
+			bus.addListener(RegisterPayloadHandlersEvent.class, event -> {
+				event.registrar("1").playToServer(type, codec, (payload, context) -> handler.accept(payload, (ServerPlayer) context.player()));
 			});
 		});
 	}
@@ -72,8 +72,8 @@ public record NeoCommonAbstraction(List<Consumer<IEventBus>> lateActions) implem
 	public <T extends CustomPacketPayload> void registerClientboundPayload(CustomPacketPayload.Type<T> type, StreamCodec<RegistryFriendlyByteBuf, T> codec) {
 		// NeoForge wants the handler with the payload, on both sides: it looks up the one the client gave later
 		addLateAction(bus -> {
-			bus.addListener(RegisterPayloadHandlersEvent.class, e -> {
-				e.registrar("1").playToClient(type, codec, (payload, context) -> {
+			bus.addListener(RegisterPayloadHandlersEvent.class, event -> {
+				event.registrar("1").playToClient(type, codec, (payload, context) -> {
 					@SuppressWarnings("unchecked")
 					Consumer<T> handler = (Consumer<T>) CLIENT_HANDLERS.get(type);
 					if (handler != null) {

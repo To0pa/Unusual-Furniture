@@ -3,7 +3,7 @@
   "category": "misc",
   "ingredients": [
     {
-      "tag": "c:mushrooms"
+      "tag": "unusual_furniture:mushrooms"
     },
     {
       "item": "minecraft:bone_meal"

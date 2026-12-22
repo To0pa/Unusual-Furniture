@@ -86,7 +86,6 @@ public class UFModelProvider extends FabricModelProvider {
 				new TextureMapping().put(SLOT_0, industrialTexture)
 						.put(TextureSlot.PARTICLE, industrialTexture));
 		UFObjects.LEGACY_WOODEN_TABLE_BLOCKS.forEachEntry((block, reLo) -> {
-			WoodSet woodSet = UFObjects.getWoodSet(block).orElseThrow(() -> new AssertionError("WoodSet is null"));
 			registerTable(blockModelGenerators, block,
 					new TextureMapping().put(SLOT_0, TextureMapping.getBlockTexture(block))
 							.put(TextureSlot.PARTICLE, carvedParticle(reLo, "_table")));
@@ -95,7 +94,6 @@ public class UFModelProvider extends FabricModelProvider {
 				new TextureMapping().put(SLOT_0, industrialTexture)
 						.put(TextureSlot.PARTICLE, industrialTexture));
 		UFObjects.WOODEN_TABLE_BLOCKS.forEachEntry((block, reLo) -> {
-			WoodSet woodSet = UFObjects.getWoodSet(block).orElseThrow(() -> new AssertionError("WoodSet is null"));
 			registerConnectedTable(blockModelGenerators, block,
 					new TextureMapping().put(SLOT_0, TextureMapping.getBlockTexture(block, "_connected"))
 							.put(TextureSlot.PARTICLE, carvedParticle(reLo, "_table")));
@@ -108,7 +106,6 @@ public class UFModelProvider extends FabricModelProvider {
 							.put(TextureSlot.PARTICLE, carvedParticle(reLo, "_chair")));
 		});
 		UFObjects.STOOL_BLOCKS.forEachEntry((block, reLo) -> {
-			WoodSet woodSet = UFObjects.getWoodSet(block).orElseThrow(() -> new AssertionError("WoodSet is null"));
 			registerStool(blockModelGenerators, block,
 					new TextureMapping().put(SLOT_0, TextureMapping.getBlockTexture(block))
 							.put(TextureSlot.PARTICLE, carvedParticle(reLo, "_stool")));
@@ -142,7 +139,6 @@ public class UFModelProvider extends FabricModelProvider {
 							.put(TextureSlot.PARTICLE, carvedParticle(reLo, "_drawer")));
 		});
 		UFObjects.BENCH_BLOCKS.forEachEntry((block, reLo) -> {
-			WoodSet woodSet = UFObjects.getWoodSet(block).orElseThrow(() -> new AssertionError("WoodSet is null"));
 			registerBench(blockModelGenerators, block,
 					new TextureMapping().put(SLOT_0, TextureMapping.getBlockTexture(block))
 							.put(TextureSlot.PARTICLE, carvedParticle(reLo, "_bench")),
@@ -221,7 +217,6 @@ public class UFModelProvider extends FabricModelProvider {
 							.put(TextureSlot.PARTICLE, carvedParticle(reLo, "_open_riser_stairs")));
 		});
 		UFObjects.RAILING_BLOCKS.forEachEntry((block, reLo) -> {
-			WoodSet woodSet = UFObjects.getWoodSet(block).orElseThrow(() -> new AssertionError("WoodSet is null"));
 			registerRailing(blockModelGenerators, block,
 					new TextureMapping().put(SLOT_0, TextureMapping.getBlockTexture(block))
 							.put(TextureSlot.PARTICLE, carvedParticle(reLo, "_railing")));
@@ -391,9 +386,6 @@ public class UFModelProvider extends FabricModelProvider {
 		UFObjects.CLOCK_BLOCKS.forEachEntry((block, reLo) -> registerWallClock(blockModelGenerators, block,
 				new TextureMapping().put(SLOT_0, TextureMapping.getBlockTexture(block))
 						.put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(block))));
-//		registerFloorLamp(blockModelGenerators, UFObjects.SPRUCE_FLOOR_LAMP,
-//				new TextureMapping().put(SLOT_2, UnusualFurniture.id("block/table_lamp"))
-//						.put(TextureSlot.PARTICLE, UnusualFurniture.id("block/table_lamp")));
 		// The plush item models are drawn by the plush entity; the legacy blocks keep their block states until they convert
 		registerPigLikePlush(blockModelGenerators, UFObjects.LEGACY_PIG_PLUSH,
 				new TextureMapping().put(SLOT_1, TextureMapping.getBlockTexture(UFObjects.LEGACY_PIG_PLUSH))

@@ -3,6 +3,9 @@ package net.toopa.unusual_furniture.common.item;
 import java.util.List;
 
 import net.toopa.unusual_furniture.common.frost.Frost;
+//? if <1.20.5 {
+/*import org.jspecify.annotations.Nullable;
+*///?}
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -35,13 +38,16 @@ public class FrostBagItem extends Item {
 	public InteractionResult useOn(UseOnContext context) {
 		Level level = context.getLevel();
 		BlockPos pos = context.getClickedPos();
+		Player player = context.getPlayer();
+		if (player != null && (!player.mayBuild() || !level.mayInteract(player, pos))) {
+			return InteractionResult.FAIL;
+		}
 		BlockState state = level.getBlockState(pos);
 		if (!Frost.canFrost(state) || Frost.isFrosted(level, pos)) {
 			return InteractionResult.PASS;
 		}
 
 		if (level instanceof ServerLevel serverLevel && Frost.place(serverLevel, pos)) {
-			Player player = context.getPlayer();
 			VoxelShape shape = state.getShape(level, pos);
 			double top = shape.isEmpty() ? 1.0 : shape.max(Direction.Axis.Y);
 			serverLevel.sendParticles(ParticleTypes.SNOWFLAKE,
@@ -60,7 +66,7 @@ public class FrostBagItem extends Item {
 	//? if >=1.20.5 {
 	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
 	//?} else {
-	/*public void appendHoverText(ItemStack stack, net.minecraft.world.level.@org.jspecify.annotations.Nullable Level context, List<Component> tooltip, TooltipFlag flag) {
+	/*public void appendHoverText(ItemStack stack, @Nullable Level context, List<Component> tooltip, TooltipFlag flag) {
 	*///?}
 		super.appendHoverText(stack, context, tooltip, flag);
 		tooltip.add(Component.translatable(DESCRIPTION_KEY));

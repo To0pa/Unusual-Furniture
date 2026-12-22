@@ -10,9 +10,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import it.unimi.dsi.fastutil.longs.Long2ByteMap;
 import net.toopa.unusual_furniture.UnusualFurniture;
+import net.toopa.unusual_furniture.common.cloth.Cloth;
 import net.toopa.unusual_furniture.common.network.ClothSyncPayload;
 import net.toopa.unusual_furniture.common.reg.UFBlockTags;
-import net.toopa.unusual_furniture.common.cloth.Cloth;
 
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -83,6 +83,18 @@ public final class ClothRenderer {
 		}
 	}
 
+	public static void clearPositions() {
+		for (OverlayRenderer overlay : OVERLAYS.values()) {
+			overlay.clearPositions();
+		}
+	}
+
+	public static void clearCache() {
+		for (OverlayRenderer overlay : OVERLAYS.values()) {
+			overlay.clearCache();
+		}
+	}
+
 	/** @param poseStack the level's pose stack, empty when the camera rotation is in the model view matrix */
 	public static void render(Camera camera, PoseStack poseStack) {
 		Minecraft minecraft = Minecraft.getInstance();
@@ -100,6 +112,7 @@ public final class ClothRenderer {
 		double maxDistanceSqr = maxDistance * maxDistance;
 		Map<OverlayRenderer.Mesh, List<Visible>> visible = new IdentityHashMap<>();
 		BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+		BlockPos.MutableBlockPos scratch = new BlockPos.MutableBlockPos();
 		for (Long2ByteMap.Entry entry : cloths.long2ByteEntrySet()) {
 			long packed = entry.getLongKey();
 			cursor.set(packed);
@@ -110,9 +123,12 @@ public final class ClothRenderer {
 			if (!Cloth.canCover(state)) {
 				continue;
 			}
-			BlockPos pos = cursor.immutable();
 			OverlayRenderer overlay = OVERLAYS.get(DyeColor.byId(entry.getByteValue()));
-			OverlayRenderer.Mesh mesh = overlay.meshAt(level, pos, packed, state, surroundings(level, pos, cloths));
+			if (overlay == null) {
+				continue;
+			}
+			BlockPos pos = cursor.immutable();
+			OverlayRenderer.Mesh mesh = overlay.meshAt(level, pos, packed, state, surroundings(level, pos, cloths, scratch));
 			if (mesh.renderType() != null) {
 				visible.computeIfAbsent(mesh, key -> new ArrayList<>()).add(new Visible(overlay, pos, state));
 			}
@@ -125,29 +141,34 @@ public final class ClothRenderer {
 		// One texture at a time: the buffer source draws a batch as soon as another render type is asked for
 		visible.forEach((mesh, list) -> {
 			RenderType renderType = mesh.renderType();
+			if (renderType == null) {
+				return;
+			}
 			VertexConsumer consumer = buffers.getBuffer(renderType);
-			for (Visible v : list) {
-				v.overlay().draw(consumer, poseStack, level, v.pos(), v.state(), mesh, cam);
+			for (Visible entry : list) {
+				entry.overlay().draw(consumer, poseStack, level, entry.pos(), entry.state(), mesh, cam);
 			}
 			buffers.endBatch(renderType);
 		});
 	}
 
 	/** Where the blocks around fill the spots against each side, and where the fall along each side stops. */
-	private static OverlayRenderer.Surroundings surroundings(ClientLevel level, BlockPos pos, Long2ByteMap cloths) {
+	private static OverlayRenderer.Surroundings surroundings(ClientLevel level, BlockPos pos, Long2ByteMap cloths, BlockPos.MutableBlockPos scratch) {
 		short[] occupied = new short[SIDES.length * PIXELS];
 		for (Direction side : SIDES) {
-			fillOccupied(level, pos, side, occupied);
+			fillOccupied(level, pos, side, occupied, scratch);
 		}
 		float top = topOf(level, pos);
 		int ends = 0;
 		for (Direction side : SIDES) {
 			int bits = 0;
 			// Left and right when looking at this side from outside the block
-			if (!fallGoesOn(level, pos.relative(side.getClockWise()), top, side, PIXELS - 1, cloths)) {
+			scratch.setWithOffset(pos, side.getClockWise());
+			if (!fallGoesOn(level, scratch, top, side, PIXELS - 1, cloths)) {
 				bits |= OverlayRenderer.Surroundings.LEFT_END;
 			}
-			if (!fallGoesOn(level, pos.relative(side.getCounterClockWise()), top, side, 0, cloths)) {
+			scratch.setWithOffset(pos, side.getCounterClockWise());
+			if (!fallGoesOn(level, scratch, top, side, 0, cloths)) {
 				bits |= OverlayRenderer.Surroundings.RIGHT_END;
 			}
 			ends |= bits << (side.get2DDataValue() * 2);
@@ -156,31 +177,19 @@ public final class ClothRenderer {
 	}
 
 	/** Marks the pixels of this side of the block where the block next to it fills the spot right against it. */
-	private static void fillOccupied(ClientLevel level, BlockPos pos, Direction side, short[] occupied) {
-		BlockPos next = pos.relative(side);
-		VoxelShape shape = level.getBlockState(next).getShape(level, next);
+	private static void fillOccupied(ClientLevel level, BlockPos pos, Direction side, short[] occupied, BlockPos.MutableBlockPos scratch) {
+		scratch.setWithOffset(pos, side);
+		VoxelShape shape = level.getBlockState(scratch).getShape(level, scratch);
 		if (shape.isEmpty()) {
 			return;
 		}
 		float reach = 1.0F / (PIXELS * 2);
 		for (AABB box : shape.toAabbs()) {
-			// The box must touch the side shared with this block
-			boolean touches = switch (side) {
-				case NORTH -> box.maxZ > 1 - reach;
-				case SOUTH -> box.minZ < reach;
-				case WEST -> box.maxX > 1 - reach;
-				default -> box.minX < reach;
-			};
-			if (!touches) {
+			if (!touchesSide(box, side.getOpposite(), reach)) {
 				continue;
 			}
-			float from, to;
-			switch (side) {
-				case NORTH -> { from = 1 - (float) box.maxX; to = 1 - (float) box.minX; }
-				case SOUTH -> { from = (float) box.minX; to = (float) box.maxX; }
-				case WEST -> { from = (float) box.minZ; to = (float) box.maxZ; }
-				default -> { from = 1 - (float) box.maxZ; to = 1 - (float) box.minZ; }
-			}
+			float from = sideFrom(box, side);
+			float to = sideTo(box, side);
 			int rows = 0;
 			for (int row = 0; row < PIXELS; row++) {
 				float y = (row + 0.5F) / PIXELS;
@@ -209,10 +218,24 @@ public final class ClothRenderer {
 				|| !topReaches(level, next, side, pixel, top)) {
 			return false;
 		}
-		short[] occupied = new short[SIDES.length * PIXELS];
-		fillOccupied(level, next, side, occupied);
 		int row = Math.min(PIXELS - 1, Math.max(0, (int) Math.ceil(top * PIXELS - EPSILON) - 1));
-		return (occupied[side.get2DDataValue() * PIXELS + pixel] >> row & 1) == 0;
+		return !isPixelOccupied(level, next.relative(side), side, pixel, row);
+	}
+
+	private static boolean isPixelOccupied(ClientLevel level, BlockPos neighbor, Direction side, int pixel, int row) {
+		VoxelShape shape = level.getBlockState(neighbor).getShape(level, neighbor);
+		if (shape.isEmpty()) {
+			return false;
+		}
+		float reach = 1.0F / (PIXELS * 2);
+		float y = (row + 0.5F) / PIXELS;
+		float along = (pixel + 0.5F) / PIXELS;
+		for (AABB box : shape.toAabbs()) {
+			if (y > box.minY && y < box.maxY && touchesSide(box, side.getOpposite(), reach) && along > sideFrom(box, side) && along < sideTo(box, side)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
@@ -226,24 +249,38 @@ public final class ClothRenderer {
 			if (Math.abs((float) box.maxY - top) > EPSILON) {
 				continue;
 			}
-			boolean touches = switch (side) {
-				case NORTH -> box.minZ < reach;
-				case SOUTH -> box.maxZ > 1 - reach;
-				case WEST -> box.minX < reach;
-				default -> box.maxX > 1 - reach;
-			};
-			float from, to;
-			switch (side) {
-				case NORTH -> { from = 1 - (float) box.maxX; to = 1 - (float) box.minX; }
-				case SOUTH -> { from = (float) box.minX; to = (float) box.maxX; }
-				case WEST -> { from = (float) box.minZ; to = (float) box.maxZ; }
-				default -> { from = 1 - (float) box.maxZ; to = 1 - (float) box.minZ; }
-			}
-			if (touches && along > from && along < to) {
+			if (touchesSide(box, side, reach) && along > sideFrom(box, side) && along < sideTo(box, side)) {
 				return true;
 			}
 		}
 		return false;
+	}
+
+	private static boolean touchesSide(AABB box, Direction side, float reach) {
+		return switch (side) {
+			case NORTH -> box.minZ < reach;
+			case SOUTH -> box.maxZ > 1 - reach;
+			case WEST -> box.minX < reach;
+			default -> box.maxX > 1 - reach;
+		};
+	}
+
+	private static float sideFrom(AABB box, Direction side) {
+		return switch (side) {
+			case NORTH -> 1 - (float) box.maxX;
+			case SOUTH -> (float) box.minX;
+			case WEST -> (float) box.minZ;
+			default -> 1 - (float) box.maxZ;
+		};
+	}
+
+	private static float sideTo(AABB box, Direction side) {
+		return switch (side) {
+			case NORTH -> 1 - (float) box.minX;
+			case SOUTH -> (float) box.maxX;
+			case WEST -> (float) box.maxZ;
+			default -> 1 - (float) box.minZ;
+		};
 	}
 
 	/** The height of the top of the block here, or NaN without a shape. */

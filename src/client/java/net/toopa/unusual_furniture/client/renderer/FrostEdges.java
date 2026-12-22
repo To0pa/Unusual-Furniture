@@ -8,7 +8,6 @@ import net.toopa.unusual_furniture.UnusualFurniture;
 import net.toopa.unusual_furniture.common.frost.Frost;
 
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
@@ -33,6 +32,8 @@ final class FrostEdges {
 	private static final double EPSILON = 1.0E-4;
 	/** Above the top, so it doesn't flicker with it. */
 	private static final float LIFT = 0.001F;
+	/** Corners going around so the quad faces up. */
+	private static final float[][] CORNERS = {{0, 0}, {0, 1}, {1, 1}, {1, 0}};
 
 	private FrostEdges() {
 	}
@@ -48,12 +49,16 @@ final class FrostEdges {
 			return;
 		}
 		Vec3 eye = SubLevels.toBlockSpace(pos, cam);
+		List<AABB> boxes = shape.toAabbs();
+		double shapeMaxY = shape.max(Direction.Axis.Y);
+		BlockPos.MutableBlockPos next = new BlockPos.MutableBlockPos();
+		BlockPos.MutableBlockPos lightScratch = new BlockPos.MutableBlockPos();
 		for (Direction direction : Direction.Plane.HORIZONTAL) {
-			double top = edgeTop(shape, direction, 0);
+			double top = edgeTop(boxes, shapeMaxY, direction, 0);
 			if (Double.isNaN(top) || eye.y < pos.getY() + top) {
 				continue;
 			}
-			BlockPos next = pos.relative(direction);
+			next.setWithOffset(pos, direction);
 			if (Frost.isFrosted(level, next)) {
 				continue;
 			}
@@ -61,12 +66,16 @@ final class FrostEdges {
 			if (!Frost.canFrost(nextState) || !solid(level, next, nextState)) {
 				continue;
 			}
-			double nextTop = edgeTop(nextState.getShape(level, next), direction.getOpposite(), REACH);
+			VoxelShape nextShape = nextState.getShape(level, next);
+			if (nextShape.isEmpty()) {
+				continue;
+			}
+			double nextTop = edgeTop(nextShape.toAabbs(), nextShape.max(Direction.Axis.Y), direction.getOpposite(), REACH);
 			if (Double.isNaN(nextTop) || Math.abs(nextTop - top) > EPSILON) {
 				continue;
 			}
 			int piece = Math.floorMod(Mth.murmurHash3Mixer((int) (Mth.getSeed(pos) ^ direction.get2DDataValue())), PIECES);
-			quad(consumer, poseStack, level, next, (float) top + LIFT, direction.getOpposite(), piece, cam);
+			quad(consumer, poseStack, level, next, (float) top + LIFT, direction.getOpposite(), piece, cam, lightScratch);
 		}
 	}
 
@@ -82,10 +91,9 @@ final class FrostEdges {
 	 * The height of the shape's top along its edge on this side, when the highest part there runs along the whole
 	 * edge and at least {@code depth} into the block; NaN otherwise.
 	 */
-	private static double edgeTop(VoxelShape shape, Direction side, double depth) {
+	private static double edgeTop(List<AABB> boxes, double shapeMaxY, Direction side, double depth) {
 		double best = Double.NaN;
 		boolean covers = false;
-		List<AABB> boxes = shape.toAabbs();
 		for (AABB box : boxes) {
 			boolean onEdge = side.getAxisDirection() == Direction.AxisDirection.POSITIVE ? box.max(side.getAxis()) >= 1 - EPSILON : box.min(side.getAxis()) <= EPSILON;
 			if (!onEdge) {
@@ -101,21 +109,19 @@ final class FrostEdges {
 				covers |= full;
 			}
 		}
-		if (Double.isNaN(best) || !covers || shape.max(Direction.Axis.Y) > best + EPSILON) {
+		if (Double.isNaN(best) || !covers || shapeMaxY > best + EPSILON) {
 			return Double.NaN;
 		}
 		return best;
 	}
 
 	/** A piece over the whole top of the block at {@code pos}, its frost against the {@code toward} edge. */
-	private static void quad(VertexConsumer consumer, PoseStack poseStack, ClientLevel level, BlockPos pos, float y, Direction toward, int piece, Vec3 cam) {
+	private static void quad(VertexConsumer consumer, PoseStack poseStack, ClientLevel level, BlockPos pos, float y, Direction toward, int piece, Vec3 cam, BlockPos.MutableBlockPos lightScratch) {
 		poseStack.pushPose();
 		SubLevels.moveTo(poseStack, pos, Vec3.atLowerCornerOf(pos), cam);
 		PoseStack.Pose pose = poseStack.last();
-		int light = LevelRenderer.getLightColor(level, pos.above());
-		// Corners going around so the quad faces up
-		float[][] corners = {{0, 0}, {0, 1}, {1, 1}, {1, 0}};
-		for (float[] corner : corners) {
+		int light = OverlayRenderer.lightFacing(level, pos, Direction.UP, lightScratch);
+		for (float[] corner : CORNERS) {
 			float x = corner[0], z = corner[1];
 			// Turn the corner into the piece's own frame, where the frost lies along the north edge (v = 0)
 			float u, v;

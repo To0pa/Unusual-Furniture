@@ -1,10 +1,14 @@
 package net.toopa.unusual_furniture.common.frost;
 
+import java.util.Optional;
+
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.toopa.unusual_furniture.UnusualFurniture;
 
 import net.minecraft.core.BlockPos;
+//? if >=1.20.5 {
 import net.minecraft.core.HolderLookup;
+//?}
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -14,14 +18,25 @@ public class FrostData extends SavedData {
 
 	private static final String NAME = UnusualFurniture.MOD_ID + "_frost";
 	private static final String POSITIONS_KEY = "positions";
+	//? if >=1.20.5 {
+	private static final SavedData.Factory<FrostData> FACTORY = new SavedData.Factory<>(FrostData::new, FrostData::load, null);
+	//?}
 
 	private final LongOpenHashSet positions = new LongOpenHashSet();
 
 	public static FrostData get(ServerLevel level) {
 		//? if >=1.20.5 {
-		return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(FrostData::new, FrostData::load, null), NAME);
+		return level.getDataStorage().computeIfAbsent(FACTORY, NAME);
 		//?} else {
 		/*return level.getDataStorage().computeIfAbsent(FrostData::load, FrostData::new, NAME);
+		*///?}
+	}
+
+	public static Optional<FrostData> getIfPresent(ServerLevel level) {
+		//? if >=1.20.5 {
+		return Optional.ofNullable(level.getDataStorage().get(FACTORY, NAME));
+		//?} else {
+		/*return Optional.ofNullable(level.getDataStorage().get(FrostData::load, NAME));
 		*///?}
 	}
 

@@ -1,14 +1,18 @@
 package net.toopa.unusual_furniture.common.block;
 
+//? if >=1.20.3 {
 import com.mojang.serialization.MapCodec;
+//?}
 import net.toopa.unusual_furniture.common.reg.UFItemTags;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -26,9 +30,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 //? if <1.20.5 {
 /*import net.minecraft.world.level.BlockGetter;
-*///?}
-//? if <1.20.5 {
-/*import net.toopa.unusual_furniture.common.backport.LegacyBlockUse;
+import net.toopa.unusual_furniture.common.backport.LegacyBlockUse;
 *///?}
 
 public class SittableBlock extends HorizontalDirectionalBlock implements ISittableBlock, SimpleWaterloggedBlock {
@@ -49,20 +51,28 @@ public class SittableBlock extends HorizontalDirectionalBlock implements ISittab
 	//? if <1.20.5 {
 	/*@Override
 	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-		return LegacyBlockUse.use(state, level, pos, player, hand, hit, null, this::useWithoutItem);
+		return LegacyBlockUse.use(state, level, pos, player, hand, hit, this::useItemOn, this::useWithoutItem);
 	}
 	*///?}
 
 	//? if >=1.20.5 {
 	@Override
 	//?}
-	public InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hit) {
-		InteractionHand hand = player.getUsedItemHand();
-		ItemStack stack = player.getItemInHand(hand);
-		if (state.getBlock() instanceof SimpleWaterloggedBlock && stack.is(UFItemTags.COMMON_WATER_BUCKETS)) {
-			return InteractionResult.FAIL;
+	public ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+		if (stack.is(Items.WATER_BUCKET) || stack.is(UFItemTags.COMMON_WATER_BUCKETS)) {
+			return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
 		}
-		return this.sitOn(world, pos, player, state.getValue(FACING)) ? InteractionResult.SUCCESS : InteractionResult.FAIL;
+		return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+	}
+
+	//? if >=1.20.5 {
+	@Override
+	//?}
+	public InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hit) {
+		if (world.isClientSide) {
+			return InteractionResult.SUCCESS;
+		}
+		return this.sitOn(world, pos, player, state.getValue(FACING)) ? InteractionResult.CONSUME : InteractionResult.PASS;
 	}
 
 	@Override

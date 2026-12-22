@@ -51,8 +51,7 @@ public class ForgeEntrypoint {
 		UnusualFurniture.init();
 
 		modBus.addListener(ForgeEntrypoint::register);
-		UFRegistryAliases.addAliases();
-		modBus.addListener((BuildCreativeModeTabContentsEvent event) -> UFEventHandler.addToCreativeTab(event));
+		modBus.addListener(UFEventHandler::addToCreativeTab);
 
 		MinecraftForge.EVENT_BUS.addListener(ForgeEntrypoint::onUseBlock);
 		MinecraftForge.EVENT_BUS.addListener(ForgeEntrypoint::onToolModification);
@@ -63,9 +62,11 @@ public class ForgeEntrypoint {
 		if (event.getRegistryKey().equals(Registries.BLOCK)) {
 			UFObjects.setup();
 			UFObjects.registerBlocks();
+			UFRegistryAliases.addBlockAliases();
 		}
 		if (event.getRegistryKey().equals(Registries.ITEM)) {
 			UFObjects.registerItems();
+			UFRegistryAliases.addItemAliases();
 		}
 		if (event.getRegistryKey().equals(Registries.BLOCK_ENTITY_TYPE)) {
 			UFBlockEntityTypes.init();
@@ -103,6 +104,9 @@ public class ForgeEntrypoint {
 
 	/^* Vanilla's honeycomb only knows vanilla copper before data maps, so it is done here for the mod's waxables. *^/
 	private static InteractionResult waxWithHoneycomb(Player player, Level level, BlockPos pos, ItemStack stack) {
+		if (player.isSpectator() || !player.mayBuild() || !level.mayInteract(player, pos)) {
+			return InteractionResult.PASS;
+		}
 		BlockState state = level.getBlockState(pos);
 		Block waxed = ForgeCommonAbstraction.WAXABLES.get(state.getBlock());
 		if (!stack.is(Items.HONEYCOMB) || waxed == null) {

@@ -18,7 +18,11 @@ import net.toopa.unusual_furniture.common.reg.UFItemTags;
 
 public class UFItemTagProvider extends FabricTagProvider.ItemTagProvider {
 
-	private static final TagKey<Item> WATER_BUCKETS = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "buckets/water"));
+	private static final TagKey<Item> WATER_BUCKETS_COMMON = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "buckets/water"));
+	private static final TagKey<Item> WATER_BUCKETS_FABRIC_LEGACY = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "water_buckets"));
+	private static final TagKey<Item> WATER_BUCKETS_FORGE = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("forge", "buckets/water"));
+	private static final TagKey<Item> MUSHROOMS_COMMON = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "mushrooms"));
+	private static final TagKey<Item> MUSHROOMS_FORGE = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("forge", "mushrooms"));
 
 	public UFItemTagProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> completableFuture) {
 		super(output, completableFuture, null);
@@ -27,7 +31,16 @@ public class UFItemTagProvider extends FabricTagProvider.ItemTagProvider {
 	@Override
 	protected void addTags(HolderLookup.Provider wrapperLookup) {
 		getOrCreateTagBuilder(UFItemTags.COMMON_WATER_BUCKETS)
-				.addOptionalTag(WATER_BUCKETS);
+				.add(Items.WATER_BUCKET)
+				.addOptionalTag(WATER_BUCKETS_COMMON)
+				.addOptionalTag(WATER_BUCKETS_FABRIC_LEGACY)
+				.addOptionalTag(WATER_BUCKETS_FORGE);
+
+		getOrCreateTagBuilder(UFItemTags.MUSHROOMS)
+				.add(Items.RED_MUSHROOM)
+				.add(Items.BROWN_MUSHROOM)
+				.addOptionalTag(MUSHROOMS_COMMON)
+				.addOptionalTag(MUSHROOMS_FORGE);
 
 		getOrCreateTagBuilder(UFItemTags.TROPICAL_PLANTS)
 				.add(Items.SMALL_DRIPLEAF)

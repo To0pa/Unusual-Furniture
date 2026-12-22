@@ -3,17 +3,22 @@ package net.toopa.unusual_furniture.common.block;
 import java.util.EnumMap;
 import java.util.Map;
 
+//? if >=1.20.3 {
 import com.mojang.serialization.MapCodec;
+//?}
 import net.toopa.unusual_furniture.common.block.properties.ModularSofaProperty;
 import net.toopa.unusual_furniture.common.reg.UFBlockTags;
+import net.toopa.unusual_furniture.common.reg.UFItemTags;
 import net.toopa.unusual_furniture.common.util.VoxelShapeUtils;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -21,13 +26,13 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.Mirror;
-import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.AABB;
@@ -36,8 +41,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 //? if <1.20.5 {
-/*import net.minecraft.world.InteractionResult;
-import net.toopa.unusual_furniture.common.backport.LegacyBlockUse;
+/*import net.toopa.unusual_furniture.common.backport.LegacyBlockUse;
 *///?}
 
 public class SofaBlock extends HorizontalDirectionalBlock implements ISittableBlock, SimpleWaterloggedBlock {
@@ -68,36 +72,25 @@ public class SofaBlock extends HorizontalDirectionalBlock implements ISittableBl
 
 	@Override
 	public BlockState mirror(BlockState state, Mirror mirror) {
-		Direction direction = state.getValue(FACING);
-		ModularSofaProperty couchShape = state.getValue(SHAPE);
-		switch (mirror) {
-			case LEFT_RIGHT -> {
-				if (direction.getAxis() == Direction.Axis.Z) {
-					var shape = switch (couchShape) {
-						case OUTER_LEFT -> ModularSofaProperty.OUTER_RIGHT;
-						case OUTER_RIGHT -> ModularSofaProperty.OUTER_LEFT;
-						case INNER_LEFT -> ModularSofaProperty.INNER_RIGHT;
-						case INNER_RIGHT -> ModularSofaProperty.INNER_LEFT;
-						default -> couchShape;
-					};
-					return state.rotate(Rotation.CLOCKWISE_180).setValue(SHAPE, shape);
-				}
-			}
-			case FRONT_BACK -> {
-				if (direction.getAxis() == Direction.Axis.X) {
-					var shape = switch (couchShape) {
-						case OUTER_LEFT -> ModularSofaProperty.OUTER_RIGHT;
-						case OUTER_RIGHT -> ModularSofaProperty.OUTER_LEFT;
-						case INNER_LEFT -> ModularSofaProperty.INNER_LEFT;
-						case INNER_RIGHT -> ModularSofaProperty.INNER_RIGHT;
-						default -> couchShape;
-					};
-					return state.rotate(Rotation.CLOCKWISE_180).setValue(SHAPE, shape);
-				}
-			}
+		if (mirror == Mirror.NONE) {
+			return state;
 		}
+		ModularSofaProperty sofaShape = state.getValue(SHAPE);
+		ModularSofaProperty mirrored = switch (sofaShape) {
+			case LEFT -> ModularSofaProperty.RIGHT;
+			case RIGHT -> ModularSofaProperty.LEFT;
+			case OUTER_LEFT -> ModularSofaProperty.OUTER_RIGHT;
+			case OUTER_RIGHT -> ModularSofaProperty.OUTER_LEFT;
+			case INNER_LEFT -> ModularSofaProperty.INNER_RIGHT;
+			case INNER_RIGHT -> ModularSofaProperty.INNER_LEFT;
+			default -> sofaShape;
+		};
+		return state.rotate(mirror.getRotation(state.getValue(FACING))).setValue(SHAPE, mirrored);
+	}
 
-		return state.rotate(mirror.getRotation(state.getValue(FACING)));
+	@Override
+	public FluidState getFluidState(BlockState state) {
+		return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
 	}
 
 	@Override
@@ -119,7 +112,7 @@ public class SofaBlock extends HorizontalDirectionalBlock implements ISittableBl
 	//? if <1.20.5 {
 	/*@Override
 	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-		return LegacyBlockUse.use(state, level, pos, player, hand, hit, this::useItemOn, null);
+		return LegacyBlockUse.use(state, level, pos, player, hand, hit, this::useItemOn, this::useWithoutItem);
 	}
 	*///?}
 
@@ -127,10 +120,20 @@ public class SofaBlock extends HorizontalDirectionalBlock implements ISittableBl
 	@Override
 	//?}
 	public ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
-		if (this.sitOn(level, pos, player, state.getValue(FACING))) {
-			return ItemInteractionResult.CONSUME;
+		if (stack.is(Items.WATER_BUCKET) || stack.is(UFItemTags.COMMON_WATER_BUCKETS)) {
+			return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
 		}
-		return ItemInteractionResult.CONSUME_PARTIAL;
+		return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+	}
+
+	//? if >=1.20.5 {
+	@Override
+	//?}
+	public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+		if (level.isClientSide) {
+			return InteractionResult.SUCCESS;
+		}
+		return this.sitOn(level, pos, player, state.getValue(FACING)) ? InteractionResult.CONSUME : InteractionResult.PASS;
 	}
 
 	@Override
@@ -143,39 +146,37 @@ public class SofaBlock extends HorizontalDirectionalBlock implements ISittableBl
 
 	public boolean canTakeShape(BlockState state, BlockGetter level, BlockPos pos, Direction face) {
 		BlockState other = level.getBlockState(pos.relative(face));
-		return !other.is(UFBlockTags.SOFA) || other.getValue(FACING) != state.getValue(FACING);
+		return !other.is(UFBlockTags.SOFA) || !other.hasProperty(FACING) || other.getValue(FACING) != state.getValue(FACING);
 	}
 
 	public ModularSofaProperty getShape(BlockState state, BlockGetter level, BlockPos pos) {
 		Direction direction = state.getValue(FACING);
 
-		BlockState state1 = level.getBlockState(pos.relative(direction.getOpposite()));
-		if (state1.is(UFBlockTags.SOFA) && state1.getBlock() instanceof SofaBlock) {
-			Direction dir = state1.getValue(FACING);
-			if (dir.getAxis() != state.getValue(FACING).getAxis() && canTakeShape(state, level, pos, dir)) {
-				return dir == direction.getCounterClockWise() ?
-						ModularSofaProperty.OUTER_LEFT :
-						ModularSofaProperty.OUTER_RIGHT;
+		BlockState backState = level.getBlockState(pos.relative(direction.getOpposite()));
+		if (backState.is(UFBlockTags.SOFA) && backState.getBlock() instanceof SofaBlock) {
+			Direction dir = backState.getValue(FACING);
+			if (dir.getAxis() != direction.getAxis() && canTakeShape(state, level, pos, dir)) {
+				return dir == direction.getCounterClockWise() ? ModularSofaProperty.OUTER_LEFT : ModularSofaProperty.OUTER_RIGHT;
 			}
 		}
 
-		BlockState state2 = level.getBlockState(pos.relative(direction));
-		if (state2.is(UFBlockTags.SOFA) && state2.getBlock() instanceof SofaBlock) {
-			Direction dir = state2.getValue(FACING);
-			if (dir.getAxis() != state.getValue(FACING).getAxis() && canTakeShape(state, level, pos, dir.getOpposite())) {
-				return dir == direction.getCounterClockWise() ?
-						ModularSofaProperty.INNER_LEFT :
-						ModularSofaProperty.INNER_RIGHT;
+		BlockState frontState = level.getBlockState(pos.relative(direction));
+		if (frontState.is(UFBlockTags.SOFA) && frontState.getBlock() instanceof SofaBlock) {
+			Direction dir = frontState.getValue(FACING);
+			if (dir.getAxis() != direction.getAxis() && canTakeShape(state, level, pos, dir.getOpposite())) {
+				return dir == direction.getCounterClockWise() ? ModularSofaProperty.INNER_LEFT : ModularSofaProperty.INNER_RIGHT;
 			}
 		}
 
-		BlockState state3 = level.getBlockState(pos.relative(direction.getClockWise().getOpposite()));
-		BlockState state4 = level.getBlockState(pos.relative(direction.getClockWise()));
-		if (!state3.is(UFBlockTags.SOFA) && !state4.is(UFBlockTags.SOFA)) {
+		BlockState leftState = level.getBlockState(pos.relative(direction.getCounterClockWise()));
+		BlockState rightState = level.getBlockState(pos.relative(direction.getClockWise()));
+		boolean connectLeft = leftState.is(UFBlockTags.SOFA) && leftState.hasProperty(FACING) && leftState.getValue(FACING) == direction;
+		boolean connectRight = rightState.is(UFBlockTags.SOFA) && rightState.hasProperty(FACING) && rightState.getValue(FACING) == direction;
+		if (!connectLeft && !connectRight) {
 			return ModularSofaProperty.SINGLE;
-		} else if (!state3.is(UFBlockTags.SOFA)) {
+		} else if (!connectLeft) {
 			return ModularSofaProperty.RIGHT;
-		} else if (!state4.is(UFBlockTags.SOFA)) {
+		} else if (!connectRight) {
 			return ModularSofaProperty.LEFT;
 		} else {
 			return ModularSofaProperty.MIDDLE;
@@ -217,7 +218,6 @@ public class SofaBlock extends HorizontalDirectionalBlock implements ISittableBl
 			).optimize();
 
 			case LEFT -> Shapes.or(
-
 					box(13, 8, 0, 17, 12, 16),
 					box(13, 0, 13, 16, 2, 16),
 					box(13, 0, 0, 16, 2, 3),
@@ -243,7 +243,7 @@ public class SofaBlock extends HorizontalDirectionalBlock implements ISittableBl
 					box(0, 2, 0, 16, 8, 16),
 					box(0, 8, 12, 12, 17, 16),
 					box(12, 8, 0, 16, 17, 16),
-					box(0, 0, 0, 3, 0, 3)
+					box(13, 0, 13, 16, 2, 16)
 			).optimize();
 
 			case INNER_RIGHT -> Shapes.or(

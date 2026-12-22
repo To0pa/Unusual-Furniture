@@ -1,14 +1,16 @@
 package net.toopa.unusual_furniture.common.cloth;
 
+import java.util.Arrays;
+import java.util.Optional;
+
 import it.unimi.dsi.fastutil.longs.Long2ByteMap;
 import it.unimi.dsi.fastutil.longs.Long2ByteMaps;
 import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
 import net.toopa.unusual_furniture.CommonAbstraction;
-import net.toopa.unusual_furniture.common.item.ClothItem;
-import net.toopa.unusual_furniture.common.network.ClothSyncPayload;
-import net.toopa.unusual_furniture.common.block.TropicalPlantBlock;
 import net.toopa.unusual_furniture.common.block.WallTropicalPlantBlock;
 import net.toopa.unusual_furniture.common.frost.Frost;
+import net.toopa.unusual_furniture.common.item.ClothItem;
+import net.toopa.unusual_furniture.common.network.ClothSyncPayload;
 import net.toopa.unusual_furniture.common.reg.UFObjects;
 import org.jspecify.annotations.Nullable;
 
@@ -40,6 +42,8 @@ public final class Cloth {
 
 	private static final long[] NO_POSITIONS = new long[0];
 	private static final byte[] NO_COLORS = new byte[0];
+	/** Caps custom payload sizes well below vanilla's 1 MiB limit. */
+	private static final int MAX_SYNC_ENTRIES = 16384;
 
 	/** What the client knows, for the level it is in: position to colour id. */
 	private static final Long2ByteOpenHashMap CLIENT_CLOTHS = new Long2ByteOpenHashMap();
@@ -60,13 +64,12 @@ public final class Cloth {
 				&& !(block instanceof SugarCaneBlock)
 				&& !(block instanceof WebBlock)
 				&& !(block instanceof BambooSaplingBlock)
-				&& !(block instanceof TropicalPlantBlock)
 				&& !(block instanceof WallTropicalPlantBlock);
 	}
 
 	public static boolean isCovered(Level level, BlockPos pos) {
 		if (level instanceof ServerLevel serverLevel) {
-			return ClothData.get(serverLevel).get(pos) != ClothData.NONE;
+			return ClothData.getIfPresent(serverLevel).map(data -> data.get(pos) != ClothData.NONE).orElse(false);
 		}
 		return level == clientLevel && CLIENT_CLOTHS.containsKey(pos.asLong());
 	}
@@ -81,7 +84,11 @@ public final class Cloth {
 
 	/** Takes the cloth off and returns it as an item, or an empty stack if there was none. */
 	public static ItemStack remove(ServerLevel level, BlockPos pos) {
-		ClothData data = ClothData.get(level);
+		Optional<ClothData> optionalData = ClothData.getIfPresent(level);
+		if (optionalData.isEmpty()) {
+			return ItemStack.EMPTY;
+		}
+		ClothData data = optionalData.get();
 		if (data.isEmpty()) {
 			return ItemStack.EMPTY;
 		}
@@ -102,9 +109,14 @@ public final class Cloth {
 		}
 	}
 
-	/** Whether this click could take a cloth off: an empty main hand on a covered block. */
+	/** Whether this click could take a cloth off: an empty main hand on a covered block with build permission. */
 	public static boolean canTakeOff(Player player, Level level, InteractionHand hand, BlockPos pos) {
-		return hand == InteractionHand.MAIN_HAND && player.getMainHandItem().isEmpty() && !player.isSpectator() && isCovered(level, pos);
+		return hand == InteractionHand.MAIN_HAND
+				&& player.getMainHandItem().isEmpty()
+				&& !player.isSpectator()
+				&& player.mayBuild()
+				&& level.mayInteract(player, pos)
+				&& isCovered(level, pos);
 	}
 
 	/** Right-clicking a covered block with an empty hand takes the cloth back. Runs on both sides. */
@@ -115,7 +127,10 @@ public final class Cloth {
 		}
 		if (level instanceof ServerLevel serverLevel) {
 			ItemStack stack = remove(serverLevel, pos);
-			if (!stack.isEmpty() && !player.getAbilities().instabuild && !player.getInventory().add(stack)) {
+			if (stack.isEmpty()) {
+				return false;
+			}
+			if (!player.getAbilities().instabuild && !player.getInventory().add(stack)) {
 				player.drop(stack, false);
 			}
 			level.playSound(null, pos, SoundEvents.WOOL_BREAK, SoundSource.BLOCKS, 1.0F, 1.2F);
@@ -124,9 +139,14 @@ public final class Cloth {
 		return true;
 	}
 
-	/** Sends every cloth of the level, replacing what the player knew. */
+	/** Sends every cloth of the level in bounded batches, replacing what the player knew. */
 	public static void syncTo(ServerPlayer player, ServerLevel level) {
-		Long2ByteOpenHashMap all = ClothData.get(level).all();
+		Optional<ClothData> optionalData = ClothData.getIfPresent(level);
+		if (optionalData.isEmpty() || optionalData.get().isEmpty()) {
+			CommonAbstraction.INSTANCE.sendToPlayer(player, new ClothSyncPayload(true, NO_POSITIONS, NO_COLORS, NO_POSITIONS));
+			return;
+		}
+		Long2ByteMap all = optionalData.get().all();
 		long[] positions = new long[all.size()];
 		byte[] colors = new byte[all.size()];
 		int i = 0;
@@ -135,7 +155,12 @@ public final class Cloth {
 			colors[i] = entry.getByteValue();
 			i++;
 		}
-		CommonAbstraction.INSTANCE.sendToPlayer(player, new ClothSyncPayload(true, positions, colors, NO_POSITIONS));
+		for (int offset = 0; offset < positions.length; offset += MAX_SYNC_ENTRIES) {
+			int end = Math.min(offset + MAX_SYNC_ENTRIES, positions.length);
+			long[] posSlice = Arrays.copyOfRange(positions, offset, end);
+			byte[] colorSlice = Arrays.copyOfRange(colors, offset, end);
+			CommonAbstraction.INSTANCE.sendToPlayer(player, new ClothSyncPayload(offset == 0, posSlice, colorSlice, NO_POSITIONS));
+		}
 	}
 
 	private static void broadcast(ServerLevel level, ClothSyncPayload payload) {
@@ -157,9 +182,19 @@ public final class Cloth {
 		}
 		long[] added = payload.added();
 		byte[] colors = payload.colors();
+		int colorCount = DyeColor.values().length;
 		for (int i = 0; i < added.length && i < colors.length; i++) {
-			CLIENT_CLOTHS.put(added[i], colors[i]);
+			byte color = colors[i];
+			if (color >= 0 && color < colorCount) {
+				CLIENT_CLOTHS.put(added[i], color);
+			}
 		}
+	}
+
+	/** Clears client-side state on disconnect so unloaded levels are not retained. */
+	public static void clearClientState() {
+		CLIENT_CLOTHS.clear();
+		clientLevel = null;
 	}
 
 	/** The cloths the client knows for this level, position to colour id. Read only. */

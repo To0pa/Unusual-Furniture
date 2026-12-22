@@ -2,29 +2,36 @@ package net.toopa.unusual_furniture.common.block;
 
 import java.util.Map;
 
+//? if >=1.20.3 {
 import com.mojang.serialization.MapCodec;
+//?}
 import net.toopa.unusual_furniture.common.block.properties.ModularBenchProperty;
 import net.toopa.unusual_furniture.common.reg.UFBlockTags;
+import net.toopa.unusual_furniture.common.reg.UFItemTags;
 import net.toopa.unusual_furniture.common.util.VoxelShapeUtils;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.AABB;
@@ -33,8 +40,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 //? if <1.20.5 {
-/*import net.minecraft.world.InteractionResult;
-import net.toopa.unusual_furniture.common.backport.LegacyBlockUse;
+/*import net.toopa.unusual_furniture.common.backport.LegacyBlockUse;
 *///?}
 
 public class BenchBlock extends HorizontalDirectionalBlock implements ISittableBlock, SimpleWaterloggedBlock {
@@ -86,14 +92,33 @@ public class BenchBlock extends HorizontalDirectionalBlock implements ISittableB
 		return state.setValue(SHAPE, getShape(state, context.getLevel(), context.getClickedPos()));
 	}
 
+	@Override
+	public BlockState mirror(BlockState state, Mirror mirror) {
+		if (mirror == Mirror.NONE) {
+			return state;
+		}
+		ModularBenchProperty shape = state.getValue(SHAPE);
+		ModularBenchProperty mirrored = switch (shape) {
+			case LEFT -> ModularBenchProperty.RIGHT;
+			case RIGHT -> ModularBenchProperty.LEFT;
+			default -> shape;
+		};
+		return state.rotate(mirror.getRotation(state.getValue(FACING))).setValue(SHAPE, mirrored);
+	}
+
+	@Override
+	public FluidState getFluidState(BlockState state) {
+		return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+	}
+
 	public ModularBenchProperty getShape(BlockState state, BlockGetter level, BlockPos pos) {
 		Direction direction = state.getValue(FACING);
 
-		BlockState state3 = level.getBlockState(pos.relative(direction.getClockWise().getOpposite()));
-		BlockState state4 = level.getBlockState(pos.relative(direction.getClockWise()));
+		BlockState leftState = level.getBlockState(pos.relative(direction.getCounterClockWise()));
+		BlockState rightState = level.getBlockState(pos.relative(direction.getClockWise()));
 
-		boolean connectLeft = state3.is(UFBlockTags.BENCH) && state3.getValue(FACING) == direction;
-		boolean connectRight = state4.is(UFBlockTags.BENCH) && state4.getValue(FACING) == direction;
+		boolean connectLeft = leftState.is(UFBlockTags.BENCH) && leftState.hasProperty(FACING) && leftState.getValue(FACING) == direction;
+		boolean connectRight = rightState.is(UFBlockTags.BENCH) && rightState.hasProperty(FACING) && rightState.getValue(FACING) == direction;
 
 		if (!connectLeft && !connectRight) {
 			return ModularBenchProperty.SINGLE;
@@ -135,7 +160,7 @@ public class BenchBlock extends HorizontalDirectionalBlock implements ISittableB
 	//? if <1.20.5 {
 	/*@Override
 	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-		return LegacyBlockUse.use(state, level, pos, player, hand, hit, this::useItemOn, null);
+		return LegacyBlockUse.use(state, level, pos, player, hand, hit, this::useItemOn, this::useWithoutItem);
 	}
 	*///?}
 
@@ -143,9 +168,19 @@ public class BenchBlock extends HorizontalDirectionalBlock implements ISittableB
 	@Override
 	//?}
 	public ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
-		if (this.sitOn(level, pos, player, state.getValue(FACING))) {
-			return ItemInteractionResult.CONSUME;
+		if (stack.is(Items.WATER_BUCKET) || stack.is(UFItemTags.COMMON_WATER_BUCKETS)) {
+			return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
 		}
-		return ItemInteractionResult.CONSUME_PARTIAL;
+		return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+	}
+
+	//? if >=1.20.5 {
+	@Override
+	//?}
+	public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+		if (level.isClientSide) {
+			return InteractionResult.SUCCESS;
+		}
+		return this.sitOn(level, pos, player, state.getValue(FACING)) ? InteractionResult.CONSUME : InteractionResult.PASS;
 	}
 }

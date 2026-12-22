@@ -7,11 +7,14 @@ import net.toopa.unusual_furniture.common.block.CurtainBlock;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
@@ -31,18 +34,23 @@ public class CurtainBlockItem extends TwoStepPlacementBlockItem {
 		return origin.relative(right, dx).above(dy);
 	}
 
+	private boolean isPlacingBlock(BlockState state, Direction facing) {
+		return isPlacingBlock(state) && state.getValue(CurtainBlock.FACING) == facing;
+	}
+
 	@Override
 	protected List<BlockPos> getPlacingParts(Level level, BlockPos origin) {
 		BlockState originState = level.getBlockState(origin);
 		if (!isPlacingBlock(originState)) return List.of();
-		Direction right = originState.getValue(CurtainBlock.FACING).getClockWise();
+		Direction facing = originState.getValue(CurtainBlock.FACING);
+		Direction right = facing.getClockWise();
 
 		// Always a rectangle containing the origin
 		int minX = 0, maxX = 0, minY = 0, maxY = 0;
-		while (minX > -MAX_OFFSET && isPlacingBlock(level.getBlockState(cell(origin, right, minX - 1, 0)))) minX--;
-		while (maxX < MAX_OFFSET && isPlacingBlock(level.getBlockState(cell(origin, right, maxX + 1, 0)))) maxX++;
-		while (minY > -MAX_OFFSET && isPlacingBlock(level.getBlockState(cell(origin, right, 0, minY - 1)))) minY--;
-		while (maxY < MAX_OFFSET && isPlacingBlock(level.getBlockState(cell(origin, right, 0, maxY + 1)))) maxY++;
+		while (minX > -MAX_OFFSET && isPlacingBlock(level.getBlockState(cell(origin, right, minX - 1, 0)), facing)) minX--;
+		while (maxX < MAX_OFFSET && isPlacingBlock(level.getBlockState(cell(origin, right, maxX + 1, 0)), facing)) maxX++;
+		while (minY > -MAX_OFFSET && isPlacingBlock(level.getBlockState(cell(origin, right, 0, minY - 1)), facing)) minY--;
+		while (maxY < MAX_OFFSET && isPlacingBlock(level.getBlockState(cell(origin, right, 0, maxY + 1)), facing)) maxY++;
 
 		List<BlockPos> parts = new ArrayList<>();
 		parts.add(origin);
@@ -50,7 +58,7 @@ public class CurtainBlockItem extends TwoStepPlacementBlockItem {
 			for (int dy = minY; dy <= maxY; dy++) {
 				if (dx == 0 && dy == 0) continue;
 				BlockPos pos = cell(origin, right, dx, dy);
-				if (isPlacingBlock(level.getBlockState(pos))) {
+				if (level.isLoaded(pos) && isPlacingBlock(level.getBlockState(pos), facing)) {
 					parts.add(pos);
 				}
 			}
@@ -60,16 +68,27 @@ public class CurtainBlockItem extends TwoStepPlacementBlockItem {
 
 	@Override
 	protected int getPlacingCost(Level level, BlockPos origin) {
-		return Math.max(1, getPlacingParts(level, origin).size());
+		BlockState originState = level.getBlockState(origin);
+		if (!isPlacingBlock(originState)) return 1;
+		Direction facing = originState.getValue(CurtainBlock.FACING);
+		Direction right = facing.getClockWise();
+
+		int minX = 0, maxX = 0, minY = 0, maxY = 0;
+		while (minX > -MAX_OFFSET && isPlacingBlock(level.getBlockState(cell(origin, right, minX - 1, 0)), facing)) minX--;
+		while (maxX < MAX_OFFSET && isPlacingBlock(level.getBlockState(cell(origin, right, maxX + 1, 0)), facing)) maxX++;
+		while (minY > -MAX_OFFSET && isPlacingBlock(level.getBlockState(cell(origin, right, 0, minY - 1)), facing)) minY--;
+		while (maxY < MAX_OFFSET && isPlacingBlock(level.getBlockState(cell(origin, right, 0, maxY + 1)), facing)) maxY++;
+		return Math.max(1, (maxX - minX + 1) * (maxY - minY + 1));
 	}
 
 	@Override
-	protected double getMaxPlacingDistance() {
+	public double getMaxPlacingDistance() {
 		return MAX_DISTANCE;
 	}
 
 	@Override
 	protected void whilePlacing(Level level, Entity entity, BlockPos origin) {
+		if (!(entity instanceof Player player)) return;
 		BlockState originState = level.getBlockState(origin);
 		Direction facing = originState.getValue(CurtainBlock.FACING);
 		Direction right = facing.getClockWise();
@@ -78,7 +97,7 @@ public class CurtainBlockItem extends TwoStepPlacementBlockItem {
 		int tx = target[0];
 		int ty = target[1];
 
-		while (!isFree(level, origin, right, tx, ty)) {
+		while (!isFree(level, player, origin, originState, facing, right, tx, ty)) {
 			if (Math.abs(tx) >= Math.abs(ty)) {
 				tx -= Integer.signum(tx);
 			} else {
@@ -102,12 +121,13 @@ public class CurtainBlockItem extends TwoStepPlacementBlockItem {
 			}
 		}
 
-		// Copy the origin state (facing, open or closed)
+		// Copy the origin state (facing, open or closed), computing waterlogging per cell
 		for (int dx = minX; dx <= maxX; dx++) {
 			for (int dy = minY; dy <= maxY; dy++) {
 				BlockPos pos = cell(origin, right, dx, dy);
-				if (!isPlacingBlock(level.getBlockState(pos))) {
-					level.setBlock(pos, originState, SILENT_UPDATE);
+				if (!isPlacingBlock(level.getBlockState(pos), facing)) {
+					boolean waterlogged = level.getFluidState(pos).getType() == Fluids.WATER;
+					level.setBlock(pos, originState.setValue(CurtainBlock.WATERLOGGED, waterlogged), SILENT_UPDATE);
 					changed = true;
 				}
 			}
@@ -116,12 +136,13 @@ public class CurtainBlockItem extends TwoStepPlacementBlockItem {
 		if (!changed && removed.isEmpty()) return;
 		CurtainBlock curtain = (CurtainBlock) getBlock();
 		curtain.refreshShapes(level, origin);
+		Direction[] neighbors = {Direction.UP, Direction.DOWN, right, right.getOpposite()};
 		for (BlockPos pos : removed) {
-			for (Direction dir : new Direction[]{Direction.UP, Direction.DOWN, right, right.getOpposite()}) {
+			for (Direction dir : neighbors) {
 				BlockPos neighbor = pos.relative(dir);
 				BlockState neighborState = level.getBlockState(neighbor);
 				// Other curtains next to removed blocks
-				if (!isPlacingBlock(neighborState) && neighborState.getBlock() instanceof CurtainBlock other) {
+				if (!isPlacingBlock(neighborState, facing) && neighborState.getBlock() instanceof CurtainBlock other) {
 					other.refreshShapes(level, neighbor);
 				}
 			}
@@ -151,16 +172,21 @@ public class CurtainBlockItem extends TwoStepPlacementBlockItem {
 		return new int[]{Mth.clamp(dx, -MAX_OFFSET, MAX_OFFSET), Mth.clamp(dy, -MAX_OFFSET, MAX_OFFSET)};
 	}
 
-	private boolean isFree(Level level, BlockPos origin, Direction right, int tx, int ty) {
+	private boolean isFree(Level level, Player player, BlockPos origin, BlockState originState, Direction facing, Direction right, int tx, int ty) {
 		for (int dx = Math.min(0, tx); dx <= Math.max(0, tx); dx++) {
 			for (int dy = Math.min(0, ty); dy <= Math.max(0, ty); dy++) {
 				if (dx == 0 && dy == 0) continue;
 				BlockPos pos = cell(origin, right, dx, dy);
+				if (!level.isLoaded(pos) || !level.isInWorldBounds(pos) || !level.getWorldBorder().isWithinBounds(pos)) {
+					return false;
+				}
 				BlockState state = level.getBlockState(pos);
-				if (isPlacingBlock(state)) continue;
-				if (!level.isInWorldBounds(pos)
+				if (isPlacingBlock(state, facing)) continue;
+				if (!player.mayBuild()
+						|| !level.mayInteract(player, pos)
+						|| level.getFluidState(pos).is(FluidTags.LAVA)
 						|| !state.canBeReplaced()
-						|| !level.isUnobstructed(level.getBlockState(origin), pos, CollisionContext.empty())) {
+						|| !level.isUnobstructed(originState, pos, CollisionContext.empty())) {
 					return false;
 				}
 			}

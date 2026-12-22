@@ -1,10 +1,14 @@
 package net.toopa.unusual_furniture.common.block;
 
 import java.util.List;
+//? if >=1.21 {
 import java.util.function.BiConsumer;
+//?}
 
+//? if >=1.20.3 {
 import com.mojang.serialization.MapCodec;
-import org.jetbrains.annotations.Nullable;
+//?}
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -13,12 +17,16 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+//? if >=1.20.5 {
 import net.minecraft.world.item.Item;
+//?}
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+//? if >=1.21 {
 import net.minecraft.world.level.Explosion;
+//?}
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
@@ -85,7 +93,7 @@ public class ManholeBlock extends HorizontalDirectionalBlock implements SimpleWa
 	//? if >=1.20.5 {
 	public void appendHoverText(ItemStack itemstack, Item.TooltipContext context, List<Component> list, TooltipFlag flag) {
 	//?} else {
-	/*public void appendHoverText(ItemStack itemstack, net.minecraft.world.level.@org.jspecify.annotations.Nullable BlockGetter context, List<Component> list, TooltipFlag flag) {
+	/*public void appendHoverText(ItemStack itemstack, @Nullable BlockGetter context, List<Component> list, TooltipFlag flag) {
 	*///?}
 		super.appendHoverText(itemstack, context, list, flag);
 		list.add(Component.translatable(this.getDescriptionId() + ".description_0"));
@@ -156,7 +164,7 @@ public class ManholeBlock extends HorizontalDirectionalBlock implements SimpleWa
 
 	private void toggle(BlockState state, Level level, BlockPos pos, @Nullable Player player) {
 		BlockState blockState = state.cycle(OPEN);
-		level.setBlock(pos, blockState, 2);
+		level.setBlock(pos, blockState, Block.UPDATE_CLIENTS);
 		if (blockState.getValue(WATERLOGGED)) {
 			level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
 		}
@@ -181,7 +189,7 @@ public class ManholeBlock extends HorizontalDirectionalBlock implements SimpleWa
 					this.playSound(null, level, pos, powered);
 				}
 
-				level.setBlock(pos, state.setValue(POWERED, powered), 2);
+				level.setBlock(pos, state.setValue(POWERED, powered), Block.UPDATE_CLIENTS);
 				if (state.getValue(WATERLOGGED)) {
 					level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
 				}

@@ -1,5 +1,8 @@
 package net.toopa.unusual_furniture.common.reg;
 
+import java.util.List;
+import java.util.function.Supplier;
+
 import net.toopa.unusual_furniture.UnusualFurniture;
 import net.toopa.unusual_furniture.common.util.RegistryGroup;
 
@@ -11,9 +14,6 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
-
-import java.util.List;
-import java.util.function.Supplier;
 
 public final class UFCreativeTabs {
 
@@ -69,7 +69,8 @@ public final class UFCreativeTabs {
 			single(UFObjects.MANHOLE),
 			single(UFObjects.TOOLBOX),
 			single(UFObjects.BROOM),
-			single(UFObjects.RAKE)
+			single(UFObjects.RAKE),
+			single(UFObjects.SCREW)
 	);
 
 	public static final List<TabEntry> BUILDING_LAYOUT = List.of(
@@ -123,7 +124,7 @@ public final class UFCreativeTabs {
 	// Holds every item of every category, so they are all found by the creative search
 	public static final CreativeModeTab TAB = creativeModeTabBuilder()
 			.title(Component.translatable("item_group.unusual_furniture.unusual_furniture"))
-			.icon(() -> FURNITURE.icon().get())
+			.icon(FURNITURE.icon())
 			.displayItems((itemDisplayParameters, output) -> CATEGORIES.forEach(category -> collectItems(category.layout(), output)))
 			.build();
 

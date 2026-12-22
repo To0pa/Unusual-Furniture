@@ -49,6 +49,7 @@ public class UFBlockTagProvider extends FabricTagProvider.BlockTagProvider {
 				.add(UFObjects.SHELF_BLOCKS.keys(Block[]::new));
 		getOrCreateTagBuilder(UFBlockTags.ALLOWS_PLACING_ITEMS)
 				.add(UFObjects.TABLE_BLOCKS.keys(Block[]::new))
+				.add(UFObjects.LEGACY_TABLE_BLOCKS.keys(Block[]::new))
 				.add(UFObjects.COFFEE_TABLE)
 				.addTag(UFBlockTags.SHELF);
 		getOrCreateTagBuilder(UFBlockTags.CLOTH_COVERS_ALL_TOPS)
@@ -93,7 +94,7 @@ public class UFBlockTagProvider extends FabricTagProvider.BlockTagProvider {
 				.add(UFObjects.IRON_LAMP)
 				.add(UFObjects.SPHERE_LAMP)
 				.add(UFObjects.MANHOLE)
-				.add(UFObjects.FIRE_HYDRANT)
+				.add(UFObjects.FIRE_HYDRANT_BLOCKS.keys(Block[]::new))
 				.add(UFObjects.TRASH_BLOCKS.keys(Block[]::new))
 				.add(UFObjects.GRAVE_BLOCKS.keys(Block[]::new))
 				.add(UFObjects.IRON_BEAM)

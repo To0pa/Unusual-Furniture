@@ -1,36 +1,43 @@
 package net.toopa.unusual_furniture.fabric;
 
 //? fabric {
-import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
+import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
 
 import net.toopa.unusual_furniture.client.ClientAbstraction;
+import org.jspecify.annotations.NullMarked;
 
 import net.minecraft.client.color.block.BlockColor;
-import net.minecraft.client.color.item.ItemColor;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 
 //? <26.1 {
+import net.minecraft.client.renderer.RenderType;
 //?} else {
 //import net.minecraft.client.renderer.rendertype.RenderType;
 //?}
@@ -39,6 +46,7 @@ import net.minecraft.world.level.block.Block;
 /*import net.toopa.unusual_furniture.common.backport.LegacyPayloads;
 *///?}
 
+@NullMarked
 public class FabricClientAbstraction implements ClientAbstraction {
 
 	@Override
@@ -57,6 +65,11 @@ public class FabricClientAbstraction implements ClientAbstraction {
 	}
 
 	@Override
+	public <T extends BlockEntity> void registerBlockEntityRenderer(Supplier<BlockEntityType<T>> type, BlockEntityRendererProvider<T> provider) {
+		BlockEntityRenderers.register(type.get(), provider);
+	}
+
+	@Override
 	public void registerLayerDefinition(ModelLayerLocation modelLayer, CommonTexturedModelDataProvider provider) {
 		EntityModelLayerRegistry.registerModelLayer(modelLayer, provider::createModelData);
 	}
@@ -64,6 +77,26 @@ public class FabricClientAbstraction implements ClientAbstraction {
 	@Override
 	public void registerHudRenderer(ResourceLocation id, Consumer<GuiGraphics> renderer) {
 		HudRenderCallback.EVENT.register((graphics, delta) -> renderer.accept(graphics));
+	}
+
+	@Override
+	public void registerClientReloadListener(ResourceLocation id, Runnable onReload) {
+		ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new SimpleSynchronousResourceReloadListener() {
+			@Override
+			public ResourceLocation getFabricId() {
+				return id;
+			}
+
+			@Override
+			public void onResourceManagerReload(ResourceManager resourceManager) {
+				onReload.run();
+			}
+		});
+	}
+
+	@Override
+	public void registerClientDisconnectListener(Runnable onDisconnect) {
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(onDisconnect));
 	}
 
 	//? if >=1.20.5 {
@@ -91,52 +124,9 @@ public class FabricClientAbstraction implements ClientAbstraction {
 	}
 	*///?}
 
-	public void registerItemColors(ItemColor color, ItemLike... items) {
-		Supplier<ItemLike>[] array = new Supplier[items.length];
-		for (var i = 0; i < items.length; i++) {
-			var item = Objects.requireNonNull(items[i], "items[i] is null!");
-			array[i] = () -> item;
-		}
-		registerItemColors(color, array);
-	}
-
+	@Override
 	public void registerBlockColors(BlockColor color, Block... blocks) {
-		Supplier<Block>[] array = new Supplier[blocks.length];
-		for (var i = 0; i < blocks.length; i++) {
-			var block = Objects.requireNonNull(blocks[i], "blocks[i] is null!");
-			array[i] = () -> block;
-		}
-		registerBlockColors(color, array);
-	}
-
-	private static ItemLike[] unpackItems(Supplier<? extends ItemLike>[] items) {
-		var array = new ItemLike[items.length];
-		for (var i = 0; i < items.length; i++) {
-			array[i] = Objects.requireNonNull(items[i].get());
-		}
-		return array;
-	}
-
-	private static Block[] unpackBlocks(Supplier<? extends Block>[] blocks) {
-		var array = new Block[blocks.length];
-		for (var i = 0; i < blocks.length; i++) {
-			array[i] = Objects.requireNonNull(blocks[i].get());
-		}
-		return array;
-	}
-
-	@SafeVarargs
-	@Override
-	public final void registerItemColors(ItemColor color, Supplier<? extends ItemLike>... items) {
-		Objects.requireNonNull(color, "color is null!");
-		ColorProviderRegistry.ITEM.register(color, unpackItems(items));
-	}
-
-	@SafeVarargs
-	@Override
-	public final void registerBlockColors(BlockColor color, Supplier<? extends Block>... blocks) {
-		Objects.requireNonNull(color, "color is null!");
-		ColorProviderRegistry.BLOCK.register(color, unpackBlocks(blocks));
+		ColorProviderRegistry.BLOCK.register(color, blocks);
 	}
 }
 //?}

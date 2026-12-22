@@ -22,13 +22,12 @@ public interface IToggleableLamp {
 	default InteractionResult toggle(BlockState state, Level level, BlockPos pos, Player player) {
 		if (state.getValue(REDSTONE_MODE)) return InteractionResult.PASS;
 
-		setLit(level, pos, state, !state.getValue(LIT));
-		playToggleSound(level, player, pos);
-		//? if >=1.20.5 {
-		return InteractionResult.SUCCESS_NO_ITEM_USED;
-		//?} else {
-		/*return InteractionResult.SUCCESS;
-		*///?}
+		boolean nextLit = !state.getValue(LIT);
+		if (!level.isClientSide) {
+			setLit(level, pos, state, nextLit);
+		}
+		playToggleSound(level, player, pos, nextLit);
+		return InteractionResult.sidedSuccess(level.isClientSide);
 	}
 
 	/** Call from {@code neighborChanged}. */
@@ -50,8 +49,7 @@ public interface IToggleableLamp {
 		return SoundEvents.WOODEN_BUTTON_CLICK_ON;
 	}
 
-	default void playToggleSound(Level level, Player player, BlockPos pos) {
-		BlockState state = level.getBlockState(pos);
-		level.playSound(player, pos, getToggleSound(), SoundSource.BLOCKS, 1F, state.getValue(LIT) ? 3F : 2F);
+	default void playToggleSound(Level level, Player player, BlockPos pos, boolean lit) {
+		level.playSound(player, pos, getToggleSound(), SoundSource.BLOCKS, 1F, lit ? 3F : 2F);
 	}
 }

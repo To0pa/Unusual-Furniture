@@ -26,7 +26,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.entity.EntityInLevelCallback;
 import net.minecraft.world.phys.AABB;
@@ -35,9 +34,9 @@ import net.minecraft.world.phys.Vec3;
 /*import net.minecraft.world.entity.Pose;
 *///?}
 
-@SuppressWarnings("resource")
 public class SeatEntity extends Entity {
 
+	private static final AABB DEFAULT_SHAPE = new AABB(0, 0, 0, 1, 0.5, 1);
 	private static final Map<ResourceKey<Level>, Map<BlockPos, UUID>> SITTING_POSITIONS = new HashMap<>();
 
 	private @Nullable AABB shape;
@@ -48,8 +47,7 @@ public class SeatEntity extends Entity {
 
 	public SeatEntity(EntityType<? extends Entity> type, Level world) {
 		super(type, world);
-		this.setLevelCallback(EntityInLevelCallback.NULL);
-		this.shape = new AABB(new Vec3(0, 0, 0), new Vec3(1, 0.5, 1));
+		this.shape = DEFAULT_SHAPE;
 	}
 
 	public SeatEntity(Level world, AABB shape) {
@@ -59,7 +57,7 @@ public class SeatEntity extends Entity {
 
 	public static SeatEntity of(Level world, BlockPos pos, @Nullable Direction dir) {
 		BlockState state = world.getBlockState(pos);
-		AABB shape = new AABB(pos);
+		AABB shape = DEFAULT_SHAPE;
 		if (state.getBlock() instanceof ISittableBlock seat) {
 			shape = seat.getSeatSize(state);
 		}
@@ -80,7 +78,10 @@ public class SeatEntity extends Entity {
 	}
 
 	public static boolean isSeatOccupied(Level level, BlockPos pos) {
-		Map<BlockPos, UUID> positions = SITTING_POSITIONS.get(level.dimension());
+		if (!(level instanceof ServerLevel serverLevel)) {
+			return false;
+		}
+		Map<BlockPos, UUID> positions = SITTING_POSITIONS.get(serverLevel.dimension());
 		if (positions == null) {
 			return false;
 		}
@@ -90,25 +91,26 @@ public class SeatEntity extends Entity {
 			return false;
 		}
 
-		if (level instanceof ServerLevel serverLevel) {
-			Entity entity = serverLevel.getEntity(uuid);
-			if (entity instanceof SeatEntity seat && !seat.isRemoved()) {
-				return true;
-			}
+		Entity entity = serverLevel.getEntity(uuid);
+		if (entity instanceof SeatEntity seat && !seat.isRemoved()) {
+			return true;
 		}
 
 		positions.remove(pos, uuid);
 		if (positions.isEmpty()) {
-			SITTING_POSITIONS.remove(level.dimension(), positions);
+			SITTING_POSITIONS.remove(serverLevel.dimension(), positions);
 		}
 		return false;
 	}
 
 	public static void reserveSeat(Level level, BlockPos pos, SeatEntity seat) {
+		if (!(level instanceof ServerLevel serverLevel)) {
+			return;
+		}
 		BlockPos immutablePos = pos.immutable();
-		SITTING_POSITIONS.computeIfAbsent(level.dimension(), key -> new HashMap<>())
+		SITTING_POSITIONS.computeIfAbsent(serverLevel.dimension(), key -> new HashMap<>())
 				.put(immutablePos, seat.getUUID());
-		seat.reservedDimension = level.dimension();
+		seat.reservedDimension = serverLevel.dimension();
 		seat.reservedPos = immutablePos;
 	}
 
@@ -153,11 +155,6 @@ public class SeatEntity extends Entity {
 	}
 
 	@Override
-	public boolean isVehicle() {
-		return true;
-	}
-
-	@Override
 	public boolean shouldRender(double x, double y, double z) {
 		return false;
 	}
@@ -167,8 +164,9 @@ public class SeatEntity extends Entity {
 		Direction facing = this.getDirection();
 		BlockPos seatPos = this.blockPosition();
 		Vec3 seatCenter = this.position();
+		Direction[] offsets = {facing, facing.getClockWise(), facing.getCounterClockWise(), facing.getOpposite()};
 
-		for (Direction offset : new Direction[]{facing, facing.getClockWise(), facing.getCounterClockWise(), facing.getOpposite()}) {
+		for (Direction offset : offsets) {
 			BlockPos targetPos = seatPos.relative(offset);
 			Vec3 dismountPos = DismountHelper.findSafeDismountLocation(
 					passenger.getType(),
@@ -177,17 +175,8 @@ public class SeatEntity extends Entity {
 					false
 			);
 
-			if (dismountPos != null) {
-				double distance = dismountPos.distanceToSqr(seatCenter);
-				if (distance > 9.0) {
-					return seatCenter.add(0.0, 1.0, 0.0);
-				}
-
-				return new Vec3(
-						dismountPos.x - offset.getStepX() * 0.25,
-						dismountPos.y + passenger.getBbHeight() * 0.0 + 0.1,
-						dismountPos.z - offset.getStepZ() * 0.25
-				);
+			if (dismountPos != null && dismountPos.distanceToSqr(seatCenter) <= 9.0) {
+				return dismountPos;
 			}
 		}
 
@@ -300,15 +289,16 @@ public class SeatEntity extends Entity {
 		@Override
 		public void onMove() {
 			delegate.onMove();
-			Block block = SeatEntity.this.level().getBlockState(blockPosition()).getBlock();
-			if (block instanceof ISittableBlock seat) {
-				shape = seat.getSeatSize(SeatEntity.this.level().getBlockState(blockPosition()));
+			BlockState state = SeatEntity.this.level().getBlockState(blockPosition());
+			if (state.getBlock() instanceof ISittableBlock seat) {
+				shape = seat.getSeatSize(state);
 				SeatEntity.this.setBoundingBox(SeatEntity.this.makeBoundingBox());
 			}
 		}
 
 		@Override
 		public void onRemove(RemovalReason reason) {
+			releaseSeatPosition();
 			delegate.onRemove(reason);
 		}
 	}

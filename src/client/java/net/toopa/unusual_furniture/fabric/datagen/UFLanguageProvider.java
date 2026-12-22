@@ -202,7 +202,7 @@ public class UFLanguageProvider extends FabricLanguageProvider {
 	}
 
 	private String capitalizeString(String string) {
-		String[] words = string.toLowerCase(Locale.getDefault()).split(" ");
+		String[] words = string.toLowerCase(Locale.ROOT).split(" ");
 		StringBuilder result = new StringBuilder(string.length());
 
 		for (int i = 0; i < words.length; i++) {

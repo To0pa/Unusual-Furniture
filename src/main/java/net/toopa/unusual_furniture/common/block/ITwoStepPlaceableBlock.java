@@ -1,11 +1,12 @@
 package net.toopa.unusual_furniture.common.block;
 
-import net.minecraft.world.item.ItemStack;
-
 import net.toopa.unusual_furniture.common.item.TwoStepPlacementBlockItem;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -44,9 +45,13 @@ public interface ITwoStepPlaceableBlock {
 	default void checkPlacing(BlockState state, ServerLevel level, BlockPos pos) {
 		if (!isPlacing(state)) return;
 
-		boolean stillPlacing = level.players().stream()
-				.anyMatch(player -> isPlacedBy(level, pos, player.getMainHandItem())
-						|| isPlacedBy(level, pos, player.getOffhandItem()));
+		boolean stillPlacing = false;
+		for (ServerPlayer player : level.players()) {
+			if (isPlacedBy(level, pos, player.getMainHandItem()) || isPlacedBy(level, pos, player.getOffhandItem())) {
+				stillPlacing = true;
+				break;
+			}
+		}
 		if (stillPlacing) {
 			level.scheduleTick(pos, (Block) this, PLACING_CHECK_DELAY);
 		} else {
@@ -54,7 +59,13 @@ public interface ITwoStepPlaceableBlock {
 		}
 	}
 
-	private boolean isPlacedBy(BlockGetter level, BlockPos pos, ItemStack stack) {
+	private boolean isPlacedBy(Level level, BlockPos pos, ItemStack stack) {
+		if (!(stack.getItem() instanceof BlockItem blockItem) || blockItem.getBlock() != this) {
+			return false;
+		}
+		if (!TwoStepPlacementBlockItem.isPendingInLevel(stack, level)) {
+			return false;
+		}
 		return TwoStepPlacementBlockItem.getPendingPos(stack)
 				.filter(origin -> isPartOf(level, pos, origin))
 				.isPresent();

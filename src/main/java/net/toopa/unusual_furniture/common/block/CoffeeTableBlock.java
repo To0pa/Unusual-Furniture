@@ -11,6 +11,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+//? if >=1.20.3 {
+import com.mojang.serialization.MapCodec;
+//?}
 import net.toopa.unusual_furniture.common.block.properties.CoffeeTableProperty;
 
 import net.minecraft.core.BlockPos;
@@ -18,6 +21,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
@@ -32,16 +37,15 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public class CoffeeTableBlock extends TableBlock {
 
+	//? if >=1.20.3 {
+	private static final MapCodec<CoffeeTableBlock> CODEC = simpleCodec(CoffeeTableBlock::new);
+	//?}
 	public static final EnumProperty<CoffeeTableProperty> PART = EnumProperty.create("part", CoffeeTableProperty.class);
 	/** Bigger groups are only split up to here. */
 	private static final int MAX_GROUP_SIZE = 1024;
 
 	private static final VoxelShape SHAPE = Shapes.or(
-			box(2.0, 14.0, 2.0, 14.0, 16.0, 14.0),
-			box(2.0, 14.0, 0.0, 14.0, 16.0, 2.0),
-			box(2.0, 14.0, 14.0, 14.0, 16.0, 16.0),
-			box(0.0, 14.0, 0.0, 2.0, 16.0, 16.0),
-			box(14.0, 14.0, 0.0, 16.0, 16.0, 16.0),
+			box(0.0, 14.0, 0.0, 16.0, 16.0, 16.0),
 			box(7.0, 1.0, 7.0, 9.0, 16.0, 9.0),
 			box(6.0, 0.0, 6.0, 10.0, 3.0, 10.0)
 	).optimize();
@@ -74,11 +78,71 @@ public class CoffeeTableBlock extends TableBlock {
 		builder.add(PART);
 	}
 
+	//? if >=1.20.3 {
+	@Override
+	public MapCodec<CoffeeTableBlock> codec() {
+		return CODEC;
+	}
+	//?}
+
+	@Override
+	public BlockState rotate(BlockState state, Rotation rotation) {
+		CoffeeTableProperty part = state.getValue(PART);
+		CoffeeTableProperty rotated = switch (rotation) {
+			case CLOCKWISE_90 -> switch (part) {
+				case NORTH_WEST -> CoffeeTableProperty.NORTH_EAST;
+				case NORTH_EAST -> CoffeeTableProperty.SOUTH_EAST;
+				case SOUTH_EAST -> CoffeeTableProperty.SOUTH_WEST;
+				case SOUTH_WEST -> CoffeeTableProperty.NORTH_WEST;
+				case SINGLE -> CoffeeTableProperty.SINGLE;
+			};
+			case CLOCKWISE_180 -> switch (part) {
+				case NORTH_WEST -> CoffeeTableProperty.SOUTH_EAST;
+				case NORTH_EAST -> CoffeeTableProperty.SOUTH_WEST;
+				case SOUTH_EAST -> CoffeeTableProperty.NORTH_WEST;
+				case SOUTH_WEST -> CoffeeTableProperty.NORTH_EAST;
+				case SINGLE -> CoffeeTableProperty.SINGLE;
+			};
+			case COUNTERCLOCKWISE_90 -> switch (part) {
+				case NORTH_WEST -> CoffeeTableProperty.SOUTH_WEST;
+				case NORTH_EAST -> CoffeeTableProperty.NORTH_WEST;
+				case SOUTH_EAST -> CoffeeTableProperty.NORTH_EAST;
+				case SOUTH_WEST -> CoffeeTableProperty.SOUTH_EAST;
+				case SINGLE -> CoffeeTableProperty.SINGLE;
+			};
+			case NONE -> part;
+		};
+		return super.rotate(state, rotation).setValue(PART, rotated);
+	}
+
+	@Override
+	public BlockState mirror(BlockState state, Mirror mirror) {
+		CoffeeTableProperty part = state.getValue(PART);
+		CoffeeTableProperty mirrored = switch (mirror) {
+			case LEFT_RIGHT -> switch (part) {
+				case NORTH_WEST -> CoffeeTableProperty.SOUTH_WEST;
+				case NORTH_EAST -> CoffeeTableProperty.SOUTH_EAST;
+				case SOUTH_WEST -> CoffeeTableProperty.NORTH_WEST;
+				case SOUTH_EAST -> CoffeeTableProperty.NORTH_EAST;
+				case SINGLE -> CoffeeTableProperty.SINGLE;
+			};
+			case FRONT_BACK -> switch (part) {
+				case NORTH_WEST -> CoffeeTableProperty.NORTH_EAST;
+				case NORTH_EAST -> CoffeeTableProperty.NORTH_WEST;
+				case SOUTH_WEST -> CoffeeTableProperty.SOUTH_EAST;
+				case SOUTH_EAST -> CoffeeTableProperty.SOUTH_WEST;
+				case SINGLE -> CoffeeTableProperty.SINGLE;
+			};
+			case NONE -> part;
+		};
+		return super.mirror(state, mirror).setValue(PART, mirrored);
+	}
+
 	@Override
 	public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
 		super.onPlace(state, level, pos, oldState, movedByPiston);
 		if (!level.isClientSide && !oldState.is(this)) {
-			refreshGroup(level, pos);
+			refreshGroup(level, pos, new HashSet<>());
 		}
 	}
 
@@ -86,10 +150,12 @@ public class CoffeeTableBlock extends TableBlock {
 	public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
 		super.onRemove(state, level, pos, newState, movedByPiston);
 		if (!level.isClientSide && !newState.is(this)) {
-			// Removing one can split the group in up to four
+			// Removing one can split the group in up to four; skip neighbors already processed
+			Set<BlockPos> visited = new HashSet<>();
 			for (Direction dir : Direction.Plane.HORIZONTAL) {
-				if (level.getBlockState(pos.relative(dir)).is(this)) {
-					refreshGroup(level, pos.relative(dir));
+				BlockPos neighbor = pos.relative(dir);
+				if (!visited.contains(neighbor) && level.isLoaded(neighbor) && level.getBlockState(neighbor).is(this)) {
+					refreshGroup(level, neighbor, visited);
 				}
 			}
 		}
@@ -104,17 +170,22 @@ public class CoffeeTableBlock extends TableBlock {
 	 * Splits the group of coffee tables touching {@code start} into 2x2 squares: going north to south, then west to east,
 	 * each free table starts a square if the 3 others are free tables too. The rest stay single.
 	 */
-	private void refreshGroup(Level level, BlockPos start) {
+	private void refreshGroup(Level level, BlockPos start, Set<BlockPos> visited) {
 		Set<BlockPos> group = new HashSet<>();
 		Deque<BlockPos> queue = new ArrayDeque<>();
 		group.add(start);
+		visited.add(start);
 		queue.add(start);
 		while (!queue.isEmpty() && group.size() < MAX_GROUP_SIZE) {
 			BlockPos pos = queue.poll();
 			for (Direction dir : Direction.Plane.HORIZONTAL) {
+				if (group.size() >= MAX_GROUP_SIZE) {
+					break;
+				}
 				BlockPos next = pos.relative(dir);
-				if (!group.contains(next) && level.getBlockState(next).is(this)) {
+				if (!group.contains(next) && level.isLoaded(next) && level.getBlockState(next).is(this)) {
 					group.add(next);
+					visited.add(next);
 					queue.add(next);
 				}
 			}
@@ -125,11 +196,16 @@ public class CoffeeTableBlock extends TableBlock {
 		Map<BlockPos, CoffeeTableProperty> parts = new HashMap<>();
 		for (BlockPos pos : ordered) {
 			if (parts.containsKey(pos)) continue;
-			List<BlockPos> square = List.of(pos, pos.east(), pos.south(), pos.south().east());
-			if (square.stream().allMatch(corner -> group.contains(corner) && !parts.containsKey(corner))) {
-				for (CoffeeTableProperty part : CoffeeTableProperty.values()) {
-					if (part != CoffeeTableProperty.SINGLE) parts.put(pos.offset(part.x, 0, part.z), part);
-				}
+			BlockPos east = pos.east();
+			BlockPos south = pos.south();
+			BlockPos southEast = south.east();
+			if (group.contains(east) && !parts.containsKey(east)
+					&& group.contains(south) && !parts.containsKey(south)
+					&& group.contains(southEast) && !parts.containsKey(southEast)) {
+				parts.put(pos, CoffeeTableProperty.NORTH_WEST);
+				parts.put(east, CoffeeTableProperty.NORTH_EAST);
+				parts.put(south, CoffeeTableProperty.SOUTH_WEST);
+				parts.put(southEast, CoffeeTableProperty.SOUTH_EAST);
 			} else {
 				parts.put(pos, CoffeeTableProperty.SINGLE);
 			}
@@ -137,7 +213,7 @@ public class CoffeeTableBlock extends TableBlock {
 
 		parts.forEach((pos, part) -> {
 			BlockState state = level.getBlockState(pos);
-			if (state.getValue(PART) != part) {
+			if (state.is(this) && state.getValue(PART) != part) {
 				level.setBlock(pos, state.setValue(PART, part), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
 			}
 		});

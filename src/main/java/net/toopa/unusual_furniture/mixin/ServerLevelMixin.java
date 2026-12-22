@@ -1,7 +1,7 @@
 package net.toopa.unusual_furniture.mixin;
 
-import net.toopa.unusual_furniture.common.frost.Frost;
 import net.toopa.unusual_furniture.common.cloth.Cloth;
+import net.toopa.unusual_furniture.common.frost.Frost;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -14,19 +14,13 @@ import net.minecraft.world.level.block.state.BlockState;
 @Mixin(ServerLevel.class)
 class ServerLevelMixin {
 
-	/** Frost goes with its block: breaking or replacing the block removes it, a state change like opening a door doesn't. */
+	/** Frost and cloths go with their block: breaking or replacing removes them, a state change like opening a door doesn't. */
 	@Inject(method = "onBlockStateChange", at = @At("HEAD"))
-	private void unusual_furniture$removeFrost(BlockPos pos, BlockState oldState, BlockState newState, CallbackInfo ci) {
+	private void unusual_furniture$onBlockReplaced(BlockPos pos, BlockState oldState, BlockState newState, CallbackInfo ci) {
 		if (!oldState.is(newState.getBlock())) {
-			Frost.remove((ServerLevel) (Object) this, pos);
-		}
-	}
-
-	/** A cloth falls off when its table is broken or replaced. */
-	@Inject(method = "onBlockStateChange", at = @At("HEAD"))
-	private void unusual_furniture$dropCloth(BlockPos pos, BlockState oldState, BlockState newState, CallbackInfo ci) {
-		if (!oldState.is(newState.getBlock())) {
-			Cloth.removeAndDrop((ServerLevel) (Object) this, pos);
+			ServerLevel level = (ServerLevel) (Object) this;
+			Frost.remove(level, pos);
+			Cloth.removeAndDrop(level, pos);
 		}
 	}
 }

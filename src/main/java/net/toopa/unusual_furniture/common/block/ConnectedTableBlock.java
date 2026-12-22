@@ -1,10 +1,10 @@
 package net.toopa.unusual_furniture.common.block;
 
 import java.util.Optional;
-import java.util.HashMap;
-import java.util.Map;
 
+//? if >=1.20.3 {
 import com.mojang.serialization.MapCodec;
+//?}
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -12,6 +12,8 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -54,7 +56,17 @@ public class ConnectedTableBlock extends Block implements SimpleWaterloggedBlock
 			box(12.0, 0.0, 12.0, 15.0, 12.0, 15.0),
 			box(1.0, 5.0, 1.0, 15.0, 8.0, 15.0));
 
-	private final Map<BlockState, VoxelShape> shapes = new HashMap<>();
+	private static final VoxelShape[] SHAPES = new VoxelShape[16];
+
+	static {
+		for (int mask = 0; mask < 16; mask++) {
+			boolean north = (mask & 1) != 0;
+			boolean east = (mask & 2) != 0;
+			boolean south = (mask & 4) != 0;
+			boolean west = (mask & 8) != 0;
+			SHAPES[mask] = makeShape(north, east, south, west).optimize();
+		}
+	}
 
 	public ConnectedTableBlock(Properties properties) {
 		super(properties);
@@ -68,9 +80,6 @@ public class ConnectedTableBlock extends Block implements SimpleWaterloggedBlock
 				.setValue(SOUTH_EAST, false)
 				.setValue(SOUTH_WEST, false)
 				.setValue(WATERLOGGED, false));
-		for (BlockState state : stateDefinition.getPossibleStates()) {
-			shapes.put(state, makeShape(state));
-		}
 	}
 
 	//? if >=1.20.3 {
@@ -100,21 +109,22 @@ public class ConnectedTableBlock extends Block implements SimpleWaterloggedBlock
 	public enum Legs {
 		/** Four legs and a shelf. */
 		SINGLE,
-		/** End of a line: two legs on the side away from {@code toward}. */
+		/** End of a line: two legs on the side away from the connected direction. */
 		END,
-		/** Outer corner: one leg in the corner away from {@code toward} and its clockwise side. */
+		/** Outer corner: one leg in the corner away from the two connected sides. */
 		CORNER,
 		NONE;
 
 		public static Legs of(BlockState state) {
-			int count = 0;
-			for (Direction dir : Direction.Plane.HORIZONTAL) {
-				if (state.getValue(getProperty(dir))) count++;
-			}
+			return of(state.getValue(NORTH), state.getValue(EAST), state.getValue(SOUTH), state.getValue(WEST));
+		}
+
+		private static Legs of(boolean north, boolean east, boolean south, boolean west) {
+			int count = (north ? 1 : 0) + (east ? 1 : 0) + (south ? 1 : 0) + (west ? 1 : 0);
 			return switch (count) {
 				case 0 -> SINGLE;
 				case 1 -> END;
-				case 2 -> getCornerDirection(state).isPresent() ? CORNER : NONE;
+				case 2 -> findCornerDirection(north, east, south, west).isPresent() ? CORNER : NONE;
 				default -> NONE;
 			};
 		}
@@ -128,25 +138,30 @@ public class ConnectedTableBlock extends Block implements SimpleWaterloggedBlock
 		return Direction.NORTH;
 	}
 
-	/** For {@link Legs#CORNER}: the connected side whose clockwise side is connected too, or null for a straight line. */
+	/** For {@link Legs#CORNER}: the connected side whose clockwise side is connected too, or empty for a straight line. */
 	public static Optional<Direction> getCornerDirection(BlockState state) {
-		for (Direction dir : Direction.Plane.HORIZONTAL) {
-			if (state.getValue(getProperty(dir)) && state.getValue(getProperty(dir.getClockWise()))) return Optional.of(dir);
-		}
+		return findCornerDirection(state.getValue(NORTH), state.getValue(EAST), state.getValue(SOUTH), state.getValue(WEST));
+	}
+
+	private static Optional<Direction> findCornerDirection(boolean north, boolean east, boolean south, boolean west) {
+		if (north && east) return Optional.of(Direction.NORTH);
+		if (east && south) return Optional.of(Direction.EAST);
+		if (south && west) return Optional.of(Direction.SOUTH);
+		if (west && north) return Optional.of(Direction.WEST);
 		return Optional.empty();
 	}
 
-	private static VoxelShape makeShape(BlockState state) {
-		return switch (Legs.of(state)) {
+	private static VoxelShape makeShape(boolean north, boolean east, boolean south, boolean west) {
+		return switch (Legs.of(north, east, south, west)) {
 			case SINGLE -> Shapes.or(TOP, LEGS_SINGLE);
 			case END -> {
-				// Legs on the side away from the connection
-				Direction away = getEndDirection(state).getOpposite();
+				Direction connected = north ? Direction.NORTH : east ? Direction.EAST : south ? Direction.SOUTH : Direction.WEST;
+				Direction away = connected.getOpposite();
 				Direction side = away.getClockWise();
 				yield Shapes.or(TOP, leg(away, side), leg(away, side.getOpposite()));
 			}
 			case CORNER -> {
-				Direction dir = getCornerDirection(state).orElseThrow();
+				Direction dir = findCornerDirection(north, east, south, west).orElseThrow();
 				yield Shapes.or(TOP, leg(dir.getOpposite(), dir.getCounterClockWise()));
 			}
 			case NONE -> TOP;
@@ -200,8 +215,52 @@ public class ConnectedTableBlock extends Block implements SimpleWaterloggedBlock
 	}
 
 	@Override
+	public BlockState rotate(BlockState state, Rotation rotation) {
+		boolean n = state.getValue(NORTH), e = state.getValue(EAST), s = state.getValue(SOUTH), w = state.getValue(WEST);
+		boolean ne = state.getValue(NORTH_EAST), nw = state.getValue(NORTH_WEST);
+		boolean se = state.getValue(SOUTH_EAST), sw = state.getValue(SOUTH_WEST);
+		return switch (rotation) {
+			case CLOCKWISE_180 -> state
+					.setValue(NORTH, s).setValue(EAST, w).setValue(SOUTH, n).setValue(WEST, e)
+					.setValue(NORTH_EAST, sw).setValue(NORTH_WEST, se)
+					.setValue(SOUTH_EAST, nw).setValue(SOUTH_WEST, ne);
+			case COUNTERCLOCKWISE_90 -> state
+					.setValue(NORTH, e).setValue(EAST, s).setValue(SOUTH, w).setValue(WEST, n)
+					.setValue(NORTH_EAST, se).setValue(NORTH_WEST, ne)
+					.setValue(SOUTH_EAST, sw).setValue(SOUTH_WEST, nw);
+			case CLOCKWISE_90 -> state
+					.setValue(NORTH, w).setValue(EAST, n).setValue(SOUTH, e).setValue(WEST, s)
+					.setValue(NORTH_EAST, nw).setValue(NORTH_WEST, sw)
+					.setValue(SOUTH_EAST, ne).setValue(SOUTH_WEST, se);
+			case NONE -> state;
+		};
+	}
+
+	@Override
+	public BlockState mirror(BlockState state, Mirror mirror) {
+		boolean n = state.getValue(NORTH), e = state.getValue(EAST), s = state.getValue(SOUTH), w = state.getValue(WEST);
+		boolean ne = state.getValue(NORTH_EAST), nw = state.getValue(NORTH_WEST);
+		boolean se = state.getValue(SOUTH_EAST), sw = state.getValue(SOUTH_WEST);
+		return switch (mirror) {
+			case LEFT_RIGHT -> state
+					.setValue(NORTH, s).setValue(SOUTH, n)
+					.setValue(NORTH_EAST, se).setValue(SOUTH_EAST, ne)
+					.setValue(NORTH_WEST, sw).setValue(SOUTH_WEST, nw);
+			case FRONT_BACK -> state
+					.setValue(EAST, w).setValue(WEST, e)
+					.setValue(NORTH_EAST, nw).setValue(NORTH_WEST, ne)
+					.setValue(SOUTH_EAST, sw).setValue(SOUTH_WEST, se);
+			case NONE -> state;
+		};
+	}
+
+	@Override
 	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-		return shapes.get(state);
+		int mask = (state.getValue(NORTH) ? 1 : 0)
+				| (state.getValue(EAST) ? 2 : 0)
+				| (state.getValue(SOUTH) ? 4 : 0)
+				| (state.getValue(WEST) ? 8 : 0);
+		return SHAPES[mask];
 	}
 
 	@Override

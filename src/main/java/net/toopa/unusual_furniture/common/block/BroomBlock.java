@@ -3,7 +3,9 @@ package net.toopa.unusual_furniture.common.block;
 import java.util.List;
 import java.util.Map;
 
+//? if >=1.20.3 {
 import com.mojang.serialization.MapCodec;
+//?}
 import net.toopa.unusual_furniture.common.block.properties.BroomProperty;
 import net.toopa.unusual_furniture.common.util.VoxelShapeUtils;
 
@@ -12,7 +14,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+//? if >=1.20.5 {
 import net.minecraft.world.item.Item;
+//?}
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -28,6 +32,9 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+//? if <1.20.5 {
+/*import org.jspecify.annotations.Nullable;
+*///?}
 
 public class BroomBlock extends HorizontalDirectionalBlock implements ITwoStepPlaceableBlock {
 
@@ -36,19 +43,17 @@ public class BroomBlock extends HorizontalDirectionalBlock implements ITwoStepPl
 	//?}
 	private static final VoxelShape DEFAULT_STANDING_SHAPE = Shapes.or(
 			box(4.0F, 0.0F, 4.0F, 12.0F, 10.0F, 12.0F),
-			box(4.0F, 0.0F, 4.0F, 12.0F, 10.0F, 12.0F),
 			box(5.0F, 10.0F, 5.0F, 11.0F, 12.0F, 11.0F),
 			box(7.0F, 14.0F, 7.0F, 9.0F, 32.0F, 9.0F),
 			box(5.0F, 12.0F, 5.0F, 11.0F, 14.0F, 11.0F)
-	);
+	).optimize();
 	private static final Map<Direction, VoxelShape> STANDING_SHAPE_MAP = VoxelShapeUtils.createHorizontalShapeMap(DEFAULT_STANDING_SHAPE);
 	private static final VoxelShape DEFAULT_LAYING_SHAPE = Shapes.or(
-			box(4.0F, 0.1, -8.0F, 12.0F, 8.1, 2.0F),
 			box(4.0F, 0.1, -8.0F, 12.0F, 8.1, 2.0F),
 			box(5.0F, 1.1, 2.0F, 11.0F, 7.1, 4.0F),
 			box(7.0F, 3.1, 6.0F, 9.0F, 5.1, 24.0F),
 			box(5.0F, 1.1, 4.0F, 11.0F, 7.1, 6.0F)
-	);
+	).optimize();
 	private static final Map<Direction, VoxelShape> LAYING_SHAPE_MAP = VoxelShapeUtils.createHorizontalShapeMap(DEFAULT_LAYING_SHAPE);
 	public static final EnumProperty<BroomProperty> PLACEMENT =
 			EnumProperty.create("placement", BroomProperty.class);
@@ -90,7 +95,7 @@ public class BroomBlock extends HorizontalDirectionalBlock implements ITwoStepPl
 	//? if >=1.20.5 {
 	public void appendHoverText(ItemStack itemstack, Item.TooltipContext context, List<Component> list, TooltipFlag flag) {
 	//?} else {
-	/*public void appendHoverText(ItemStack itemstack, net.minecraft.world.level.@org.jspecify.annotations.Nullable BlockGetter context, List<Component> list, TooltipFlag flag) {
+	/*public void appendHoverText(ItemStack itemstack, @Nullable BlockGetter context, List<Component> list, TooltipFlag flag) {
 	*///?}
 		super.appendHoverText(itemstack, context, list, flag);
 		list.add(Component.translatable(this.getDescriptionId() + ".description_0"));

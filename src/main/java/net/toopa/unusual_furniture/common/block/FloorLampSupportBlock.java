@@ -28,10 +28,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class FloorLampSupportBlock extends HorizontalDirectionalBlock implements SimpleWaterloggedBlock {
 
 	public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
-	public static VoxelShape SHAPE = box(7.0F, 0.0F, 7.0F, 9.0F, 9.0F, 20.0F);
-	public static Map<Direction, VoxelShape> SHAPES = VoxelShapeUtils.createHorizontalShapeMap(SHAPE);
+	public static final VoxelShape SHAPE = box(7.0F, 0.0F, 7.0F, 9.0F, 9.0F, 20.0F);
+	public static final Map<Direction, VoxelShape> SHAPES = VoxelShapeUtils.createHorizontalShapeMap(SHAPE);
 	//? if >=1.20.3 {
-	public static MapCodec<FloorLampSupportBlock> CODEC = simpleCodec(FloorLampSupportBlock::new);
+	public static final MapCodec<FloorLampSupportBlock> CODEC = simpleCodec(FloorLampSupportBlock::new);
 	//?}
 
 	public FloorLampSupportBlock(Properties properties) {
@@ -70,7 +70,7 @@ public class FloorLampSupportBlock extends HorizontalDirectionalBlock implements
 
 	@Override
 	public boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-		var supportedBlock = levelReader.getBlockState(blockPos.relative(blockState.getValue(FACING)));
+		BlockState supportedBlock = levelReader.getBlockState(blockPos.relative(blockState.getValue(FACING).getOpposite()));
 		return supportedBlock.is(UFBlockTags.FLOOR_LAMP_DECORATIONS);
 	}
 

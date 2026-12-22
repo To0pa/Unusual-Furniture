@@ -100,7 +100,9 @@ val targets = mapOf(
 
 // Both tasks exist in every project: Forge and NeoForge have no client source set, but compile its packages
 targets.forEach { (sourceSetName, target) ->
-    val generateTaskName = "generate${sourceSetName.replaceFirstChar { it.uppercase() }}PackageInfos"
+    val capitalized = sourceSetName.replaceFirstChar { it.uppercase() }
+    val generateTaskName = "generate${capitalized}PackageInfos"
+    val cleanTaskName = "clean${capitalized}PackageInfos"
     if (generateTaskName !in rootProject.tasks.names) {
         rootProject.tasks.register<GeneratePackageInfos>(generateTaskName) {
             group = "generation"
@@ -111,38 +113,47 @@ targets.forEach { (sourceSetName, target) ->
             projectName.set(rootProject.name)
         }
     }
+    if (cleanTaskName !in rootProject.tasks.names) {
+        rootProject.tasks.register<Delete>(cleanTaskName) {
+            group = "generation"
+            description = "Deletes generated package-info.java files for the $sourceSetName source set."
+            delete(target.outputDir)
+        }
+    }
+}
+
+if ("generatePackageInfos" !in rootProject.tasks.names) {
+    val generateAll = rootProject.tasks.register("generatePackageInfos") {
+        group = "generation"
+        description = "Generates package-info.java files for all source sets."
+        dependsOn(targets.keys.map { "generate${it.replaceFirstChar { c -> c.uppercase() }}PackageInfos" })
+    }
+    rootProject.tasks.register("cleanPackageInfos") {
+        group = "generation"
+        description = "Deletes generated package-info.java files for all source sets."
+        dependsOn(targets.keys.map { "clean${it.replaceFirstChar { c -> c.uppercase() }}PackageInfos" })
+    }
+
+    val ideaModel = rootProject.extensions.getByType<IdeaModel>()
+    ideaModel.project.settings {
+        taskTriggers {
+            afterSync(generateAll)
+        }
+    }
+    ideaModel.module.generatedSourceDirs.addAll(targets.values.map { it.outputDir })
 }
 
 sourceSets.configureEach {
     val sourceSetName = name
-    val target = targets[sourceSetName] ?: return@configureEach
+    targets[sourceSetName] ?: return@configureEach
 
-    val generateTaskName = "generate${sourceSetName.replaceFirstChar { it.uppercase() }}PackageInfos"
-    val cleanTaskName = "clean${sourceSetName.replaceFirstChar { it.uppercase() }}PackageInfos"
-
-    val generateTask = rootProject.tasks.named<GeneratePackageInfos>(generateTaskName)
-
-    val cleanTask = rootProject.tasks.run {
-        if (names.contains(cleanTaskName)) named<Delete>(cleanTaskName)
-        else register<Delete>(cleanTaskName) {
-            group = "generation"
-            delete(target.outputDir)
-        }
-    }
+    val capitalized = sourceSetName.replaceFirstChar { it.uppercase() }
+    val generateTask = rootProject.tasks.named<GeneratePackageInfos>("generate${capitalized}PackageInfos")
+    val cleanTask = rootProject.tasks.named<Delete>("clean${capitalized}PackageInfos")
 
     java.srcDir(generateTask)
     tasks.matching { it.name == "compileClientJava" }.configureEach { dependsOn(generateTask) }
     tasks.matching { it.name == "compileJava" }.configureEach { dependsOn(generateTask) }
     tasks.matching { it.name == "sourcesJar" }.configureEach { dependsOn(generateTask) }
     tasks.named("clean") { dependsOn(cleanTask) }
-
-    val ideaModel = rootProject.extensions.getByType<IdeaModel>()
-
-    ideaModel.project.settings {
-        taskTriggers {
-            afterSync(generateTask)
-        }
-    }
-
-    ideaModel.module.generatedSourceDirs.add(target.outputDir)
 }

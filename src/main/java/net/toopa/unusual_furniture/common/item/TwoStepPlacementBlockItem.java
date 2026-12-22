@@ -1,8 +1,8 @@
 package net.toopa.unusual_furniture.common.item;
 
-import java.util.Optional;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import net.toopa.unusual_furniture.common.block.ITwoStepPlaceableBlock;
 import org.jspecify.annotations.Nullable;
@@ -14,7 +14,9 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.component.CustomData;
 //?}
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -46,6 +48,7 @@ public abstract class TwoStepPlacementBlockItem extends BlockItem {
 	private static final String PENDING_TAG = "unusual_furniture:placing";
 	private static final String POS_KEY = "pos";
 	private static final String TIME_KEY = "time";
+	private static final String DIM_KEY = "dim";
 
 	public TwoStepPlacementBlockItem(Block block, Properties properties) {
 		super(block, properties);
@@ -53,11 +56,18 @@ public abstract class TwoStepPlacementBlockItem extends BlockItem {
 
 	private static Optional<CompoundTag> getPendingTag(ItemStack stack) {
 		//? if >=1.20.5 {
-		Optional<CompoundTag> custom = Optional.ofNullable(stack.get(DataComponents.CUSTOM_DATA)).map(CustomData::copyTag);
+		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+		if (data == null || !data.contains(PENDING_TAG)) {
+			return Optional.empty();
+		}
+		return Optional.of(data.copyTag().getCompound(PENDING_TAG));
 		//?} else {
-		/*Optional<CompoundTag> custom = Optional.ofNullable(stack.getTag());
+		/*CompoundTag tag = stack.getTag();
+		if (tag == null || !tag.contains(PENDING_TAG, Tag.TAG_COMPOUND)) {
+			return Optional.empty();
+		}
+		return Optional.of(tag.getCompound(PENDING_TAG));
 		*///?}
-		return custom.filter(tag -> tag.contains(PENDING_TAG)).map(tag -> tag.getCompound(PENDING_TAG));
 	}
 
 	public static Optional<BlockPos> getPendingPos(ItemStack stack) {
@@ -65,14 +75,27 @@ public abstract class TwoStepPlacementBlockItem extends BlockItem {
 		return getPendingTag(stack).map(pending -> BlockPos.of(pending.getLong(POS_KEY)));
 	}
 
+	public static Optional<ResourceLocation> getPendingDimension(ItemStack stack) {
+		if (!(stack.getItem() instanceof TwoStepPlacementBlockItem)) return Optional.empty();
+		return getPendingTag(stack)
+				.filter(pending -> pending.contains(DIM_KEY, Tag.TAG_STRING))
+				.map(pending -> ResourceLocation.tryParse(pending.getString(DIM_KEY)));
+	}
+
 	public static boolean isPlacing(ItemStack stack) {
 		return getPendingPos(stack).isPresent();
 	}
 
-	private static void setPending(ItemStack stack, BlockPos pos, long time) {
+	public static boolean isPendingInLevel(ItemStack stack, Level level) {
+		Optional<ResourceLocation> dim = getPendingDimension(stack);
+		return dim.isEmpty() || dim.get().equals(level.dimension().location());
+	}
+
+	private static void setPending(ItemStack stack, Level level, BlockPos pos, long time) {
 		CompoundTag pending = new CompoundTag();
 		pending.putLong(POS_KEY, pos.asLong());
 		pending.putLong(TIME_KEY, time);
+		pending.putString(DIM_KEY, level.dimension().location().toString());
 		//? if >=1.20.5 {
 		CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.put(PENDING_TAG, pending));
 		//?} else {
@@ -83,6 +106,10 @@ public abstract class TwoStepPlacementBlockItem extends BlockItem {
 	private static void clearPending(ItemStack stack) {
 		//? if >=1.20.5 {
 		CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.remove(PENDING_TAG));
+		CustomData remaining = stack.get(DataComponents.CUSTOM_DATA);
+		if (remaining != null && remaining.isEmpty()) {
+			stack.remove(DataComponents.CUSTOM_DATA);
+		}
 		//?} else {
 		/*stack.removeTagKey(PENDING_TAG);
 		*///?}
@@ -104,7 +131,7 @@ public abstract class TwoStepPlacementBlockItem extends BlockItem {
 		List<Component> hints = new ArrayList<>();
 		hints.add(FINISH_HINT);
 		Optional<BlockPos> pending = getPendingPos(stack);
-		if (pending.isPresent()) {
+		if (pending.isPresent() && isPendingInLevel(stack, player.level()) && player.level().isLoaded(pending.get())) {
 			BlockPos origin = pending.get();
 			int cost = getPlacingCost(player.level(), origin);
 			int available = countAvailable(player);
@@ -120,7 +147,7 @@ public abstract class TwoStepPlacementBlockItem extends BlockItem {
 	}
 
 	/** Distance at which the placement is cancelled. */
-	protected double getMaxPlacingDistance() {
+	public double getMaxPlacingDistance() {
 		return 8.0;
 	}
 
@@ -145,7 +172,9 @@ public abstract class TwoStepPlacementBlockItem extends BlockItem {
 		}
 	}
 
-	protected abstract List<BlockPos> getPlacingParts(Level level, BlockPos origin);
+	protected List<BlockPos> getPlacingParts(Level level, BlockPos origin) {
+		return List.of(origin);
+	}
 
 	protected boolean isPlacingBlock(BlockState state) {
 		return state.is(getBlock()) && ITwoStepPlaceableBlock.isPlacing(state);
@@ -171,19 +200,23 @@ public abstract class TwoStepPlacementBlockItem extends BlockItem {
 	@Override
 	protected @Nullable BlockState getPlacementState(BlockPlaceContext context) {
 		BlockState state = super.getPlacementState(context);
-		return state == null ? null : state.setValue(ITwoStepPlaceableBlock.PLACING, true);
+		if (state == null) {
+			return null;
+		}
+		return context.getPlayer() != null ? state.setValue(ITwoStepPlaceableBlock.PLACING, true) : state;
 	}
 
 	@Override
 	public InteractionResult place(BlockPlaceContext context) {
+		Player player = context.getPlayer();
 		ItemStack stack = context.getItemInHand();
 		int count = stack.getCount();
 		InteractionResult result = super.place(context);
-		if (result.consumesAction()) {
+		if (result.consumesAction() && player != null) {
 			// The item is only used once the placement is confirmed
 			stack.setCount(count);
-			if (context.getPlayer() != null && !context.getLevel().isClientSide) {
-				setPending(stack, context.getClickedPos(), context.getLevel().getGameTime());
+			if (!context.getLevel().isClientSide) {
+				setPending(stack, context.getLevel(), context.getClickedPos(), context.getLevel().getGameTime());
 			}
 		}
 		return result;
@@ -196,7 +229,16 @@ public abstract class TwoStepPlacementBlockItem extends BlockItem {
 
 		Optional<BlockPos> pending = getPendingPos(stack);
 		if (pending.isEmpty()) return;
+		if (!isPendingInLevel(stack, level)) {
+			// Player changed dimension: clear stale NBT without touching blocks in the new dimension
+			clearPending(stack);
+			return;
+		}
 		BlockPos origin = pending.get();
+		if (!level.isLoaded(origin)) {
+			clearPending(stack);
+			return;
+		}
 
 		if (!isPlacingBlock(level.getBlockState(origin))) {
 			// The block was broken or replaced meanwhile
@@ -219,13 +261,24 @@ public abstract class TwoStepPlacementBlockItem extends BlockItem {
 
 		Optional<CompoundTag> stored = getPendingTag(stack);
 		if (stored.isEmpty()) return InteractionResult.PASS;
+		if (!isPendingInLevel(stack, level)) {
+			clearPending(stack);
+			return InteractionResult.PASS;
+		}
 		CompoundTag pending = stored.get();
 		if (level.getGameTime() - pending.getLong(TIME_KEY) < CONFIRM_DELAY) return InteractionResult.CONSUME;
 
 		BlockPos origin = BlockPos.of(pending.getLong(POS_KEY));
-		if (!isPlacingBlock(level.getBlockState(origin))) {
+		if (!level.isLoaded(origin) || !isPlacingBlock(level.getBlockState(origin))) {
 			clearPending(stack);
 			return InteractionResult.PASS;
+		}
+		double maxDist = getMaxPlacingDistance();
+		if (player != null && (player.isSpectator()
+				|| !player.mayBuild()
+				|| !level.mayInteract(player, origin)
+				|| player.distanceToSqr(origin.getCenter()) > maxDist * maxDist)) {
+			return InteractionResult.FAIL;
 		}
 
 		int cost = getPlacingCost(level, origin);
@@ -245,7 +298,7 @@ public abstract class TwoStepPlacementBlockItem extends BlockItem {
 
 		BlockState placed = level.getBlockState(origin);
 		SoundType sound = placed.getSoundType();
-		level.playSound(null, origin, getPlaceSound(placed), SoundSource.BLOCKS, (sound.getVolume() + 1.0F) / 2.0F, sound.getPitch() * 0.8F);
+		level.playSound(null, origin, sound.getPlaceSound(), SoundSource.BLOCKS, (sound.getVolume() + 1.0F) / 2.0F, sound.getPitch() * 0.8F);
 		level.gameEvent(GameEvent.BLOCK_PLACE, origin, GameEvent.Context.of(player, placed));
 		if (player != null) {
 			consumeItems(player, stack, cost);

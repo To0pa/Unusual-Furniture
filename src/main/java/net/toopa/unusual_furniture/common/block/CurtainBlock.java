@@ -4,9 +4,12 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
+//? if >=1.20.3 {
 import com.mojang.serialization.MapCodec;
+//?}
 import net.toopa.unusual_furniture.common.block.properties.ModularCurtainProperty;
 import net.toopa.unusual_furniture.common.item.CurtainBlockItem;
 import net.toopa.unusual_furniture.common.item.TwoStepPlacementBlockItem;
@@ -32,6 +35,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -60,11 +64,11 @@ public class CurtainBlock extends HorizontalDirectionalBlock implements SimpleWa
 	/** Caps group collection on huge walls. */
 	private static final int MAX_STRUCTURE_SIZE = 4096;
 
-	// Base shapes
-	private static final VoxelShape VOXEL_SHAPE = box(0.0F, 0.0F, 14.0F, 16.0F, 16.0F, 15.0F);
-	private static final VoxelShape LEFT_OPEN_SHAPE = box(0.0F, 0.0F, 14.0F, 8.0F, 16.0F, 15.0F);
-	private static final VoxelShape RIGHT_OPEN_SHAPE = box(8.0F, 0.0F, 14.0F, 16.0F, 16.0F, 15.0F);
-	private static final VoxelShape CENTER_HALF_SHAPE = box(0.0F, 8.0F, 14.0F, 16.0F, 16.0F, 15.0F);
+	// Base shapes precomputed for all horizontal directions
+	private static final Map<Direction, VoxelShape> CLOSED_SHAPES = VoxelShapeUtils.createHorizontalShapeMap(box(0.0F, 0.0F, 14.0F, 16.0F, 16.0F, 15.0F));
+	private static final Map<Direction, VoxelShape> LEFT_OPEN_SHAPES = VoxelShapeUtils.createHorizontalShapeMap(box(0.0F, 0.0F, 14.0F, 8.0F, 16.0F, 15.0F));
+	private static final Map<Direction, VoxelShape> RIGHT_OPEN_SHAPES = VoxelShapeUtils.createHorizontalShapeMap(box(8.0F, 0.0F, 14.0F, 16.0F, 16.0F, 15.0F));
+	private static final Map<Direction, VoxelShape> CENTER_HALF_SHAPES = VoxelShapeUtils.createHorizontalShapeMap(box(0.0F, 8.0F, 14.0F, 16.0F, 16.0F, 15.0F));
 
 	public CurtainBlock(Properties properties) {
 		super(properties);
@@ -91,6 +95,29 @@ public class CurtainBlock extends HorizontalDirectionalBlock implements SimpleWa
 		builder.add(FACING, SHAPE, WATERLOGGED, PLACING);
 	}
 
+	@Override
+	public BlockState mirror(BlockState state, Mirror mirror) {
+		if (mirror == Mirror.NONE) {
+			return state;
+		}
+		ModularCurtainProperty shape = state.getValue(SHAPE);
+		ModularCurtainProperty mirrored = switch (shape) {
+			case LEFT_TOP_OPEN -> ModularCurtainProperty.RIGHT_TOP_OPEN;
+			case RIGHT_TOP_OPEN -> ModularCurtainProperty.LEFT_TOP_OPEN;
+			case LEFT_MIDDLE_OPEN -> ModularCurtainProperty.RIGHT_MIDDLE_OPEN;
+			case RIGHT_MIDDLE_OPEN -> ModularCurtainProperty.LEFT_MIDDLE_OPEN;
+			case LEFT_BOTTOM_OPEN -> ModularCurtainProperty.RIGHT_BOTTOM_OPEN;
+			case RIGHT_BOTTOM_OPEN -> ModularCurtainProperty.LEFT_BOTTOM_OPEN;
+			default -> shape;
+		};
+		return state.rotate(mirror.getRotation(state.getValue(FACING))).setValue(SHAPE, mirrored);
+	}
+
+	@Override
+	public FluidState getFluidState(BlockState state) {
+		return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+	}
+
 	//? if <1.20.5 {
 	/*@Override
 	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
@@ -113,18 +140,21 @@ public class CurtainBlock extends HorizontalDirectionalBlock implements SimpleWa
 	@Override
 	//?}
 	public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+		if (state.getValue(PLACING)) {
+			return InteractionResult.PASS;
+		}
 		if (level.isClientSide) return InteractionResult.SUCCESS;
 
-		boolean currentlyOpen = state.getValue(SHAPE).isOpen();
+		boolean nextOpen = !state.getValue(SHAPE).isOpen();
 		List<BlockPos> group = new ArrayList<>();
 		collectConnectedCurtains(level, pos, state.getValue(FACING), group);
 
 		for (BlockPos curtainPos : group) {
 			BlockState curtainState = level.getBlockState(curtainPos);
-			if (curtainState.getBlock() instanceof CurtainBlock cBlock) {
-				ModularCurtainProperty newShape = cBlock.computeShape(curtainState, level, curtainPos, !currentlyOpen);
+			if (curtainState.getBlock() instanceof CurtainBlock curtainBlock) {
+				ModularCurtainProperty newShape = curtainBlock.computeShape(curtainState, level, curtainPos, nextOpen);
 				if (curtainState.getValue(SHAPE) != newShape) {
-					level.setBlock(curtainPos, curtainState.setValue(SHAPE, newShape), Block.UPDATE_ALL);
+					level.setBlock(curtainPos, curtainState.setValue(SHAPE, newShape), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
 				}
 			}
 		}
@@ -139,43 +169,24 @@ public class CurtainBlock extends HorizontalDirectionalBlock implements SimpleWa
 			level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
 		}
 
-		if ((direction.getAxis().isHorizontal() || direction == Direction.UP || direction == Direction.DOWN) && level instanceof Level realLevel) {
-			updateCurtainGroup(realLevel, pos);
-			if (neighborState.is(UFBlockTags.CURTAIN) && neighborState.getBlock() instanceof CurtainBlock) {
-				updateCurtainGroup(realLevel, neighborPos);
-			}
+		Direction facing = state.getValue(FACING);
+		if (direction.getAxis() == Direction.Axis.Y || direction.getAxis() != facing.getAxis()) {
+			return state.setValue(SHAPE, computeShape(state, level, pos));
 		}
 
-		return state;
-	}
-
-	private void updateCurtainGroup(Level level, BlockPos origin) {
-		BlockState originState = level.getBlockState(origin);
-		if (!originState.is(UFBlockTags.CURTAIN) || !(originState.getBlock() instanceof CurtainBlock)) return;
-
-		List<BlockPos> group = new ArrayList<>();
-		collectConnectedCurtains(level, origin, originState.getValue(FACING), group);
-
-		for (BlockPos curtainPos : group) {
-			BlockState oldState = level.getBlockState(curtainPos);
-			if (oldState.getBlock() instanceof CurtainBlock cBlock) {
-				ModularCurtainProperty newShape = cBlock.computeShape(oldState, level, curtainPos);
-				if (oldState.getValue(SHAPE) != newShape) {
-					level.setBlock(curtainPos, oldState.setValue(SHAPE, newShape), Block.UPDATE_ALL);
-				}
-			}
-		}
+		return super.updateShape(state, direction, neighborState, level, pos, neighborPos);
 	}
 
 	private void collectConnectedCurtains(Level level, BlockPos pos, Direction facing, List<BlockPos> group) {
 		Set<BlockPos> seen = new HashSet<>(group);
 		if (!seen.add(pos)) return;
+		Direction[] directions = {Direction.UP, Direction.DOWN, facing.getClockWise(), facing.getCounterClockWise()};
 		ArrayDeque<BlockPos> queue = new ArrayDeque<>();
 		queue.add(pos);
 		group.add(pos);
 		while (!queue.isEmpty() && group.size() < MAX_STRUCTURE_SIZE) {
 			BlockPos current = queue.poll();
-			for (Direction dir : new Direction[]{Direction.UP, Direction.DOWN, facing.getClockWise(), facing.getCounterClockWise()}) {
+			for (Direction dir : directions) {
 				BlockPos neighbor = current.relative(dir);
 				if (isSameCurtain(level, neighbor, facing) && seen.add(neighbor)) {
 					group.add(neighbor);
@@ -194,8 +205,8 @@ public class CurtainBlock extends HorizontalDirectionalBlock implements SimpleWa
 		collectConnectedCurtains(level, origin, originState.getValue(FACING), group);
 		for (BlockPos curtainPos : group) {
 			BlockState oldState = level.getBlockState(curtainPos);
-			if (oldState.getBlock() instanceof CurtainBlock cBlock) {
-				ModularCurtainProperty newShape = cBlock.computeShape(oldState, level, curtainPos);
+			if (oldState.getBlock() instanceof CurtainBlock curtainBlock) {
+				ModularCurtainProperty newShape = curtainBlock.computeShape(oldState, level, curtainPos);
 				if (oldState.getValue(SHAPE) != newShape) {
 					// Whole group handled here: no neighbour updates needed
 					level.setBlock(curtainPos, oldState.setValue(SHAPE, newShape), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
@@ -204,20 +215,27 @@ public class CurtainBlock extends HorizontalDirectionalBlock implements SimpleWa
 		}
 	}
 
-	/** Connected blocks of the same colour and facing, {@code pos} first. */
-	public List<BlockPos> getStructure(BlockGetter level, BlockPos pos, Direction facing) {
+	/** Connected blocks of the same colour, facing, and placing state, {@code pos} first. */
+	public List<BlockPos> getStructure(BlockGetter level, BlockPos pos, Direction facing, boolean placing) {
 		List<BlockPos> structure = new ArrayList<>();
 		Set<BlockPos> seen = new HashSet<>();
+		Direction[] directions = {Direction.UP, Direction.DOWN, facing.getClockWise(), facing.getCounterClockWise()};
 		ArrayDeque<BlockPos> queue = new ArrayDeque<>();
 		queue.add(pos);
 		seen.add(pos);
 		while (!queue.isEmpty() && structure.size() < MAX_STRUCTURE_SIZE) {
 			BlockPos current = queue.poll();
 			structure.add(current);
-			for (Direction dir : new Direction[]{Direction.UP, Direction.DOWN, facing.getClockWise(), facing.getCounterClockWise()}) {
+			for (Direction dir : directions) {
 				BlockPos neighbor = current.relative(dir);
+				if (level instanceof Level realLevel && !realLevel.isLoaded(neighbor)) {
+					continue;
+				}
 				BlockState neighborState = level.getBlockState(neighbor);
-				if (neighborState.is(this) && neighborState.getValue(FACING) == facing && seen.add(neighbor)) {
+				if (neighborState.is(this)
+						&& neighborState.getValue(FACING) == facing
+						&& neighborState.getValue(PLACING) == placing
+						&& seen.add(neighbor)) {
 					queue.add(neighbor);
 				}
 			}
@@ -233,7 +251,7 @@ public class CurtainBlock extends HorizontalDirectionalBlock implements SimpleWa
 	*///?}
 		if (!level.isClientSide) {
 			// Each block cost one item, so each drops one
-			for (BlockPos part : getStructure(level, pos, state.getValue(FACING))) {
+			for (BlockPos part : getStructure(level, pos, state.getValue(FACING), state.getValue(PLACING))) {
 				if (!part.equals(pos)) {
 					level.destroyBlock(part, !player.isCreative(), player);
 				}
@@ -280,17 +298,17 @@ public class CurtainBlock extends HorizontalDirectionalBlock implements SimpleWa
 				&& Math.abs(pos.getZ() - origin.getZ()) < CurtainBlockItem.MAX_SIZE;
 	}
 
-	private boolean isSameCurtain(Level level, BlockPos pos, Direction facing) {
-		if (!level.isLoaded(pos)) return false;
+	private boolean isSameCurtain(BlockGetter level, BlockPos pos, Direction facing) {
+		if (level instanceof Level realLevel && !realLevel.isLoaded(pos)) return false;
 		BlockState curtainState = level.getBlockState(pos);
 		return curtainState.is(UFBlockTags.CURTAIN) && curtainState.getBlock() instanceof CurtainBlock && curtainState.getValue(FACING) == facing;
 	}
 
-	public ModularCurtainProperty computeShape(BlockState state, Level level, BlockPos pos) {
-		return computeShape(state, level, pos, null);
+	public ModularCurtainProperty computeShape(BlockState state, BlockGetter level, BlockPos pos) {
+		return computeShape(state, level, pos, state.getValue(SHAPE).isOpen());
 	}
 
-	public ModularCurtainProperty computeShape(BlockState state, Level level, BlockPos pos, @Nullable Boolean forceOpenState) {
+	public ModularCurtainProperty computeShape(BlockState state, BlockGetter level, BlockPos pos, boolean isOpen) {
 		Direction facing = state.getValue(FACING);
 		Direction leftDir = facing.getCounterClockWise();
 		Direction rightDir = facing.getClockWise();
@@ -299,8 +317,6 @@ public class CurtainBlock extends HorizontalDirectionalBlock implements SimpleWa
 		boolean connectedBelow = isSameCurtain(level, pos.below(), facing);
 		boolean connectedLeft = isSameCurtain(level, pos.relative(leftDir), facing);
 		boolean connectedRight = isSameCurtain(level, pos.relative(rightDir), facing);
-
-		boolean isOpen = forceOpenState != null ? forceOpenState : state.getValue(SHAPE).isOpen();
 
 		if (!connectedAbove && !connectedBelow && !connectedLeft && !connectedRight) {
 			return isOpen ? ModularCurtainProperty.TOP_OPEN : ModularCurtainProperty.SINGLE_CLOSED;
@@ -348,42 +364,26 @@ public class CurtainBlock extends HorizontalDirectionalBlock implements SimpleWa
 		Direction facing = state.getValue(FACING);
 
 		if (shape.isOpen()) {
-			// Immediately return an empty shape for the middle open piece so there is NO hitbox
 			if (shape == ModularCurtainProperty.MIDDLE_OPEN) {
 				return Shapes.empty();
 			}
-
-			VoxelShape voxelShape = getBaseVoxelShape(shape);
-
-			return switch (facing) {
-				case NORTH -> voxelShape;
-				case SOUTH -> VoxelShapeUtils.rotateVoxelShape(voxelShape, Direction.Axis.Y, 180);
-				case WEST -> VoxelShapeUtils.rotateVoxelShape(voxelShape, Direction.Axis.Y, 270);
-				case EAST -> VoxelShapeUtils.rotateVoxelShape(voxelShape, Direction.Axis.Y, 90);
-				default -> Shapes.block();
-			};
+			return getOpenShapeMap(shape).getOrDefault(facing, Shapes.block());
 		}
 
-		// For closed states, standard full box
-		return switch (facing) {
-			case NORTH -> VOXEL_SHAPE;
-			case SOUTH -> VoxelShapeUtils.rotateVoxelShape(VOXEL_SHAPE, Direction.Axis.Y, 180);
-			case WEST -> VoxelShapeUtils.rotateVoxelShape(VOXEL_SHAPE, Direction.Axis.Y, 270);
-			case EAST -> VoxelShapeUtils.rotateVoxelShape(VOXEL_SHAPE, Direction.Axis.Y, 90);
-			default -> Shapes.block();
-		};
+		return CLOSED_SHAPES.getOrDefault(facing, Shapes.block());
 	}
 
-	private static VoxelShape getBaseVoxelShape(ModularCurtainProperty shape) {
-		VoxelShape voxelShape = VOXEL_SHAPE;
+	private static Map<Direction, VoxelShape> getOpenShapeMap(ModularCurtainProperty shape) {
 		if (shape == ModularCurtainProperty.LEFT_MIDDLE_OPEN || shape == ModularCurtainProperty.LEFT_BOTTOM_OPEN) {
-			voxelShape = RIGHT_OPEN_SHAPE;
-		} else if (shape == ModularCurtainProperty.RIGHT_MIDDLE_OPEN || shape == ModularCurtainProperty.RIGHT_BOTTOM_OPEN) {
-			voxelShape = LEFT_OPEN_SHAPE;
-		} else if (shape == ModularCurtainProperty.TOP_OPEN) {
-			voxelShape = CENTER_HALF_SHAPE;
+			return RIGHT_OPEN_SHAPES;
 		}
-		return voxelShape;
+		if (shape == ModularCurtainProperty.RIGHT_MIDDLE_OPEN || shape == ModularCurtainProperty.RIGHT_BOTTOM_OPEN) {
+			return LEFT_OPEN_SHAPES;
+		}
+		if (shape == ModularCurtainProperty.TOP_OPEN) {
+			return CENTER_HALF_SHAPES;
+		}
+		return CLOSED_SHAPES;
 	}
 
 	@Override
@@ -393,15 +393,19 @@ public class CurtainBlock extends HorizontalDirectionalBlock implements SimpleWa
 
 	//? if >=1.20.3 {
 	@Override
-	public MapCodec<? extends HorizontalDirectionalBlock> codec() {return CODEC;}
+	public MapCodec<? extends HorizontalDirectionalBlock> codec() {
+		return CODEC;
+	}
 	//?}
 
 	@Override
 	//? if >=1.20.5 {
-	public boolean isPathfindable(BlockState state, PathComputationType type) {return false;}
+	public boolean isPathfindable(BlockState state, PathComputationType type) {
 	//?} else {
-	/*public boolean isPathfindable(BlockState state, BlockGetter level, BlockPos pos, PathComputationType type) {return false;}
+	/*public boolean isPathfindable(BlockState state, BlockGetter level, BlockPos pos, PathComputationType type) {
 	*///?}
+		return false;
+	}
 
 	@Override
 	public void setPlacedBy(Level world, BlockPos pos, BlockState blockstate, @Nullable LivingEntity entity, ItemStack itemstack) {
@@ -409,7 +413,8 @@ public class CurtainBlock extends HorizontalDirectionalBlock implements SimpleWa
 		Direction facing = blockstate.getValue(FACING);
 		boolean hasOpenNeighbor = false;
 
-		for (Direction dir : new Direction[]{Direction.UP, Direction.DOWN, facing.getClockWise(), facing.getCounterClockWise()}) {
+		Direction[] directions = {Direction.UP, Direction.DOWN, facing.getClockWise(), facing.getCounterClockWise()};
+		for (Direction dir : directions) {
 			BlockPos neighborPos = pos.relative(dir);
 			if (isSameCurtain(world, neighborPos, facing) && world.getBlockState(neighborPos).getValue(SHAPE).isOpen()) {
 				hasOpenNeighbor = true;
@@ -417,7 +422,8 @@ public class CurtainBlock extends HorizontalDirectionalBlock implements SimpleWa
 			}
 		}
 
-		BlockState newState = blockstate.setValue(SHAPE, computeShape(blockstate, world, pos, hasOpenNeighbor ? true : null));
+		boolean open = hasOpenNeighbor || blockstate.getValue(SHAPE).isOpen();
+		BlockState newState = blockstate.setValue(SHAPE, computeShape(blockstate, world, pos, open));
 		if (!blockstate.equals(newState)) world.setBlock(pos, newState, Block.UPDATE_ALL);
 	}
 }

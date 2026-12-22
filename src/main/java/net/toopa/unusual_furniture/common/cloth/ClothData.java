@@ -1,11 +1,16 @@
 package net.toopa.unusual_furniture.common.cloth;
 
+import java.util.Optional;
+
 import it.unimi.dsi.fastutil.longs.Long2ByteMap;
+import it.unimi.dsi.fastutil.longs.Long2ByteMaps;
 import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
 import net.toopa.unusual_furniture.UnusualFurniture;
 
 import net.minecraft.core.BlockPos;
+//? if >=1.20.5 {
 import net.minecraft.core.HolderLookup;
+//?}
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.DyeColor;
@@ -19,6 +24,9 @@ public class ClothData extends SavedData {
 	private static final String POSITIONS_KEY = "positions";
 	private static final String COLORS_KEY = "colors";
 	static final byte NONE = -1;
+	//? if >=1.20.5 {
+	private static final SavedData.Factory<ClothData> FACTORY = new SavedData.Factory<>(ClothData::new, ClothData::load, null);
+	//?}
 
 	private final Long2ByteOpenHashMap cloths = new Long2ByteOpenHashMap();
 
@@ -28,9 +36,17 @@ public class ClothData extends SavedData {
 
 	public static ClothData get(ServerLevel level) {
 		//? if >=1.20.5 {
-		return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(ClothData::new, ClothData::load, null), NAME);
+		return level.getDataStorage().computeIfAbsent(FACTORY, NAME);
 		//?} else {
 		/*return level.getDataStorage().computeIfAbsent(ClothData::load, ClothData::new, NAME);
+		*///?}
+	}
+
+	public static Optional<ClothData> getIfPresent(ServerLevel level) {
+		//? if >=1.20.5 {
+		return Optional.ofNullable(level.getDataStorage().get(FACTORY, NAME));
+		//?} else {
+		/*return Optional.ofNullable(level.getDataStorage().get(ClothData::load, NAME));
 		*///?}
 	}
 
@@ -42,8 +58,12 @@ public class ClothData extends SavedData {
 		ClothData data = new ClothData();
 		long[] positions = tag.getLongArray(POSITIONS_KEY);
 		byte[] colors = tag.getByteArray(COLORS_KEY);
+		int colorCount = DyeColor.values().length;
 		for (int i = 0; i < positions.length && i < colors.length; i++) {
-			data.cloths.put(positions[i], colors[i]);
+			byte color = colors[i];
+			if (color >= 0 && color < colorCount) {
+				data.cloths.put(positions[i], color);
+			}
 		}
 		return data;
 	}
@@ -94,7 +114,7 @@ public class ClothData extends SavedData {
 		return color;
 	}
 
-	public Long2ByteOpenHashMap all() {
-		return cloths;
+	public Long2ByteMap all() {
+		return Long2ByteMaps.unmodifiable(cloths);
 	}
 }

@@ -1,9 +1,11 @@
 package net.toopa.unusual_furniture.common.block;
 
-import java.util.OptionalDouble;
 import java.util.Map;
+import java.util.OptionalDouble;
 
+//? if >=1.20.3 {
 import com.mojang.serialization.MapCodec;
+//?}
 import net.toopa.unusual_furniture.common.entity.PlushEntity;
 import net.toopa.unusual_furniture.common.reg.UFSoundEvents;
 import net.toopa.unusual_furniture.common.util.VoxelShapeUtils;
@@ -20,6 +22,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -91,12 +94,12 @@ public class PlushBlock extends HorizontalDirectionalBlock {
 	@Override
 	//?}
 	public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-		level.playSound(null, pos, UFSoundEvents.SQUEAK, SoundSource.NEUTRAL, 0.2F, 1.0F);
 		if (level instanceof ServerLevel serverLevel) {
-			serverLevel.sendParticles(ParticleTypes.HEART, pos.getX() + (double) 0.5F, pos.getY() + (double) 1.0F, pos.getZ() + (double) 0.5F, 2, 0.2, 0.2, 0.2, 1.0F);
+			serverLevel.playSound(null, pos, UFSoundEvents.SQUEAK, SoundSource.NEUTRAL, 0.2F, 1.0F);
+			serverLevel.sendParticles(ParticleTypes.HEART, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 2, 0.2, 0.2, 0.2, 1.0F);
 			convertToEntity(state, serverLevel, pos);
 		}
-		return InteractionResult.SUCCESS;
+		return InteractionResult.sidedSuccess(level.isClientSide);
 	}
 
 	/* --------------------------------------------------------------------- */
@@ -154,8 +157,12 @@ public class PlushBlock extends HorizontalDirectionalBlock {
 	/** The plush item has the id of the block, but is not a block item. */
 	@Override
 	public Item asItem() {
-		if (item == null) {
-			item = BuiltInRegistries.ITEM.get(BuiltInRegistries.BLOCK.getKey(this));
+		if (item == null || item == Items.AIR) {
+			Item found = BuiltInRegistries.ITEM.get(BuiltInRegistries.BLOCK.getKey(this));
+			if (found != Items.AIR) {
+				item = found;
+			}
+			return found;
 		}
 		return item;
 	}

@@ -3,7 +3,9 @@ package net.toopa.unusual_furniture.common.block.entity;
 import net.toopa.unusual_furniture.common.reg.UFBlockEntityTypes;
 
 import net.minecraft.core.BlockPos;
+//? if >=1.20.5 {
 import net.minecraft.core.HolderLookup;
+//?}
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -35,12 +37,12 @@ public class DrawerBlockEntity extends BaseContainerBlockEntity {
 
 		@Override
 		protected void onOpen(Level level, BlockPos pos, BlockState state) {
-			level.playSound(null, pos, SoundEvents.BARREL_OPEN, SoundSource.NEUTRAL, 0.5F, 1.3F);
+			level.playSound(null, pos, SoundEvents.BARREL_OPEN, SoundSource.BLOCKS, 0.5F, 1.3F);
 		}
 
 		@Override
 		protected void onClose(Level level, BlockPos pos, BlockState state) {
-			level.playSound(null, pos, SoundEvents.BARREL_CLOSE, SoundSource.NEUTRAL, 0.5F, 1.3F);
+			level.playSound(null, pos, SoundEvents.BARREL_CLOSE, SoundSource.BLOCKS, 0.5F, 1.3F);
 		}
 
 		@Override
@@ -70,11 +72,6 @@ public class DrawerBlockEntity extends BaseContainerBlockEntity {
 	@Override
 	public Component getDefaultName() {
 		return Component.translatable("gui.unusual_furniture.drawer_gui.label_inventory");
-	}
-
-	@Override
-	public Component getDisplayName() {
-		return getDefaultName();
 	}
 
 	//? if >=1.20.5 {
@@ -168,14 +165,14 @@ public class DrawerBlockEntity extends BaseContainerBlockEntity {
 
 	@Override
 	public void startOpen(Player player) {
-		if (!remove && !player.isSpectator()) {
+		if (!remove && !player.isSpectator() && level != null) {
 			openersCounter.incrementOpeners(player, level, worldPosition, getBlockState());
 		}
 	}
 
 	@Override
 	public void stopOpen(Player player) {
-		if (!remove && !player.isSpectator()) {
+		if (!remove && !player.isSpectator() && level != null) {
 			openersCounter.decrementOpeners(player, level, worldPosition, getBlockState());
 		}
 	}
@@ -195,7 +192,7 @@ public class DrawerBlockEntity extends BaseContainerBlockEntity {
 	}
 
 	public void recheckOpen() {
-		if (!remove) {
+		if (!remove && level != null) {
 			openersCounter.recheckOpeners(level, worldPosition, getBlockState());
 		}
 	}
@@ -207,16 +204,6 @@ public class DrawerBlockEntity extends BaseContainerBlockEntity {
 	public static void drawerAnimateTick(Level level, BlockPos pos, BlockState state, DrawerBlockEntity drawer) {
 		drawer.drawerController.tickDrawer();
 	}
-
-//	public static int getOpenCount(BlockGetter getter, BlockPos pos) {
-//		BlockEntity be = getter.getBlockEntity(pos);
-//
-//		if (be instanceof DrawerBlockEntity drawer) {
-//			return drawer.openersCounter.getOpenerCount();
-//		}
-//
-//		return 0;
-//	}
 
 	@Override
 	public AbstractContainerMenu createMenu(int id, Inventory inventory) {

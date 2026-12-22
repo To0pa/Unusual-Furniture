@@ -10,6 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -28,6 +29,7 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -48,7 +50,8 @@ public class PlushEntity extends Entity {
 	private static final EntityDataAccessor<Integer> DATA_ROTATION = SynchedEntityData.defineId(PlushEntity.class, EntityDataSerializers.INT);
 
 	private static final String TAG_ITEM = "Item";
-	private static final String TAG_ROTATION = "Rotation";
+	private static final String TAG_ROTATION = "PlushRotation";
+	private static final String LEGACY_TAG_ROTATION = "Rotation";
 	private static final int SUPPORT_CHECK_INTERVAL = 10;
 
 	public PlushEntity(EntityType<? extends PlushEntity> type, Level level) {
@@ -85,17 +88,23 @@ public class PlushEntity extends Entity {
 		double cz = pos.getZ() + 0.5;
 
 		// The top of the block at the centre of the column, so plushes sit on slabs, tables, sofas...
-		for (BlockPos column : new BlockPos[]{pos, pos.below()}) {
-			BlockState state = level.getBlockState(column);
-			VoxelShape shape = state.getCollisionShape(level, column);
-			if (shape.isEmpty()) {
-				continue;
-			}
-			double top = column.getY() + shape.max(Direction.Axis.Y);
-			BlockHitResult hit = shape.clip(new Vec3(cx, top + 1.0E-4, cz), new Vec3(cx, column.getY() - 1.0E-4, cz), column);
-			if (hit != null && hit.getType() != HitResult.Type.MISS) {
-				return OptionalDouble.of(hit.getLocation().y);
-			}
+		OptionalDouble atPos = surfaceHeight(level, pos, cx, cz);
+		if (atPos.isPresent()) {
+			return atPos;
+		}
+		return surfaceHeight(level, pos.below(), cx, cz);
+	}
+
+	private static OptionalDouble surfaceHeight(Level level, BlockPos column, double cx, double cz) {
+		BlockState state = level.getBlockState(column);
+		VoxelShape shape = state.getCollisionShape(level, column);
+		if (shape.isEmpty()) {
+			return OptionalDouble.empty();
+		}
+		double top = column.getY() + shape.max(Direction.Axis.Y);
+		BlockHitResult hit = shape.clip(new Vec3(cx, top + 1.0E-4, cz), new Vec3(cx, column.getY() - 1.0E-4, cz), column);
+		if (hit != null && hit.getType() != HitResult.Type.MISS) {
+			return OptionalDouble.of(hit.getLocation().y);
 		}
 		return OptionalDouble.empty();
 	}
@@ -147,14 +156,18 @@ public class PlushEntity extends Entity {
 
 	@Override
 	protected void readAdditionalSaveData(CompoundTag tag) {
-		if (tag.contains(TAG_ITEM)) {
+		if (tag.contains(TAG_ITEM, Tag.TAG_COMPOUND)) {
 			//? if >=1.20.5 {
 			setItem(ItemStack.parse(registryAccess(), tag.getCompound(TAG_ITEM)).orElse(ItemStack.EMPTY));
 			//?} else {
 			/*setItem(ItemStack.of(tag.getCompound(TAG_ITEM)));
 			*///?}
 		}
-		setRotation(tag.getInt(TAG_ROTATION));
+		if (tag.contains(TAG_ROTATION, Tag.TAG_INT)) {
+			setRotation(tag.getInt(TAG_ROTATION));
+		} else if (tag.contains(LEGACY_TAG_ROTATION, Tag.TAG_INT)) {
+			setRotation(tag.getInt(LEGACY_TAG_ROTATION));
+		}
 	}
 
 	@Override
@@ -188,15 +201,24 @@ public class PlushEntity extends Entity {
 		}
 	}
 
-	/** Whether there is still something under the plush. */
+	/** Whether there is still a block supporting the plush. */
 	public boolean isSupported() {
+		if (!level().isLoaded(blockPosition())) {
+			return true;
+		}
 		AABB below = new AABB(getX() - 0.25, getY() - 0.0625, getZ() - 0.25, getX() + 0.25, getY() - 1.0E-3, getZ() + 0.25);
-		return !level().noCollision(this, below);
+		return level().getBlockCollisions(this, below).iterator().hasNext();
 	}
 
 	@Override
 	public InteractionResult interact(Player player, InteractionHand hand) {
+		if (player.isSpectator()) {
+			return InteractionResult.PASS;
+		}
 		if (player.isSecondaryUseActive()) {
+			if (!player.mayBuild() || !level().mayInteract(player, blockPosition())) {
+				return InteractionResult.PASS;
+			}
 			// Sneak + right-click turns it a step
 			if (!level().isClientSide) {
 				setRotation(getRotation() + 1);
@@ -206,8 +228,8 @@ public class PlushEntity extends Entity {
 		}
 
 		// Same as the plush blocks: squeak and hearts
-		level().playSound(null, getX(), getY(), getZ(), UFSoundEvents.SQUEAK, SoundSource.NEUTRAL, 0.2F, 1.0F);
 		if (level() instanceof ServerLevel serverLevel) {
+			serverLevel.playSound(null, getX(), getY(), getZ(), UFSoundEvents.SQUEAK, SoundSource.NEUTRAL, 0.2F, 1.0F);
 			serverLevel.sendParticles(ParticleTypes.HEART, getX(), getY() + 1.0, getZ(), 2, 0.2, 0.2, 0.2, 1.0F);
 		}
 		return InteractionResult.sidedSuccess(level().isClientSide);
@@ -216,7 +238,10 @@ public class PlushEntity extends Entity {
 	@Override
 	public boolean skipAttackInteraction(Entity attacker) {
 		if (attacker instanceof Player player) {
-			return !level().mayInteract(player, blockPosition()) || hurt(damageSources().playerAttack(player), 0.0F);
+			return player.isSpectator()
+					|| !player.mayBuild()
+					|| !level().mayInteract(player, blockPosition())
+					|| hurt(damageSources().playerAttack(player), 0.0F);
 		}
 		return false;
 	}
@@ -224,6 +249,10 @@ public class PlushEntity extends Entity {
 	@Override
 	public boolean hurt(DamageSource source, float amount) {
 		if (isInvulnerableTo(source)) {
+			return false;
+		}
+		if (source.getEntity() instanceof Player player
+				&& (player.isSpectator() || !player.mayBuild() || !level().mayInteract(player, blockPosition()))) {
 			return false;
 		}
 		if (!level().isClientSide && !isRemoved()) {
@@ -238,13 +267,19 @@ public class PlushEntity extends Entity {
 		if (isRemoved()) {
 			return;
 		}
+		ItemStack drop = getItem().copy();
 		playSound(SoundEvents.WOOL_BREAK, 1.0F, 1.0F);
+		discard();
 		boolean creative = breaker instanceof Player player && player.getAbilities().instabuild;
 		if (!creative && level().getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
-			spawnAtLocation(getItem().copy());
+			spawnAtLocation(drop);
 		}
 		gameEvent(GameEvent.ENTITY_DIE, breaker);
-		discard();
+	}
+
+	@Override
+	public PushReaction getPistonPushReaction() {
+		return PushReaction.IGNORE;
 	}
 
 	@Override
