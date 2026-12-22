@@ -2,7 +2,6 @@ package net.to0pa.unusual_furniture.common.block;
 
 import java.util.Map;
 
-import com.mojang.serialization.MapCodec;
 import net.to0pa.unusual_furniture.common.util.VoxelShapeUtils;
 
 import net.minecraft.core.BlockPos;
@@ -12,6 +11,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -21,8 +21,11 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+//? if >=1.20.3 {
+import com.mojang.serialization.MapCodec;
+//?}
 
-public class OpenRiserStairBlock extends HorizontalDirectionalBlock {
+public class OpenRiserStairBlock extends HorizontalDirectionalBlock implements SimpleWaterloggedBlock {
 
 	public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 	private static final VoxelShape DEFAULT_SHAPE = Shapes.or(
@@ -36,6 +39,9 @@ public class OpenRiserStairBlock extends HorizontalDirectionalBlock {
 
 	public OpenRiserStairBlock(Properties properties) {
 		super(properties);
+		this.registerDefaultState(this.stateDefinition.any()
+				.setValue(FACING, Direction.NORTH)
+				.setValue(WATERLOGGED, false));
 	}
 
 	//? if >=1.20.3 {

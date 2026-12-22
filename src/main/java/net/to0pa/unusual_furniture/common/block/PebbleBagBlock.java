@@ -2,7 +2,6 @@ package net.to0pa.unusual_furniture.common.block;
 
 import java.util.Map;
 
-import com.mojang.serialization.MapCodec;
 import net.to0pa.unusual_furniture.common.util.VoxelShapeUtils;
 import org.jspecify.annotations.Nullable;
 
@@ -10,20 +9,29 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BushBlock;
+import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+//? if >=1.20.3 {
+import com.mojang.serialization.MapCodec;
+//?}
 
-public class PebbleBagBlock extends AbstractBagBlock {
+public class PebbleBagBlock extends AbstractBagBlock implements SimpleWaterloggedBlock {
 
 	public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+	public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 	public static final IntegerProperty PEBBLE_TYPE = IntegerProperty.create("pebble_type", 0, 4);
 	//? if >=1.20.3 {
 	private static final MapCodec<PebbleBagBlock> CODEC = simpleCodec(PebbleBagBlock::new);
@@ -60,7 +68,8 @@ public class PebbleBagBlock extends AbstractBagBlock {
 	public PebbleBagBlock(Properties properties) {
 		super(properties);
 		this.registerDefaultState(this.defaultBlockState()
-				.setValue(FACING, Direction.NORTH));
+				.setValue(FACING, Direction.NORTH)
+				.setValue(WATERLOGGED, false));
 	}
 
 	//? if >=1.20.3 {
@@ -78,15 +87,30 @@ public class PebbleBagBlock extends AbstractBagBlock {
 	@Override
 	public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		super.createBlockStateDefinition(builder);
-		builder.add(FACING);
+		builder.add(FACING, WATERLOGGED);
 	}
 
 	@Override
 	public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
 		BlockState state = super.getStateForPlacement(context);
 		if (state == null) return null;
+		boolean waterlogged = context.getLevel().getFluidState(context.getClickedPos()).getType() == Fluids.WATER;
 		return state
-				.setValue(FACING, context.getHorizontalDirection().getOpposite());
+				.setValue(FACING, context.getHorizontalDirection().getOpposite())
+				.setValue(WATERLOGGED, waterlogged);
+	}
+
+	@Override
+	public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+		if (state.getValue(WATERLOGGED)) {
+			level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+		}
+		return super.updateShape(state, direction, neighborState, level, pos, neighborPos);
+	}
+
+	@Override
+	public FluidState getFluidState(BlockState state) {
+		return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
 	}
 
 	@Override

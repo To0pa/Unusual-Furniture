@@ -11,6 +11,15 @@
       "entries": [
         {
           "type": "minecraft:item",
+          "conditions": [
+            {
+              "block": "unusual_furniture:warped_trash",
+              "condition": "minecraft:block_state_property",
+              "properties": {
+                "shape": "0"
+              }
+            }
+          ],
           "name": "unusual_furniture:warped_trash"
         }
       ],

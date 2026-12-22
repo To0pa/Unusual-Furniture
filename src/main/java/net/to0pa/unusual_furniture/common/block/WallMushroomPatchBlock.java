@@ -2,7 +2,6 @@ package net.to0pa.unusual_furniture.common.block;
 
 import java.util.Map;
 
-import com.mojang.serialization.MapCodec;
 import net.to0pa.unusual_furniture.common.reg.UFObjects;
 import net.to0pa.unusual_furniture.common.util.VoxelShapeUtils;
 
@@ -20,6 +19,9 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+//? if >=1.20.3 {
+import com.mojang.serialization.MapCodec;
+//?}
 
 public class WallMushroomPatchBlock extends AbstractWallBagBlock {
 
@@ -43,6 +45,7 @@ public class WallMushroomPatchBlock extends AbstractWallBagBlock {
 
 	public WallMushroomPatchBlock(Properties properties) {
 		super(properties);
+		registerDefaultState(this.defaultBlockState().setValue(PLANT_TYPE, 0));
 	}
 
 	@Override
@@ -72,7 +75,7 @@ public class WallMushroomPatchBlock extends AbstractWallBagBlock {
 	@Override
 	public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
 		super.onPlace(state, level, pos, oldState, movedByPiston);
-		if (!level.isClientSide) {
+		if (!level.isClientSide && !oldState.is(this)) {
 			level.setBlock(pos, state.setValue(PLANT_TYPE, level.random.nextInt(PLANT_TYPE.getPossibleValues().stream().max(Integer::compareTo).orElse(0) + 1)), Block.UPDATE_ALL);
 		}
 	}

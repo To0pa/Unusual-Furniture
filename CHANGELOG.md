@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.2
+- Fix some blocks not being waterloggable
+- Fix a duplication bug
+
+## 2.1.1
+- Fix bug with iris shaders
+
 ## 2.1.0
 ### Added
 - **Minecraft 1.20.1 port** for Fabric and Forge (alongside 1.21.1 Fabric and NeoForge)

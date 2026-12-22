@@ -14,6 +14,8 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
@@ -76,7 +78,10 @@ public class TableLampBlockItem extends TwoStepPlacementBlockItem {
 		while (current < height) {
 			BlockPos next = base.above(current);
 			BlockState below = level.getBlockState(next.below());
-			BlockState part = below.setValue(TableLampBlock.SHAPE, FloorLampProperty.TOP);
+			boolean waterlogged = level.getFluidState(next).getType() == Fluids.WATER;
+			BlockState part = below
+					.setValue(TableLampBlock.SHAPE, FloorLampProperty.TOP)
+					.setValue(TableLampBlock.WATERLOGGED, waterlogged);
 			if (!canGrowInto(level, player, next, part)) break;
 			level.setBlock(next, part, Block.UPDATE_ALL);
 			current++;
@@ -90,12 +95,13 @@ public class TableLampBlockItem extends TwoStepPlacementBlockItem {
 	}
 
 	private boolean canGrowInto(Level level, Player player, BlockPos pos, BlockState state) {
+		FluidState fluid = level.getFluidState(pos);
 		return level.isLoaded(pos)
 				&& level.isInWorldBounds(pos)
 				&& level.getWorldBorder().isWithinBounds(pos)
 				&& player.mayBuild()
 				&& level.mayInteract(player, pos)
-				&& level.getFluidState(pos).isEmpty()
+				&& (fluid.isEmpty() || fluid.getType() == Fluids.WATER)
 				&& level.getBlockState(pos).canBeReplaced()
 				&& !level.getBlockState(pos.above()).is(getBlock())
 				&& level.isUnobstructed(state, pos, CollisionContext.empty());

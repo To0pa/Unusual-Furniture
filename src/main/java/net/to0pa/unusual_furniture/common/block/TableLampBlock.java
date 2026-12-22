@@ -27,9 +27,15 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -40,9 +46,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 *///?}
 
 /** Column lamp (base, pole, shade): switched from the shade, broken together, drops one lamp. */
-public class TableLampBlock extends Block implements IToggleableLamp, ITwoStepPlaceableBlock {
+public class TableLampBlock extends Block implements IToggleableLamp, ITwoStepPlaceableBlock, SimpleWaterloggedBlock {
 
 	public static final EnumProperty<FloorLampProperty> SHAPE = EnumProperty.create("shape", FloorLampProperty.class);
+	public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 	private static final Map<FloorLampProperty, VoxelShape> SHAPE_MAP = Map.of(
 			FloorLampProperty.SINGLE, Shapes.or(
 					box(5.0F, 0.0F, 5.0F, 11.0F, 1.0F, 11.0F),
@@ -70,13 +77,19 @@ public class TableLampBlock extends Block implements IToggleableLamp, ITwoStepPl
 				.setValue(SHAPE, FloorLampProperty.SINGLE)
 				.setValue(LIT, false)
 				.setValue(REDSTONE_MODE, false)
-				.setValue(PLACING, false));
+				.setValue(PLACING, false)
+				.setValue(WATERLOGGED, false));
 	}
 
 	@Override
 	public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
 		super.createBlockStateDefinition(builder);
-		builder.add(SHAPE, LIT, REDSTONE_MODE, PLACING);
+		builder.add(SHAPE, LIT, REDSTONE_MODE, PLACING, WATERLOGGED);
+	}
+
+	@Override
+	public FluidState getFluidState(BlockState state) {
+		return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
 	}
 
 	public static boolean hasShade(BlockState state) {
@@ -110,7 +123,18 @@ public class TableLampBlock extends Block implements IToggleableLamp, ITwoStepPl
 
 	@Override
 	public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor world, BlockPos currentPos, BlockPos facingPos) {
+		if (state.getValue(WATERLOGGED)) {
+			world.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(world));
+		}
 		FloorLampProperty type = state.getValue(SHAPE);
+
+		if (!state.getValue(PLACING)) {
+			if ((facing == Direction.UP && (type == FloorLampProperty.BOTTOM || type == FloorLampProperty.MIDDLE) && !facingState.is(this))
+					|| (facing == Direction.DOWN && (type == FloorLampProperty.TOP || type == FloorLampProperty.MIDDLE) && !facingState.is(this))) {
+				return Blocks.AIR.defaultBlockState();
+			}
+			return state;
+		}
 
 		if (facing == Direction.UP) {
 			if (facingState.is(this)) {
@@ -162,7 +186,8 @@ public class TableLampBlock extends Block implements IToggleableLamp, ITwoStepPl
 
 		BlockState state = super.getStateForPlacement(context);
 		if (state == null) return null;
-		return state.setValue(SHAPE, type);
+		boolean waterlogged = level.getFluidState(pos).getType() == Fluids.WATER;
+		return state.setValue(SHAPE, type).setValue(WATERLOGGED, waterlogged);
 	}
 
 	//? if <1.20.5 {
@@ -213,10 +238,16 @@ public class TableLampBlock extends Block implements IToggleableLamp, ITwoStepPl
 	/*public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
 	*///?}
 		if (!level.isClientSide) {
-			// Only the broken block drops the lamp
+			// Bottom/single owns the drop; other parts drop nothing
 			for (BlockPos part : getColumn(level, pos)) {
 				if (!part.equals(pos)) {
-					level.destroyBlock(part, false, player);
+					BlockState partState = level.getBlockState(part);
+					if (!player.isCreative() && !partState.getValue(PLACING) && partState.getValue(SHAPE) == FloorLampProperty.BOTTOM) {
+						level.destroyBlock(part, true, player);
+					} else {
+						level.setBlock(part, partState.getFluidState().createLegacyBlock(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
+						level.levelEvent(player, 2001, part, Block.getId(partState));
+					}
 				}
 			}
 		}

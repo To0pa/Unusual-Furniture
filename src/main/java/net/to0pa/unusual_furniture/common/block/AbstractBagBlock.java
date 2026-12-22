@@ -34,7 +34,7 @@ public abstract class AbstractBagBlock extends BushBlock {
 	@Override
 	public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
 		super.onPlace(state, level, pos, oldState, movedByPiston);
-		if (!level.isClientSide) {
+		if (!level.isClientSide && !oldState.is(this)) {
 			level.setBlock(pos, state.setValue(getPlantTypeProperty(), level.random.nextInt(getPlantTypeProperty().getPossibleValues().stream().max(Integer::compareTo).orElse(0) + 1)), Block.UPDATE_ALL);
 		}
 	}

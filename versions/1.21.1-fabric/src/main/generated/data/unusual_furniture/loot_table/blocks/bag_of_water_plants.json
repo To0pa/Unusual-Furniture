@@ -11,6 +11,27 @@
       "entries": [
         {
           "type": "minecraft:item",
+          "conditions": [
+            {
+              "condition": "minecraft:any_of",
+              "terms": [
+                {
+                  "block": "unusual_furniture:bag_of_water_plants",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "plant_type": "single"
+                  }
+                },
+                {
+                  "block": "unusual_furniture:bag_of_water_plants",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "plant_type": "bottom"
+                  }
+                }
+              ]
+            }
+          ],
           "name": "unusual_furniture:bag_of_water_plants"
         }
       ],
