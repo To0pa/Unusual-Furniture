@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": {
+      "item": "minecraft:string"
+    },
+    "b": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "pattern": [
+    " a ",
+    "b b",
+    " b "
+  ],
+  "result": {
+    "item": "unusual_furniture:wooden_hanging_pot"
+  },
+  "show_notification": true
+}

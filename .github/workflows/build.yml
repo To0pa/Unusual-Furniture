@@ -1,34 +1,37 @@
-name: build
+name: Build
 
 on:
-  pull_request:
   push:
+    branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 jobs:
   build:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
-      - name: checkout repository
-        uses: actions/checkout@v6
-      - name: validate gradle wrapper
+      - uses: actions/checkout@v6
+
+      - name: Validate the Gradle wrapper
         uses: gradle/actions/wrapper-validation@v6
-      - name: setup jdk
-        uses: actions/setup-java@v5
+
+      # Stonecutter 0.10 needs a Java 25+ runtime to run Gradle itself.
+      - uses: actions/setup-java@v5
         with:
-          java-version: '25'
-          distribution: 'microsoft'
-      - name: setup gradle
-        uses: gradle/actions/setup-gradle@v6
-      - name: make gradle wrapper executable
-        run: chmod +x ./gradlew
-      - name: build
-        run: ./gradlew build
-      - name: capture build artifacts
+          distribution: temurin
+          java-version: "25"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      # Builds every Minecraft version + loader and collects the jars into build/libs/<mod version>/
+      - name: Build all versions
+        run: ./gradlew buildAll --console=plain
+
+      - name: Upload jars
         uses: actions/upload-artifact@v7
         with:
-          name: Unusual-Furniture-Artifacts
-          path: |
-            versions/*/build/libs/*.jar
-            build/libs/*.jar
+          name: unusual-furniture-jars
+          path: build/libs/*/*.jar
           if-no-files-found: error
+          retention-days: 30

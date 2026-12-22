@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": {
+      "item": "minecraft:cyan_wool"
+    },
+    "b": {
+      "item": "minecraft:crimson_planks"
+    }
+  },
+  "pattern": [
+    "a  ",
+    "aaa",
+    "b b"
+  ],
+  "result": {
+    "item": "unusual_furniture:crimson_cyan_sofa"
+  },
+  "show_notification": true
+}

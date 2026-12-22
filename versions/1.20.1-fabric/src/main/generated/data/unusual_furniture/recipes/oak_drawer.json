@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": {
+      "item": "minecraft:oak_slab"
+    },
+    "b": {
+      "item": "minecraft:stick"
+    }
+  },
+  "pattern": [
+    "aba",
+    "aaa",
+    "aba"
+  ],
+  "result": {
+    "item": "unusual_furniture:oak_drawer"
+  },
+  "show_notification": true
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": {
+      "item": "minecraft:brown_wool"
+    },
+    "b": {
+      "item": "minecraft:spruce_planks"
+    }
+  },
+  "pattern": [
+    "a  ",
+    "aaa",
+    "b b"
+  ],
+  "result": {
+    "item": "unusual_furniture:spruce_brown_sofa"
+  },
+  "show_notification": true
+}

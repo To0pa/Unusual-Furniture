@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "lit=false,shape=bottom": {
+      "model": "unusual_furniture:block/pink_table_lamp_down"
+    },
+    "lit=false,shape=middle": {
+      "model": "unusual_furniture:block/pink_table_lamp_middle"
+    },
+    "lit=false,shape=single": {
+      "model": "unusual_furniture:block/pink_table_lamp_base"
+    },
+    "lit=false,shape=top": {
+      "model": "unusual_furniture:block/pink_table_lamp_top"
+    },
+    "lit=true,shape=bottom": {
+      "model": "unusual_furniture:block/pink_table_lamp_down"
+    },
+    "lit=true,shape=middle": {
+      "model": "unusual_furniture:block/pink_table_lamp_middle"
+    },
+    "lit=true,shape=single": {
+      "model": "unusual_furniture:block/pink_table_lamp_base_on"
+    },
+    "lit=true,shape=top": {
+      "model": "unusual_furniture:block/pink_table_lamp_top_on"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": {
+      "item": "minecraft:warped_stem"
+    },
+    "b": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "pattern": [
+    "a  ",
+    "aba",
+    "a a"
+  ],
+  "result": {
+    "item": "unusual_furniture:warped_bench"
+  },
+  "show_notification": true
+}

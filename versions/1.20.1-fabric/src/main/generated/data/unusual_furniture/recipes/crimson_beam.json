@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": {
+      "item": "minecraft:crimson_slab"
+    }
+  },
+  "pattern": [
+    "a",
+    "a",
+    "a"
+  ],
+  "result": {
+    "item": "unusual_furniture:crimson_beam"
+  },
+  "show_notification": true
+}

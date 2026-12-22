@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:stairs",
+    "#unusual_furniture:open_riser_stairs",
+    "#unusual_furniture:chair",
+    "#unusual_furniture:ceiling_lamp",
+    "#unusual_furniture:railing"
+  ]
+}

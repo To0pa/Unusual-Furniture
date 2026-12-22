@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": {
+      "item": "minecraft:blackstone"
+    },
+    "b": {
+      "item": "minecraft:gold_nugget"
+    }
+  },
+  "pattern": [
+    " a ",
+    "b b",
+    " a "
+  ],
+  "result": {
+    "item": "unusual_furniture:blackstone_pot"
+  },
+  "show_notification": true
+}

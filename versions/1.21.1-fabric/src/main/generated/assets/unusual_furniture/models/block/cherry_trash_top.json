@@ -1,0 +1,7 @@
+{
+  "parent": "unusual_furniture:custom/trash_top",
+  "textures": {
+    "0": "unusual_furniture:block/cherry_trash",
+    "particle": "minecraft:block/cherry_planks"
+  }
+}

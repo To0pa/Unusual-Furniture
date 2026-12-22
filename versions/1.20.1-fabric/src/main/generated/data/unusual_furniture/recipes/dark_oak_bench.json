@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": {
+      "item": "minecraft:dark_oak_log"
+    },
+    "b": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "pattern": [
+    "a  ",
+    "aba",
+    "a a"
+  ],
+  "result": {
+    "item": "unusual_furniture:dark_oak_bench"
+  },
+  "show_notification": true
+}

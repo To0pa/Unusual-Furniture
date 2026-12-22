@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "id": "unusual_furniture",
-  "name": "Unusual Furniture",
+  "id": "${id}",
+  "name": "${name}",
   "version": "${version}",
   "authors": [
     {
@@ -21,9 +21,9 @@
     "sources": "https://github.com/To0pa/Unusual-Furniture",
     "issues": "https://github.com/To0pa/Unusual-Furniture/issues"
   },
-  "description": "Vanilla styled furniture mod!",
+  "description": "${description}",
   "icon": "assets/unusual_furniture/logo.png",
-  "license": "MIT",
+  "license": "${license}",
   "environment": "*",
   "entrypoints": {
     "main": [
@@ -40,7 +40,7 @@
     "unusual_furniture.mixins.json"
   ],
   "depends": {
-    "fabricloader": ">=0.20.1",
+    "fabricloader": "${loader_range}",
     "fabric-api": "*",
     "minecraft": "${minecraft}"
   },

@@ -18,9 +18,15 @@ import net.fabricmc.fabric.api.datagen.v1.provider.FabricBlockLootTableProvider;
 
 public class UFBlockLootTableProvider extends FabricBlockLootTableProvider {
 
+	//? if >=1.20.5 {
 	protected UFBlockLootTableProvider(FabricDataOutput dataOutput, CompletableFuture<HolderLookup.Provider> registryLookup) {
 		super(dataOutput, registryLookup);
 	}
+	//?} else {
+	/*protected UFBlockLootTableProvider(FabricDataOutput dataOutput) {
+		super(dataOutput);
+	}
+	*///?}
 
 	@Override
 	public void generate() {

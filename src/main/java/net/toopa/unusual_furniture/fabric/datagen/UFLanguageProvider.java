@@ -23,15 +23,25 @@ public class UFLanguageProvider extends FabricLanguageProvider {
 			"a", "an", "and", "for", "from", "in", "of", "on", "the", "to", "with"
 	);
 
+	//? if >=1.20.5 {
 	protected UFLanguageProvider(FabricDataOutput dataOutput, CompletableFuture<HolderLookup.Provider> registryLookup) {
 		super(dataOutput, "en_us", registryLookup);
 	}
+	//?} else {
+	/*protected UFLanguageProvider(FabricDataOutput dataOutput) {
+		super(dataOutput, "en_us");
+	}
+	*///?}
 
 	@Override
+	//? if >=1.20.5 {
 	public void generateTranslations(
 			HolderLookup.Provider registryLookup,
 			TranslationBuilder translationBuilder
 	) {
+	//?} else {
+	/*public void generateTranslations(TranslationBuilder translationBuilder) {
+	*///?}
 		translationBuilder.add("item_group.unusual_furniture.unusual_furniture", "Unusual Furniture");
 
 		// Categories of the creative tab: name on the side tab, title of the inventory

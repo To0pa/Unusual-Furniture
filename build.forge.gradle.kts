@@ -1,189 +1,201 @@
-@file:Suppress("UnstableApiUsage")
+import me.modmuss50.mpp.ReleaseType
+import dev.kikugie.stonecutter.controller.task.StonecutterTaskMutexService
 
 plugins {
-    id("net.neoforged.moddev.legacyforge")
-    id("dev.kikugie.postprocess.jsonlang")
-    id("me.modmuss50.mod-publish-plugin")
-    id("maven-publish")
-    id("unusual_furniture.package-info")
-    // Data generation only runs on the newest version, Forge 1.20.1 reads a converted copy
-    id("unusual_furniture.legacy-data")
+	id("net.neoforged.moddev.legacyforge")
+	id("me.modmuss50.mod-publish-plugin")
+	`maven-publish`
+	id("unusual_furniture.package-info")
 }
 
-val dotenv = rootProject.extra["dotenv"] as? Map<*, *> ?: emptyMap<String, String>()
-fun env(name: String): String? =
-    providers.environmentVariable(name).orNull ?: (dotenv[name] as? String)
+// DO NOT set group = ...!
+version = "${sc.properties["mod.version"]}+${sc.current.version}"
+base.archivesName = "${sc.properties["mod.id"]}-forge"
 
-val javaVersion = JavaVersion.VERSION_17
-val mixinRefmap = "${property("mod.id")}.refmap.json"
-val mixinConfig = "${property("mod.id")}.mixins.json"
+val requiredJava: JavaVersion = JavaVersion.VERSION_17
 
-tasks.named<ProcessResources>("processResources") {
-    fun prop(name: String) = project.property(name) as String
+// This can be used for publishing on Modrinth and Curseforge
+val compatibleVersions: List<String> = sc.properties.rawOrNull("mod", "mc_releases")
+	?.asList().orEmpty().map { it.toString() }
 
-    val props = HashMap<String, String>().apply {
-        this["version"] = prop("mod.version")
-        this["minecraft"] = prop("mod.mc_dep_forgelike")
-        this["loader"] = prop("mod.loader_dep_forge")
-        this["javaVersion"] = "JAVA_${javaVersion.majorVersion}"
-        this["pack_format"] = prop("mod.pack_format")
-    }
-
-    filesMatching(listOf("META-INF/mods.toml", "pack.mcmeta", mixinConfig)) {
-        expand(props)
-    }
-    // Legacy Forge needs the refmap to be named in the mixin config
-    filesMatching(mixinConfig) {
-        filter { if (it == "{") """{ "refmap": "$mixinRefmap",""" else it }
-    }
+sourceSets {
+	main {
+		// Data generation runs on Fabric, the other loader of the same version reads its output
+		resources.srcDir(rootProject.file("versions/${sc.current.version}-fabric/src/main/generated"))
+		resources.exclude(".cache/**")
+	}
 }
 
-version = "${property("mod.version")}+${property("deps.minecraft")}-forge"
-base.archivesName = property("mod.id") as String
-
-jsonlang {
-    languageDirectories = listOf("assets/${property("mod.id")}/lang")
-    prettyPrint = true
-}
-
-repositories {
-    mavenLocal()
-    mavenCentral()
-    maven("https://maven.minecraftforge.net/")
-    exclusiveContent {
-        forRepository { maven("https://api.modrinth.com/maven") }
-        filter { includeGroup("maven.modrinth") }
-    }
-    exclusiveContent {
-        forRepository { maven("https://cursemaven.com") }
-        filter { includeGroup("curse.maven") }
-    }
-    exclusiveContent {
-        forRepository { maven("https://maven.parchmentmc.org") }
-        filter { includeGroupAndSubgroups("org.parchmentmc") }
-    }
-}
+val mixinRefmap = "${sc.properties["mod.id"]}.refmap.json"
+val mixinConfig = "${sc.properties["mod.id"]}.mixins.json"
 
 legacyForge {
-    version = property("deps.forge") as String
-    validateAccessTransformers = true
+	enable {
+		forgeVersion = sc.properties["deps.forge_loader"]
+	}
+	validateAccessTransformers = true
 
-    runs {
-        register("client") {
-            gameDirectory = file("run/")
-            client()
-        }
-        register("server") {
-            gameDirectory = file("run/")
-            server()
-        }
-    }
+	mods {
+		register(sc.properties["mod.id"]) {
+			sourceSet(sourceSets.main.get())
+		}
+	}
 
-    mods {
-        register(property("mod.id") as String) {
-            sourceSet(sourceSets["main"])
-        }
-    }
+	runs {
+		register("client") {
+			gameDirectory = rootProject.file("run") // Shares the run directory between versions
+			client()
+		}
+		register("server") {
+			gameDirectory = rootProject.file("run")
+			server()
+		}
+	}
 }
 
 mixin {
-    add(sourceSets["main"], mixinRefmap)
-    config(mixinConfig)
+	add(sourceSets.main.get(), mixinRefmap)
+	config(mixinConfig)
 }
 
 dependencies {
-    annotationProcessor("org.spongepowered:mixin:0.8.5:processor")
-    compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:0.5.0")!!)
-    implementation(jarJar("io.github.llamalad7:mixinextras-forge:0.5.0")!!)
-    compileOnly("org.jspecify:jspecify:1.0.0")
-}
-
-tasks {
-    processResources {
-        exclude("**/fabric.mod.json", "**/*.accesswidener", "**/neoforge.mods.toml", "data/neoforge/**")
-    }
-
-    jar {
-        manifest.attributes("MixinConfigs" to mixinConfig)
-    }
-
-    named("createMinecraftArtifacts") {
-        dependsOn("stonecutterGenerate")
-    }
-
-    register<Copy>("buildAndCollect") {
-        group = "build"
-        from(named<Jar>("reobfJar").map { it.archiveFile })
-        into(rootProject.layout.buildDirectory.file("libs/${project.property("mod.version")}"))
-        dependsOn("build")
-    }
+	annotationProcessor("org.spongepowered:mixin:${sc.properties["deps.mixin"]}:processor")
+	compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:${sc.properties["deps.mixinextras"]}")!!)
+	implementation(jarJar("io.github.llamalad7:mixinextras-forge:${sc.properties["deps.mixinextras"]}")!!)
+	compileOnly("org.jspecify:jspecify:${sc.properties["deps.jspecify"]}")
 }
 
 java {
-    withSourcesJar()
-    sourceCompatibility = javaVersion
-    targetCompatibility = javaVersion
+	withSourcesJar()
+	targetCompatibility = requiredJava
+	sourceCompatibility = requiredJava
+
+	toolchain {
+		vendor = JvmVendorSpec.ADOPTIUM
+		languageVersion = JavaLanguageVersion.of(requiredJava.majorVersion)
+	}
 }
 
-// Compiles against the Java version's own library, not the newer JDK Gradle runs on
-tasks.withType<JavaCompile>().configureEach {
-    options.release = javaVersion.majorVersion.toInt()
-}
+tasks {
+	processResources {
+		fun MutableMap<String, String>.register(key: String, property: String) {
+			val value: String = sc.properties[property]
+			inputs.property(key, value)
+			set(key, value)
+		}
 
-val additionalVersionsStr = findProperty("publish.additionalVersions") as String?
-val additionalVersions: List<String> = additionalVersionsStr
-    ?.split(",")
-    ?.map { it.trim() }
-    ?.filter { it.isNotEmpty() }
-    ?: emptyList()
+		val props = buildMap {
+			register("id", "mod.id")
+			register("name", "mod.name")
+			register("version", "mod.version")
+			register("description", "mod.description")
+			register("license", "mod.license")
+			register("loader_range", "mod.loader_range")
+			register("minecraft", "mod.mc_compat")
+			register("pack_format", "mod.pack_format")
+		}
+
+		filesMatching(listOf("META-INF/mods.toml", "pack.mcmeta")) { expand(props) }
+
+		val mixinJava = "JAVA_${requiredJava.majorVersion}"
+		inputs.property("java", mixinJava)
+		// Legacy Forge needs the refmap to be named in the mixin config
+		// A copy of its own, as the configuration cache cannot keep a reference to this script
+		val refmap = mixinRefmap
+		filesMatching("*.mixins.json") {
+			expand("java" to mixinJava)
+			filter { line: String -> if (line == "{") """{ "refmap": "$refmap",""" else line }
+		}
+
+		exclude("fabric.mod.json", "**/*.accesswidener", "META-INF/neoforge.mods.toml", "data/neoforge/**", "**/.DS_Store")
+	}
+
+	named("createMinecraftArtifacts") {
+		dependsOn("stonecutterGenerate")
+
+		// Recompiling Minecraft for multiple versions in parallel can slow down the system
+		usesService(StonecutterTaskMutexService.create(gradle, name))
+	}
+
+	jar {
+		val licenseName = "${sc.properties["mod.name"]}_LICENSE"
+		from(rootProject.file("LICENSE")) { rename { licenseName } }
+		manifest.attributes("MixinConfigs" to mixinConfig)
+	}
+
+	register<Copy>("buildAndCollect") {
+		group = "build"
+		description = "Builds mod jars and copies results to `build/libs/{mod version}/`"
+
+		inputs.property("version", sc.properties["mod.version"])
+		from(named<Jar>("reobfJar").flatMap { it.archiveFile }, named<Jar>("sourcesJar").flatMap { it.archiveFile })
+		into(rootProject.layout.buildDirectory.file("libs/${sc.properties["mod.version"]}"))
+	}
+
+	withType<AbstractPublishToMaven>().configureEach {
+		usesService(StonecutterTaskMutexService.create(gradle, name))
+	}
+}
 
 publishMods {
-    file = tasks.named<Jar>("reobfJar").map { it.archiveFile.get() }
-    additionalFiles.from(tasks.named<org.gradle.jvm.tasks.Jar>("sourcesJar").map { it.archiveFile.get() })
+	val modrinthToken: String? = env.fetchOrNull("MODRINTH_TOKEN")
+	val publishMr: Boolean = sc.properties.getAs("publish.modrinth")
+	val curseforgeToken: String? = env.fetchOrNull("CURSEFORGE_TOKEN")
+	val publishCf: Boolean = sc.properties.getAs("publish.curseforge")
+	val releaseToken: String? = env.fetchOrNull("GITHUB_TOKEN")
+	val publishRelease: Boolean = sc.properties.getAs("publish.github")
 
-    type = STABLE
-    displayName = "${property("mod.name")} ${property("mod.version")} for ${stonecutter.current.version} Forge"
-    version = "${property("mod.version")}+${property("deps.minecraft")}-forge"
-    changelog = provider { rootProject.file("CHANGELOG-LATEST.md").readText() }
-    modLoaders.add("forge")
+	dryRun = sc.properties.getAs<Boolean>("publish.dry_run")
+		|| (publishMr && modrinthToken == null)
+		|| (publishCf && curseforgeToken == null)
+		|| (publishRelease && releaseToken == null)
+	type = ReleaseType.of(sc.properties["publish.status"])
+	file = tasks.named<Jar>("reobfJar").flatMap { it.archiveFile }
+	additionalFiles.from(tasks.named<Jar>("sourcesJar").flatMap { it.archiveFile })
+	displayName = "${sc.properties["mod.name"]} Forge ${sc.properties["mod.version"]} for ${sc.current.version}"
+	version = "${sc.properties["mod.version"]}+${sc.current.version}-forge"
+	changelog = providers.fileContents(rootProject.layout.projectDirectory.file("CHANGELOG-latest.md")).asText
+	modLoaders.add("forge")
 
-    modrinth {
-        projectId = property("publish.modrinth") as String
-        accessToken = env("MODRINTH_API_KEY")
-        environment = CLIENT_AND_SERVER
-        minecraftVersions.add(stonecutter.current.version)
-        minecraftVersions.addAll(additionalVersions)
-    }
+	if (publishMr) modrinth {
+		projectId = sc.properties["publish.modrinth_id"]
+		accessToken = modrinthToken
+		environment = CLIENT_AND_SERVER
+		minecraftVersions.addAll(compatibleVersions)
+	}
 
-    curseforge {
-        projectId = property("publish.curseforge") as String
-        accessToken = env("CURSEFORGE_API_KEY")
-        client = true
-        server = true
-        minecraftVersions.add(stonecutter.current.version)
-        minecraftVersions.addAll(additionalVersions)
-    }
+	if (publishCf) curseforge {
+		projectId = sc.properties["publish.curseforge_id"]
+		accessToken = curseforgeToken
+		minecraftVersions.addAll(compatibleVersions)
+		client = true
+		server = true
+	}
+
+	if (publishRelease) github {
+		accessToken = releaseToken
+		parent(rootProject.tasks.named("publishGithub"))
+	}
 }
 
 publishing {
-    publications {
-        create<MavenPublication>("mavenJava") {
-            groupId = property("mod.group") as String
-            artifactId = (property("mod.id") as String) + "-forge"
-            version = (property("mod.version") as String) + "+${property("deps.minecraft")}"
-            from(components["java"])
-        }
-    }
-    repositories {
-        mavenLocal()
-        maven {
-            name = "macuguita"
-            url = uri("https://maven.macuguita.com/releases")
+	repositories {
+		val mavenUsername: String? = env.fetchOrNull("MAVEN_USERNAME")
+		val mavenPassword: String? = env.fetchOrNull("MAVEN_PASSWORD")
+		if (sc.properties.getAs<Boolean>("publish.maven") && mavenUsername != null && mavenPassword != null) maven(sc.properties["publish.maven_url"]) {
+			name = "Maven"
+			credentials {
+				username = mavenUsername
+				password = mavenPassword
+			}
+		}
+	}
 
-            credentials {
-                username = env("MAVEN_USERNAME")
-                password = env("MAVEN_KEY")
-            }
-        }
-    }
+	publications {
+		register<MavenPublication>("maven") {
+			groupId = sc.properties["mod.group"]
+			artifactId = "${sc.properties["mod.id"]}-forge"
+			from(components["java"])
+		}
+	}
 }

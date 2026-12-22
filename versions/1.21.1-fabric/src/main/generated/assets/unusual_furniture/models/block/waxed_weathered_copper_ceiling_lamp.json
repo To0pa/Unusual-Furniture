@@ -1,0 +1,7 @@
+{
+  "parent": "unusual_furniture:custom/ceiling_lamp",
+  "textures": {
+    "0": "unusual_furniture:block/weathered_copper_ceiling_lamp",
+    "particle": "minecraft:block/weathered_cut_copper"
+  }
+}

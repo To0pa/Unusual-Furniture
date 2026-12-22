@@ -468,7 +468,7 @@ public class UFModelProvider extends FabricModelProvider {
 	/** The vanilla cut copper of the same oxidation stage, e.g. exposed_cut_copper for exposed_copper_ceiling_lamp. */
 	private static ResourceLocation copperLampParticle(Block lamp) {
 		String path = BuiltInRegistries.BLOCK.getKey(lamp).getPath();
-		return ResourceLocation.withDefaultNamespace("block/" + path.replace("copper_ceiling_lamp", "cut_copper"));
+		return ResourceLocation.fromNamespaceAndPath("minecraft", "block/" + path.replace("copper_ceiling_lamp", "cut_copper"));
 	}
 
 	private static ResourceLocation carvedPlankTexture(ResourceLocation blockId, String suffix) {

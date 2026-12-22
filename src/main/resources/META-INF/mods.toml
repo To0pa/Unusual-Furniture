@@ -1,13 +1,13 @@
 modLoader = "javafml"
-loaderVersion = "${loader}"
-license = "MIT"
+loaderVersion = "${loader_range}"
+license = "${license}"
 issueTrackerURL = "https://github.com/To0pa/Unusual-Furniture/issues"
 
 [[mods]]
-modId = "unusual_furniture"
+modId = "${id}"
 version = "${version}"
-displayName = "Unusual Furniture"
-description = '''Vanilla styled furniture mod!'''
+displayName = "${name}"
+description = '''${description}'''
 authors = "to0pa, macuguita"
 logoFile = "assets/unusual_furniture/logo.png"
 logoBlur = false
@@ -17,7 +17,7 @@ updateJSONURL = "https://api.modrinth.com/updates/MZFE37e3/forge_updates.json?fo
 [[dependencies.unusual_furniture]]
 modId = "forge"
 mandatory = true
-versionRange = "${loader}"
+versionRange = "${loader_range}"
 ordering = "NONE"
 side = "BOTH"
 

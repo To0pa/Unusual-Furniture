@@ -4,7 +4,6 @@ package net.toopa.unusual_furniture.fabric.datagen;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricRecipeProvider;
 
-import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
 import net.fabricmc.fabric.mixin.content.registry.AxeItemAccessor;
 
 import net.minecraft.core.HolderLookup;
@@ -13,15 +12,24 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.data.BlockFamilies;
 import net.minecraft.data.BlockFamily;
 import net.minecraft.data.recipes.RecipeCategory;
+//? if >=1.20.5 {
 import net.minecraft.data.recipes.RecipeOutput;
+//?} else {
+/*import java.util.function.Consumer;
+import net.minecraft.data.recipes.FinishedRecipe;
+*///?}
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.data.recipes.SingleItemRecipeBuilder;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
 import net.minecraft.world.item.crafting.Ingredient;
 
+import net.toopa.unusual_furniture.common.UnusualFurniture;
 import net.toopa.unusual_furniture.common.reg.UFItemTags;
 import net.toopa.unusual_furniture.common.reg.UFObjects;
 import net.toopa.unusual_furniture.common.util.DyeSet;
@@ -31,12 +39,24 @@ import java.util.concurrent.CompletableFuture;
 
 public class UFRecipeProvider extends FabricRecipeProvider {
 
+	private static final TagKey<Item> MUSHROOMS = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "mushrooms"));
+
+	//? if >=1.20.5 {
 	public UFRecipeProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
 		super(output, registriesFuture);
 	}
+	//?} else {
+	/*public UFRecipeProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
+		super(output);
+	}
+	*///?}
 
 	@Override
+	//? if >=1.20.5 {
 	public void buildRecipes(RecipeOutput exporter) {
+	//?} else {
+	/*public void buildRecipes(Consumer<FinishedRecipe> exporter) {
+	*///?}
 
 		ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, UFObjects.SCREW)
 				.pattern("a")
@@ -161,7 +181,8 @@ public class UFRecipeProvider extends FabricRecipeProvider {
 						.requires(Items.HONEYCOMB)
 						.group(getItemName(waxed))
 						.unlockedBy(getHasName(unwaxed), has(unwaxed))
-						.save(exporter, getConversionRecipeName(waxed, Items.HONEYCOMB)));
+						// Without a namespace, 1.20.1 names the recipe in its advancement under minecraft:
+						.save(exporter, UnusualFurniture.id(getConversionRecipeName(waxed, Items.HONEYCOMB)).toString()));
 
 		UFObjects.DRAWER_BLOCKS.forEachEntry((block, reLo) -> {
 			WoodSet woodSet = UFObjects.getWoodSet(block);
@@ -235,7 +256,7 @@ public class UFRecipeProvider extends FabricRecipeProvider {
 				.save(exporter);
 
 		ShapelessRecipeBuilder.shapeless(RecipeCategory.DECORATIONS, UFObjects.MUSHROOM_PATCH, 3)
-				.requires(ConventionalItemTags.MUSHROOMS)
+				.requires(MUSHROOMS)
 				.requires(Items.BONE_MEAL)
 				.unlockedBy(getHasName(Items.BONE_MEAL), has(Items.BONE_MEAL))
 				.save(exporter);
@@ -258,7 +279,7 @@ public class UFRecipeProvider extends FabricRecipeProvider {
 
 		// Two carpets of the same colour
 		UFObjects.CLOTHS.forEach((color, cloth) -> {
-			var carpet = BuiltInRegistries.ITEM.get(ResourceLocation.withDefaultNamespace(color.getName() + "_carpet"));
+			var carpet = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("minecraft", color.getName() + "_carpet"));
 			ShapelessRecipeBuilder.shapeless(RecipeCategory.DECORATIONS, cloth)
 					.requires(carpet, 2)
 					.unlockedBy(getHasName(carpet), has(carpet))

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": {
+      "item": "unusual_furniture:screw"
+    },
+    "b": {
+      "item": "minecraft:cobbled_deepslate_slab"
+    },
+    "c": {
+      "item": "minecraft:bamboo_slab"
+    }
+  },
+  "pattern": [
+    "aba",
+    "cbc",
+    "c c"
+  ],
+  "result": {
+    "item": "unusual_furniture:bamboo_blackboard_menu"
+  },
+  "show_notification": true
+}

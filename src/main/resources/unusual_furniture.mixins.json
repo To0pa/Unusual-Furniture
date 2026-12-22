@@ -2,7 +2,7 @@
   "package": "net.toopa.unusual_furniture.mixin",
   "required": true,
   "minVersion": "0.8",
-  "compatibilityLevel": "${javaVersion}",
+  "compatibilityLevel": "${java}",
   "injectors": {
     "defaultRequire": 1
   },

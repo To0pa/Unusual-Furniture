@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "waxed_oxidized_copper_ceiling_lamp",
+  "ingredients": [
+    {
+      "item": "unusual_furniture:oxidized_copper_ceiling_lamp"
+    },
+    {
+      "item": "minecraft:honeycomb"
+    }
+  ],
+  "result": {
+    "item": "unusual_furniture:waxed_oxidized_copper_ceiling_lamp"
+  }
+}

@@ -1,239 +1,212 @@
-@file:Suppress("UnstableApiUsage")
+import me.modmuss50.mpp.ReleaseType
+import dev.kikugie.stonecutter.controller.task.StonecutterTaskMutexService
 
 plugins {
-    id("dev.kikugie.loom-back-compat")
-    id("dev.kikugie.postprocess.jsonlang")
-    id("me.modmuss50.mod-publish-plugin")
-    id("maven-publish")
-    id("unusual_furniture.package-info")
+	// This plugin applies the correct loom variant based on the Minecraft version
+	id("dev.kikugie.loom-back-compat")
+	id("me.modmuss50.mod-publish-plugin")
+	`maven-publish`
+	id("unusual_furniture.package-info")
 }
 
-val dotenv = rootProject.extra["dotenv"] as? Map<*, *> ?: emptyMap<String, String>()
-fun env(name: String): String? =
-    providers.environmentVariable(name).orNull ?: (dotenv[name] as? String)
+// DO NOT set group = ...!
+version = "${sc.properties["mod.version"]}+${sc.current.version}"
+base.archivesName = "${sc.properties["mod.id"]}-fabric"
 
-val minecraft = stonecutter.current.version
-val mcVersion = stonecutter.current.project.substringBeforeLast('-')
-
-val javaVersion: JavaVersion = when {
-    stonecutter.eval(minecraft, ">=26.1") -> JavaVersion.VERSION_25
-    stonecutter.eval(minecraft, ">=1.20.5") -> JavaVersion.VERSION_21
-    else -> JavaVersion.VERSION_17
+val requiredJava: JavaVersion = when {
+	sc.current.parsed >= "26.1" -> JavaVersion.VERSION_25
+	sc.current.parsed >= "1.20.5" -> JavaVersion.VERSION_21
+	else -> JavaVersion.VERSION_17
 }
 
-// Data generation runs on the newest version only; older versions convert its output.
-val legacyData = stonecutter.eval(minecraft, "<1.20.5")
-if (legacyData) apply(plugin = "unusual_furniture.legacy-data")
+// This can be used for publishing on Modrinth and Curseforge
+val compatibleVersions: List<String> = sc.properties.rawOrNull("mod", "mc_releases")
+	?.asList().orEmpty().map { it.toString() }
 
-tasks.named<ProcessResources>("processResources") {
-    fun prop(name: String) = project.property(name) as String
+loom {
+	mods {
+		register(sc.properties["mod.id"]) {
+			sourceSet(sourceSets.main.get())
+		}
+	}
+	fabricModJsonPath = rootProject.file("src/main/resources/fabric.mod.json") // Useful for interface injection
 
-    val props = HashMap<String, String>().apply {
-        this["version"] = prop("mod.version")
-        this["minecraft"] = prop("mod.mc_dep_fabric")
-        this["javaVersion"] = "JAVA_${javaVersion.majorVersion}"
-    }
+	decompilerOptions.named("vineflower") {
+		options.put("mark-corresponding-synthetics", "1") // Adds names to lambdas - useful for mixins
+	}
 
-    filesMatching(
-        listOf(
-            "fabric.mod.json",
-            "META-INF/neoforge.mods.toml",
-            "META-INF/mods.toml",
-            "${prop("mod.id")}.mixins.json"
-        )
-    ) {
-        expand(props)
-    }
-
+	runConfigs.all {
+		preferGradleTask = true
+		generateRunConfig = true
+		runDirectory = rootProject.file("run") // Shares the run directory between versions
+		jvmArguments.add("-Dmixin.debug.export=true") // Exports transformed classes for debugging
+	}
 }
 
-tasks.named("processResources") {
-    dependsOn(":${stonecutter.current.project}:stonecutterGenerate")
+// Writes to versions/<version>-fabric/src/main/generated, which the other loader of that version reads too
+fabricApi.configureDataGeneration {
+	client = true
+	modId = sc.properties["mod.id"]
 }
 
-version = "${property("mod.version")}+${property("deps.minecraft")}-fabric"
-base.archivesName = property("mod.id") as String
-
-//loom {
-//    accessWidenerPath = rootProject.file("src/main/resources/${property("mod.id")}.accesswidener")
-//}
-
-jsonlang {
-    languageDirectories = listOf("assets/${property("mod.id")}/lang")
-    prettyPrint = true
-}
-
-repositories {
-    mavenLocal()
-    mavenCentral()
-    exclusiveContent {
-        forRepository { maven("https://api.modrinth.com/maven") }
-        filter { includeGroup("maven.modrinth") }
-    }
-    exclusiveContent {
-        forRepository { maven("https://cursemaven.com") }
-        filter { includeGroup("curse.maven") }
-    }
-    exclusiveContent {
-        forRepository { maven("https://maven.parchmentmc.org") }
-        filter { includeGroupAndSubgroups("org.parchmentmc") }
-    }
-    exclusiveContent {
-        forRepository { maven("https://maven.terraformersmc.com/releases/") }
-        filter { includeGroupAndSubgroups("com.terraformersmc") }
-    }
-    exclusiveContent {
-        forRepository { maven("https://maven.gegy.dev") }
-        filter {
-            includeGroupAndSubgroups("dev.lambdaurora")
-            includeGroup("io.github.queerbric")
-        }
-    }
-    exclusiveContent {
-        forRepository { maven("https://repo.sleeping.town") }
-        filter { includeGroup("dev.emi") }
-    }
+tasks.named("runDatagen") {
+	usesService(StonecutterTaskMutexService.create(gradle, name))
 }
 
 dependencies {
-    minecraft("com.mojang:minecraft:${property("deps.minecraft")}")
-    loomx.applyMojangMappings()
-    modImplementation("net.fabricmc:fabric-loader:${property("deps.fabric-loader")}")
+	minecraft("com.mojang:minecraft:${sc.current.version}")
+	// Applies Mojang Mappings on obfuscated versions
+	loomx.applyMojangMappings()
 
-    modImplementation("net.fabricmc.fabric-api:fabric-api:${property("deps.fabric_api")}")
-    compileOnly("org.jspecify:jspecify:1.0.0")
+	// Use `mod{dependency type}` even on 26.1+ - loom-back-compat converts them
+	modImplementation("net.fabricmc:fabric-loader:${sc.properties["deps.fabric_loader"]}")
+	modImplementation("net.fabricmc.fabric-api:fabric-api:${sc.properties["deps.fabric_api"]}")
+	compileOnly("org.jspecify:jspecify:${sc.properties["deps.jspecify"]}")
 
-    if (hasProperty("deps.modmenu")) {
-        modLocalRuntime("com.terraformersmc:modmenu:${property("deps.modmenu")}")
-    }
+	modLocalRuntime("com.terraformersmc:modmenu:${sc.properties["deps.modmenu"]}")
 
-    // common optimization mods to test
-    if (minecraft == "1.21.1") {
-        modLocalRuntime("maven.modrinth:sodium:mc1.21.1-0.8.13-fabric")
-        modLocalRuntime("maven.modrinth:ferrite-core:7.0.3-fabric")
-        modLocalRuntime("maven.modrinth:lithium:mc1.21.1-0.15.4-fabric")
-        modLocalRuntime("maven.modrinth:modernfix:5.25.1+mc1.21.1")
-        modLocalRuntime("dev.lambdaurora.lambdynamiclights:lambdynamiclights-runtime:4.8.11+1.21.1")
-        modLocalRuntime("maven.modrinth:scalablelux:0.3.0-alpha.0.7+1.21.1")
-        modLocalRuntime("dev.emi:emi-fabric:1.1.24+1.21.1")
-    }
+	// common optimization mods to test
+	if (sc.current.version == "1.21.1") {
+		modLocalRuntime("maven.modrinth:sodium:mc1.21.1-0.8.13-fabric")
+		modLocalRuntime("maven.modrinth:ferrite-core:7.0.3-fabric")
+		modLocalRuntime("maven.modrinth:lithium:mc1.21.1-0.15.4-fabric")
+		modLocalRuntime("maven.modrinth:modernfix:5.25.1+mc1.21.1")
+		modLocalRuntime("dev.lambdaurora.lambdynamiclights:lambdynamiclights-runtime:4.8.11+1.21.1")
+		modLocalRuntime("maven.modrinth:scalablelux:0.3.0-alpha.0.7+1.21.1")
+		modLocalRuntime("dev.emi:emi-fabric:1.1.24+1.21.1")
+	}
 }
 
 configurations.all {
-    resolutionStrategy {
-        force("net.fabricmc:fabric-loader:${property("deps.fabric-loader")}")
-    }
-}
-
-stonecutter {
-    replacements.string {
-        direction = eval(current.version, ">1.21.10")
-        replace("ResourceLocation", "Identifier")
-    }
-}
-
-tasks {
-    processResources {
-        exclude("**/neoforge.mods.toml", "**/mods.toml", "pack.mcmeta")
-    }
-
-    register<Copy>("buildAndCollect") {
-        group = "build"
-        from(loomx.modJar.map { it.archiveFile })
-        into(rootProject.layout.buildDirectory.file("libs/${project.property("mod.version")}"))
-        dependsOn("build")
-    }
-}
-
-if (legacyData) {
-    sourceSets.main {
-        java.exclude("**/fabric/datagen/**")
-    }
-} else {
-    fabricApi {
-        configureDataGeneration {
-            outputDirectory = file("$rootDir/src/main/generated")
-            client = true
-        }
-    }
+	resolutionStrategy {
+		force("net.fabricmc:fabric-loader:${sc.properties["deps.fabric_loader"]}")
+	}
 }
 
 java {
-    withSourcesJar()
-    sourceCompatibility = javaVersion
-    targetCompatibility = javaVersion
+	withSourcesJar()
+	targetCompatibility = requiredJava
+	sourceCompatibility = requiredJava
+
+	toolchain {
+		vendor = JvmVendorSpec.ADOPTIUM
+		languageVersion = JavaLanguageVersion.of(requiredJava.majorVersion)
+	}
 }
 
-// Compiles against the Java version's own library, not the newer JDK Gradle runs on
-tasks.withType<JavaCompile>().configureEach {
-    options.release = javaVersion.majorVersion.toInt()
-}
+tasks {
+	processResources {
+		fun MutableMap<String, String>.register(key: String, property: String) {
+			val value: String = sc.properties[property]
+			inputs.property(key, value)
+			set(key, value)
+		}
 
-val additionalVersionsStr = findProperty("publish.additionalVersions") as String?
-val additionalVersions: List<String> = additionalVersionsStr
-    ?.split(",")
-    ?.map { it.trim() }
-    ?.filter { it.isNotEmpty() }
-    ?: emptyList()
+		val props = buildMap {
+			register("id", "mod.id")
+			register("name", "mod.name")
+			register("version", "mod.version")
+			register("description", "mod.description")
+			register("license", "mod.license")
+			register("loader_range", "mod.loader_range")
+			register("minecraft", "mod.mc_compat")
+		}
+
+		filesMatching("fabric.mod.json") { expand(props) }
+
+		val mixinJava = "JAVA_${requiredJava.majorVersion}"
+		inputs.property("java", mixinJava)
+		filesMatching("*.mixins.json") { expand("java" to mixinJava) }
+
+		exclude("META-INF/neoforge.mods.toml", "META-INF/mods.toml", "pack.mcmeta", ".cache/**", "**/.DS_Store")
+	}
+
+	jar {
+		val licenseName = "${sc.properties["mod.name"]}_LICENSE"
+		from(rootProject.file("LICENSE")) { rename { licenseName } }
+	}
+
+	register<Copy>("buildAndCollect") {
+		group = "build"
+		description = "Builds mod jars and copies results to `build/libs/{mod version}/`"
+
+		inputs.property("version", sc.properties["mod.version"])
+		// loomx.mod(Sources)Jar returns the jar task for the applied loom variant
+		from(loomx.modJar.flatMap { it.archiveFile }, loomx.modSourcesJar.flatMap { it.archiveFile })
+		into(rootProject.layout.buildDirectory.file("libs/${sc.properties["mod.version"]}"))
+	}
+
+	withType<AbstractPublishToMaven>().configureEach {
+		usesService(StonecutterTaskMutexService.create(gradle, name))
+	}
+}
 
 publishMods {
-    file = loomx.modJar.map { it.archiveFile.get() }
+	val modrinthToken: String? = env.fetchOrNull("MODRINTH_TOKEN")
+	val publishMr: Boolean = sc.properties.getAs("publish.modrinth")
+	val curseforgeToken: String? = env.fetchOrNull("CURSEFORGE_TOKEN")
+	val publishCf: Boolean = sc.properties.getAs("publish.curseforge")
+	val releaseToken: String? = env.fetchOrNull("GITHUB_TOKEN")
+	val publishRelease: Boolean = sc.properties.getAs("publish.github")
 
-    // one of BETA, ALPHA, STABLE
-    type = STABLE
-    displayName = "${property("mod.name")} ${property("mod.version")} for ${stonecutter.current.version} Fabric"
-    version = "${property("mod.version")}+${property("deps.minecraft")}-fabric"
-    changelog = provider { rootProject.file("CHANGELOG-LATEST.md").readText() }
-    modLoaders.add("fabric")
-    modLoaders.add("quilt")
+	dryRun = sc.properties.getAs<Boolean>("publish.dry_run")
+		|| (publishMr && modrinthToken == null)
+		|| (publishCf && curseforgeToken == null)
+		|| (publishRelease && releaseToken == null)
+	type = ReleaseType.of(sc.properties["publish.status"])
+	file = loomx.modJar.flatMap { it.archiveFile }
+	additionalFiles.from(loomx.modSourcesJar.flatMap { it.archiveFile })
+	displayName = "${sc.properties["mod.name"]} Fabric ${sc.properties["mod.version"]} for ${sc.current.version}"
+	version = "${sc.properties["mod.version"]}+${sc.current.version}-fabric"
+	changelog = providers.fileContents(rootProject.layout.projectDirectory.file("CHANGELOG-latest.md")).asText
+	modLoaders.add("fabric")
+	modLoaders.add("quilt")
 
-    modrinth {
-        additionalFile(loomx.modSourcesJar) {
-            type.set(SOURCES_JAR)
-        }
-        projectId = property("publish.modrinth") as String
-        accessToken = env("MODRINTH_API_KEY")
-        environment = CLIENT_AND_SERVER
-        minecraftVersions.add(property("deps.minecraft").toString())
-        minecraftVersions.addAll(additionalVersions)
-        requires("fabric-api")
-        optional("offgrid")
-        optional("sable")
-    }
+	if (publishMr) modrinth {
+		projectId = sc.properties["publish.modrinth_id"]
+		accessToken = modrinthToken
+		environment = CLIENT_AND_SERVER
+		minecraftVersions.addAll(compatibleVersions)
+		requires("fabric-api")
+		optional("offgrid")
+		optional("sable")
+	}
 
-    curseforge {
-        additionalFiles.from(loomx.modSourcesJar.map { it.archiveFile.get() })
-        projectId = property("publish.curseforge") as String
-        accessToken = env("CURSEFORGE_API_KEY")
-        client = true
-        server = true
-        minecraftVersions.add(stonecutter.current.version)
-        minecraftVersions.addAll(additionalVersions)
-        requires("fabric-api")
-        optional("offgrid")
-        optional("sable")
-    }
+	if (publishCf) curseforge {
+		projectId = sc.properties["publish.curseforge_id"]
+		accessToken = curseforgeToken
+		minecraftVersions.addAll(compatibleVersions)
+		client = true
+		server = true
+		requires("fabric-api")
+		optional("offgrid")
+		optional("sable")
+	}
+
+	if (publishRelease) github {
+		accessToken = releaseToken
+		parent(rootProject.tasks.named("publishGithub"))
+	}
 }
 
 publishing {
-    publications {
-        create<MavenPublication>("mavenJava") {
-            groupId = property("mod.group") as String
-            artifactId = (property("mod.id") as String) + "-fabric"
-            version = (property("mod.version") as String) + "+${property("deps.minecraft")}"
-            from(components["java"])
-        }
-    }
-    repositories {
-        mavenLocal()
-        maven {
-            name = "macuguita"
-            url = uri("https://maven.macuguita.com/releases")
+	repositories {
+		val mavenUsername: String? = env.fetchOrNull("MAVEN_USERNAME")
+		val mavenPassword: String? = env.fetchOrNull("MAVEN_PASSWORD")
+		if (sc.properties.getAs<Boolean>("publish.maven") && mavenUsername != null && mavenPassword != null) maven(sc.properties["publish.maven_url"]) {
+			name = "Maven"
+			credentials {
+				username = mavenUsername
+				password = mavenPassword
+			}
+		}
+	}
 
-            credentials {
-                username = env("MAVEN_USERNAME")
-                password = env("MAVEN_KEY")
-            }
-        }
-    }
+	publications {
+		register<MavenPublication>("maven") {
+			groupId = sc.properties["mod.group"]
+			artifactId = "${sc.properties["mod.id"]}-fabric"
+			from(components["java"])
+		}
+	}
 }

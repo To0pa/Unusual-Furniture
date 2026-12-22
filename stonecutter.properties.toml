@@ -1,0 +1,75 @@
+# See https://stonecutter.kikugie.dev/wiki/v2/reference/gradle-api/structured-properties
+mod.id = "unusual_furniture"
+mod.name = "Unusual Furniture"
+mod.group = "net.toopa"
+mod.version = "2.0.7"
+mod.description = "Vanilla styled furniture mod!"
+mod.license = "CC-BY-ND-4.0"
+
+publish.status = "stable"
+publish.dry_run = false
+publish.modrinth = true
+publish.modrinth_id = "MZFE37e3"
+publish.curseforge = true
+publish.curseforge_id = "1278034"
+publish.github = true
+publish.maven = true
+publish.maven_url = "https://maven.macuguita.com/releases"
+
+deps.fabric_loader = "0.20.1"
+loomx.loom_version = "1.20-SNAPSHOT"
+deps.mixin = "0.8.5"
+deps.mixinextras = "0.5.0"
+deps.jspecify = "1.0.0"
+
+["1.21.1"]
+# List of releases to be marked compatible on Modrinth/Curseforge
+mod.mc_releases = ["1.21.1"]
+
+[fabric]
+# fabricloader version range in fabric.mod.json
+mod.loader_range = ">=0.20.1"
+
+[fabric."1.21.1"]
+# Mod compatibility range in fabric.mod.json
+mod.mc_compat = ">=1.21.1"
+deps.fabric_api = "0.116.17+1.21.1"
+deps.modmenu = "11.0.3"
+
+[neoforge."1.21.1"]
+# Mod compatibility range in neoforge.mods.toml
+mod.mc_compat = "[1.21.1,)"
+# loaderVersion in neoforge.mods.toml
+mod.loader_range = "[2,)"
+deps.neo_loader = "21.1.265"
+
+["1.20.1"]
+# List of releases to be marked compatible on Modrinth/Curseforge
+mod.mc_releases = ["1.20.1"]
+# pack.mcmeta pack_format
+mod.pack_format = "15"
+
+[fabric."1.20.1"]
+# Mod compatibility range in fabric.mod.json
+mod.mc_compat = "~1.20.1"
+deps.fabric_api = "0.92.12+1.20.1"
+deps.modmenu = "7.2.2"
+
+[forge."1.20.1"]
+# Mod compatibility range in mods.toml
+mod.mc_compat = "[1.20.1,1.20.2)"
+# loaderVersion + forge dependency versionRange in mods.toml
+mod.loader_range = "[47,)"
+deps.forge_loader = "1.20.1-47.4.29"
+
+# Not built yet, see settings.gradle.kts
+# ["26.1"]
+# mod.mc_releases = ["26.1.2"]
+#
+# [fabric."26.1"]
+# mod.mc_compat = "<1.21.11"
+# deps.fabric_api = "0.155.3+26.1.2"
+#
+# [neoforge."26.1"]
+# mod.mc_compat = "[26.1.2, 26.2)"
+# deps.neo_loader = "26.1.2.130"

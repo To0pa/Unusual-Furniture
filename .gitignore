@@ -1,27 +1,16 @@
-.env
-.gradle
-.kotlin
-.cache/
+# gradle
+.gradle/
+.kotlin/
 build/
+out/
+classes/
+.cache/
 !gradle/wrapper/gradle-wrapper.jar
 !**/src/main/**/build/
 !**/src/test/**/build/
 
-run/
-
-### IntelliJ IDEA ###
-.idea/modules.xml
-.idea/jarRepositories.xml
-.idea/compiler.xml
-.idea/libraries/
-*.iws
-*.iml
-*.ipr
-out/
-!**/src/main/**/out/
-!**/src/test/**/out/
-
-### Eclipse ###
+# eclipse
+*.launch
 .apt_generated
 .classpath
 .factorypath
@@ -33,21 +22,31 @@ bin/
 !**/src/main/**/bin/
 !**/src/test/**/bin/
 
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
+# idea
+.idea/
+*.iml
+*.ipr
+*.iws
 
-### VS Code ###
+# vscode
 .vscode/
 
-### Mac OS ###
-.DS_Store
+# macos
+*.DS_Store
 
-### Jetbrains ###
-.idea/
+# game runs
+run/
+logs/
+*.log
 
-### Auto generated ###
+# java
+hs_err_*.log
+replay_*.log
+*.hprof
+*.jfr
+
+# dotenv
+.env
+
+# generated package-info.java files
 /src/generated/**
