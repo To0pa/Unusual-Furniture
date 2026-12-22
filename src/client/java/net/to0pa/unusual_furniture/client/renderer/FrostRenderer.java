@@ -5,6 +5,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import it.unimi.dsi.fastutil.longs.LongIterator;
@@ -107,21 +108,29 @@ public final class FrostRenderer {
 
 		MultiBufferSource.BufferSource buffers = minecraft.renderBuffers().bufferSource();
 		// One texture at a time: the buffer source draws a batch as soon as another render type is asked for
-		visible.forEach((mesh, list) -> {
-			RenderType renderType = mesh.renderType();
-			if (renderType == null) {
-				return;
-			}
-			VertexConsumer consumer = buffers.getBuffer(renderType);
-			for (Visible entry : list) {
-				OVERLAY.draw(consumer, poseStack, level, entry.pos(), entry.state(), mesh, cam);
-			}
-			buffers.endBatch(renderType);
-		});
+		// Deeper polygon offset than cloths so frost wins cleanly when both cover the same face
+		RenderSystem.polygonOffset(-2.0F, -20.0F);
+		RenderSystem.enablePolygonOffset();
+		try {
+			visible.forEach((mesh, list) -> {
+				RenderType renderType = mesh.renderType();
+				if (renderType == null) {
+					return;
+				}
+				VertexConsumer consumer = buffers.getBuffer(renderType);
+				for (Visible entry : list) {
+					OVERLAY.draw(consumer, poseStack, level, entry.pos(), entry.state(), mesh, cam);
+				}
+				buffers.endBatch(renderType);
+			});
 
-		VertexConsumer edges = buffers.getBuffer(FrostEdges.renderType());
-		visible.values().forEach(list -> list.forEach(entry -> FrostEdges.draw(edges, poseStack, level, entry.pos(), entry.state(), cam)));
-		buffers.endBatch(FrostEdges.renderType());
+			VertexConsumer edges = buffers.getBuffer(FrostEdges.renderType());
+			visible.values().forEach(list -> list.forEach(entry -> FrostEdges.draw(edges, poseStack, level, entry.pos(), entry.state(), cam)));
+			buffers.endBatch(FrostEdges.renderType());
+		} finally {
+			RenderSystem.polygonOffset(0.0F, 0.0F);
+			RenderSystem.disablePolygonOffset();
+		}
 	}
 
 	private record Visible(BlockPos pos, BlockState state) {

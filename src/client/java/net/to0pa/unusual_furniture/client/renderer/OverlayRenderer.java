@@ -74,6 +74,9 @@ public final class OverlayRenderer {
 	private static final float INSET_EPSILON = EPSILON * 10;
 	private static final float DET_EPSILON = 1.0E-6F;
 	private static final float BARY_EPSILON = 1.0E-4F;
+	/** World-space normal offset preventing Z-fighting without relying on VIEW_OFFSET_Z_LAYERING. */
+	private static final float CLOTH_LIFT = 0.002F;
+	private static final float FROST_LIFT = 0.0035F;
 	//? if forge {
 	/*private static final TagKey<Block> GLASS_BLOCKS = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("forge", "glass"));
 	private static final TagKey<Block> GLASS_PANES = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("forge", "glass_panes"));
@@ -255,6 +258,7 @@ public final class OverlayRenderer {
 		Vec3 eye = SubLevels.toBlockSpace(pos, cam);
 		PoseStack.Pose pose = poseStack.last();
 		BlockPos.MutableBlockPos neighbor = new BlockPos.MutableBlockPos();
+		float lift = lies() ? CLOTH_LIFT : FROST_LIFT;
 		for (OverlayQuad quad : mesh.quads()) {
 			Direction cullFace = quad.cullFace();
 			if (cullFace != null) {
@@ -266,11 +270,14 @@ public final class OverlayRenderer {
 			float nx = quad.normal()[0];
 			float ny = quad.normal()[1];
 			float nz = quad.normal()[2];
+			float liftX = nx * lift;
+			float liftY = ny * lift;
+			float liftZ = nz * lift;
 			float[] xyz = quad.xyz();
 			if (quad.backCulled()) {
-				double viewX = pos.getX() - eye.x + offset.x + xyz[0];
-				double viewY = pos.getY() - eye.y + offset.y + xyz[1];
-				double viewZ = pos.getZ() - eye.z + offset.z + xyz[2];
+				double viewX = pos.getX() - eye.x + offset.x + xyz[0] + liftX;
+				double viewY = pos.getY() - eye.y + offset.y + xyz[1] + liftY;
+				double viewZ = pos.getZ() - eye.z + offset.z + xyz[2] + liftZ;
 				if (viewX * nx + viewY * ny + viewZ * nz >= 0) {
 					continue;
 				}
@@ -278,15 +285,18 @@ public final class OverlayRenderer {
 			int light = lightFacing(level, pos, quad.face(), neighbor);
 			float[] uv = quad.uv();
 			for (int i = 0; i < 4; i++) {
+				float vx = xyz[i * 3] + liftX;
+				float vy = xyz[i * 3 + 1] + liftY;
+				float vz = xyz[i * 3 + 2] + liftZ;
 				//? if >=1.21 {
-				consumer.addVertex(pose, xyz[i * 3], xyz[i * 3 + 1], xyz[i * 3 + 2])
+				consumer.addVertex(pose, vx, vy, vz)
 						.setColor(-1)
 						.setUv(uv[i * 2], uv[i * 2 + 1])
 						.setOverlay(OverlayTexture.NO_OVERLAY)
 						.setLight(light)
 						.setNormal(pose, nx, ny, nz);
 				//?} else {
-				/*consumer.vertex(pose.pose(), xyz[i * 3], xyz[i * 3 + 1], xyz[i * 3 + 2])
+				/*consumer.vertex(pose.pose(), vx, vy, vz)
 						.color(255, 255, 255, 255)
 						.uv(uv[i * 2], uv[i * 2 + 1])
 						.overlayCoords(OverlayTexture.NO_OVERLAY)
@@ -459,7 +469,7 @@ public final class OverlayRenderer {
 			image.close();
 			throw e;
 		}
-		return new Mesh(model, location, RenderType.entityCutoutNoCullZOffset(location), List.copyOf(overlayQuads));
+		return new Mesh(model, location, RenderType.entityCutoutNoCull(location), List.copyOf(overlayQuads));
 	}
 
 	private static boolean allDown(List<Face> faces) {

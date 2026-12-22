@@ -24,9 +24,13 @@ import net.minecraft.client.renderer.LightTexture;
 @Mixin(LevelRenderer.class)
 class LevelRendererMixin {
 
-	/** Right after the block breaking overlay. Cloths render before frost so frost sits on top when both are present. */
+	/**
+	 * At the end of block entities, before block breaking cracks (keeps Iris in {@code BLOCK_ENTITIES} /
+	 * {@code gbuffers_block} instead of {@code DESTROY} / {@code gbuffers_damagedblock}).
+	 * Cloths render before frost so frost sits on top when both are present.
+	 */
 	//? if >=1.21 {
-	@Inject(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;checkPoseStack(Lcom/mojang/blaze3d/vertex/PoseStack;)V", ordinal = 2))
+	@Inject(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;checkPoseStack(Lcom/mojang/blaze3d/vertex/PoseStack;)V", ordinal = 1))
 	private void unusual_furniture$renderOverlays(DeltaTracker deltaTracker, boolean renderBlockOutline, Camera camera, GameRenderer gameRenderer, LightTexture lightTexture, Matrix4f frustumMatrix, Matrix4f projectionMatrix, CallbackInfo ci) {
 		ClientLevel level = Minecraft.getInstance().level;
 		if (level == null || (Cloth.clientCloths(level).isEmpty() && Frost.clientPositions(level).isEmpty())) {
@@ -38,7 +42,7 @@ class LevelRendererMixin {
 		FrostRenderer.render(camera, poseStack);
 	}
 	//?} else {
-	/*@Inject(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;checkPoseStack(Lcom/mojang/blaze3d/vertex/PoseStack;)V", ordinal = 2))
+	/*@Inject(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;checkPoseStack(Lcom/mojang/blaze3d/vertex/PoseStack;)V", ordinal = 1))
 	private void unusual_furniture$renderOverlays(PoseStack poseStack, float partialTick, long finishNanoTime, boolean renderBlockOutline, Camera camera, GameRenderer gameRenderer, LightTexture lightTexture, Matrix4f projectionMatrix, CallbackInfo ci) {
 		// The camera rotation is in the level's pose stack
 		ClothRenderer.render(camera, poseStack);

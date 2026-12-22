@@ -6,6 +6,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import it.unimi.dsi.fastutil.longs.Long2ByteMap;
@@ -139,17 +140,24 @@ public final class ClothRenderer {
 
 		MultiBufferSource.BufferSource buffers = minecraft.renderBuffers().bufferSource();
 		// One texture at a time: the buffer source draws a batch as soon as another render type is asked for
-		visible.forEach((mesh, list) -> {
-			RenderType renderType = mesh.renderType();
-			if (renderType == null) {
-				return;
-			}
-			VertexConsumer consumer = buffers.getBuffer(renderType);
-			for (Visible entry : list) {
-				entry.overlay().draw(consumer, poseStack, level, entry.pos(), entry.state(), mesh, cam);
-			}
-			buffers.endBatch(renderType);
-		});
+		RenderSystem.polygonOffset(-1.0F, -10.0F);
+		RenderSystem.enablePolygonOffset();
+		try {
+			visible.forEach((mesh, list) -> {
+				RenderType renderType = mesh.renderType();
+				if (renderType == null) {
+					return;
+				}
+				VertexConsumer consumer = buffers.getBuffer(renderType);
+				for (Visible entry : list) {
+					entry.overlay().draw(consumer, poseStack, level, entry.pos(), entry.state(), mesh, cam);
+				}
+				buffers.endBatch(renderType);
+			});
+		} finally {
+			RenderSystem.polygonOffset(0.0F, 0.0F);
+			RenderSystem.disablePolygonOffset();
+		}
 	}
 
 	/** Where the blocks around fill the spots against each side, and where the fall along each side stops. */

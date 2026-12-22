@@ -25,13 +25,13 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 final class FrostEdges {
 
-	private static final RenderType RENDER_TYPE = RenderType.entityCutoutNoCullZOffset(UnusualFurniture.id("textures/block/frost_edge.png"));
+	private static final RenderType RENDER_TYPE = RenderType.entityCutoutNoCull(UnusualFurniture.id("textures/block/frost_edge.png"));
 	private static final int PIECES = 4;
 	/** How deep the pieces reach into the next block. */
 	private static final double REACH = 3.0 / 16.0;
 	private static final double EPSILON = 1.0E-4;
-	/** Above the top, so it doesn't flicker with it. */
-	private static final float LIFT = 0.001F;
+	/** Above the top, matching {@link OverlayRenderer}'s frost lift so it doesn't flicker with the block top. */
+	private static final float LIFT = 0.0035F;
 	/** Corners going around so the quad faces up. */
 	private static final float[][] CORNERS = {{0, 0}, {0, 1}, {1, 1}, {1, 0}};
 
