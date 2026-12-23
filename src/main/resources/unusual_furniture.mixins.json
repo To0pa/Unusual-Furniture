@@ -5,12 +5,5 @@
   "compatibilityLevel": "${java}",
   "injectors": {
     "defaultRequire": 1
-  },
-  "mixins": [
-    "BlockMixin",
-    "BlockStateBaseMixin",
-    "BushBlockMixin",
-    "PlayerListMixin",
-    "ServerLevelMixin"
-  ]
+  }
 }

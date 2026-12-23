@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": "minecraft:acacia_slab",
+    "b": "minecraft:stick"
+  },
+  "pattern": [
+    "aa",
+    "aa",
+    "bb"
+  ],
+  "result": {
+    "id": "unusual_furniture:acacia_chair"
+  }
+}

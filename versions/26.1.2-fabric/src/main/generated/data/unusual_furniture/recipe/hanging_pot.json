@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": "minecraft:string",
+    "b": "minecraft:brick"
+  },
+  "pattern": [
+    " a ",
+    "b b",
+    " b "
+  ],
+  "result": {
+    "id": "unusual_furniture:hanging_pot"
+  }
+}

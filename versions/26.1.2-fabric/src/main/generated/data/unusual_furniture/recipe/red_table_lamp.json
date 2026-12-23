@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": "unusual_furniture:screw",
+    "b": "minecraft:red_wool",
+    "c": "minecraft:torch",
+    "d": "#minecraft:wooden_slabs"
+  },
+  "pattern": [
+    " a ",
+    "bcb",
+    " d "
+  ],
+  "result": {
+    "id": "unusual_furniture:red_table_lamp"
+  }
+}

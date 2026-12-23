@@ -11,7 +11,13 @@ import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+//? if >=26.1 {
+/*import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+*///?} else {
 import net.minecraft.nbt.CompoundTag;
+//?}
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
@@ -216,10 +222,17 @@ public class SeatEntity extends Entity {
 		super.remove(reason);
 	}
 
+	//? if >=26.1 {
+	/*@Override
+	protected AABB makeBoundingBox(Vec3 position) {
+		return shape == null ? super.makeBoundingBox(position) : shape.move(BlockPos.containing(position));
+	}
+	*///?} else {
 	@Override
 	protected AABB makeBoundingBox() {
 		return shape == null ? super.makeBoundingBox() : shape.move(blockPosition());
 	}
+	//?}
 
 	//? if >=1.20.5 {
 	@Override
@@ -270,6 +283,30 @@ public class SeatEntity extends Entity {
 	*///?}
 	}
 
+	//? if >=26.1 {
+	/*@Override
+	public boolean shouldBeSaved() {
+		return false;
+	}
+
+	@Override
+	public boolean saveAsPassenger(ValueOutput output) {
+		return false;
+	}
+
+	@Override
+	public boolean hurtServer(ServerLevel serverLevel, DamageSource source, float amount) {
+		return false;
+	}
+
+	@Override
+	protected void readAdditionalSaveData(ValueInput input) {
+	}
+
+	@Override
+	protected void addAdditionalSaveData(ValueOutput output) {
+	}
+	*///?} else {
 	@Override
 	protected void readAdditionalSaveData(CompoundTag tag) {
 	}
@@ -277,6 +314,7 @@ public class SeatEntity extends Entity {
 	@Override
 	protected void addAdditionalSaveData(CompoundTag tag) {
 	}
+	//?}
 
 	private class WrappedCallback implements EntityInLevelCallback {
 

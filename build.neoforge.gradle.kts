@@ -5,7 +5,7 @@ plugins {
 	id("net.neoforged.moddev")
 	id("me.modmuss50.mod-publish-plugin")
 	`maven-publish`
-	id("unusual_furniture.package-info")
+	alias(ft.plugins.default)
 }
 
 // DO NOT set group = ...!
@@ -27,7 +27,6 @@ sourceSets {
 	main {
 		java.srcDir("src/client/java")
 		resources.srcDir("src/client/resources")
-		java.srcDir(rootProject.tasks.named("generateClientPackageInfos"))
 		// Data generation runs on Fabric, the other loader of the same version reads its output
 		resources.srcDir(rootProject.file("versions/${sc.current.version}-fabric/src/main/generated"))
 		resources.exclude(".cache/**")
@@ -56,6 +55,14 @@ neoForge {
 			gameDirectory = rootProject.file("run")
 			server()
 		}
+	}
+}
+
+fletchingTable {
+	// Registers the classes annotated with `@Mixin` in the mixin configs
+	mixins.configure(sourceSets.main) {
+		mixin("${sc.properties["mod.id"]}.mixins.json")
+		mixin("${sc.properties["mod.id"]}.client.mixins.json", "client") { env("CLIENT") }
 	}
 }
 

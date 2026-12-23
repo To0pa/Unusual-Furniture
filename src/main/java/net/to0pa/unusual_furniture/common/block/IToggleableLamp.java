@@ -23,16 +23,16 @@ public interface IToggleableLamp {
 		if (state.getValue(REDSTONE_MODE)) return InteractionResult.PASS;
 
 		boolean nextLit = !state.getValue(LIT);
-		if (!level.isClientSide) {
+		if (!level.isClientSide()) {
 			setLit(level, pos, state, nextLit);
 		}
 		playToggleSound(level, player, pos, nextLit);
-		return InteractionResult.sidedSuccess(level.isClientSide);
+		return InteractionResult.sidedSuccess(level.isClientSide());
 	}
 
 	/** Call from {@code neighborChanged}. */
 	default void updateFromRedstone(BlockState state, Level level, BlockPos pos) {
-		if (level.isClientSide || !state.getValue(REDSTONE_MODE)) return;
+		if (level.isClientSide() || !state.getValue(REDSTONE_MODE)) return;
 
 		boolean powered = level.hasNeighborSignal(pos);
 		if (state.getValue(LIT) != powered) {

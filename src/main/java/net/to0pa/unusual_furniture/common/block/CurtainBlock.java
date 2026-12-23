@@ -143,7 +143,7 @@ public class CurtainBlock extends HorizontalDirectionalBlock implements SimpleWa
 		if (state.getValue(PLACING)) {
 			return InteractionResult.PASS;
 		}
-		if (level.isClientSide) return InteractionResult.SUCCESS;
+		if (level.isClientSide()) return InteractionResult.SUCCESS;
 
 		boolean nextOpen = !state.getValue(SHAPE).isOpen();
 		List<BlockPos> group = new ArrayList<>();
@@ -249,7 +249,7 @@ public class CurtainBlock extends HorizontalDirectionalBlock implements SimpleWa
 	//?} else {
 	/*public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
 	*///?}
-		if (!level.isClientSide) {
+		if (!level.isClientSide()) {
 			// Each block cost one item, so each drops one
 			for (BlockPos part : getStructure(level, pos, state.getValue(FACING), state.getValue(PLACING))) {
 				if (!part.equals(pos)) {

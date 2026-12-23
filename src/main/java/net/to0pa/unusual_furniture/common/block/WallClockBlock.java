@@ -53,10 +53,13 @@ public class WallClockBlock extends HorizontalDirectionalBlock implements Entity
 		return ResourceLocation.fromNamespaceAndPath(id.getNamespace(), "textures/block/" + id.getPath() + "_be.png");
 	}
 
+	// Since 26.1 blocks drawn by a renderer use a normal model with only a particle texture
+	//? if <26.1 {
 	@Override
 	public RenderShape getRenderShape(BlockState state) {
 		return RenderShape.ENTITYBLOCK_ANIMATED;
 	}
+	//?}
 
 	@Override
 	public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {

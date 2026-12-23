@@ -27,7 +27,6 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -41,6 +40,14 @@ import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+
+//? if <26.1 {
+import net.minecraft.client.resources.model.BakedModel;
+//?} else {
+/*import net.minecraft.client.model.geom.builders.UVPair;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+*///?}
 
 /**
  * Something drawn over blocks' own models, like frost or a cloth.
@@ -124,6 +131,7 @@ public final class OverlayRenderer {
 	}
 
 	private final String name;
+	private final OverlayLayer layer;
 	private final ResourceLocation topTexture;
 	private final ResourceLocation sideTexture;
 	/** How many rows of the side texture make its band. */
@@ -154,10 +162,11 @@ public final class OverlayRenderer {
 	 * An overlay covering the whole model, like frost.
 	 *
 	 * @param name     names the painted textures ({@code unusual_furniture:<name>/<n>}) and the log messages
+	 * @param layer    how far the overlay is from the block
 	 * @param sideBand how many rows of the side texture make its band
 	 */
-	public OverlayRenderer(String name, ResourceLocation topTexture, ResourceLocation sideTexture, int sideBand) {
-		this(name, topTexture, sideTexture, sideBand, null);
+	OverlayRenderer(String name, OverlayLayer layer, ResourceLocation topTexture, ResourceLocation sideTexture, int sideBand) {
+		this(name, layer, topTexture, sideTexture, sideBand, null);
 	}
 
 	/**
@@ -165,11 +174,12 @@ public final class OverlayRenderer {
 	 *
 	 * @param allTops the blocks covered on every top that nothing rests on, not only on the highest one
 	 */
-	public OverlayRenderer(String name, ResourceLocation topTexture, ResourceLocation sideTexture, int sideBand, @Nullable Predicate<BlockState> allTops) {
+	OverlayRenderer(String name, OverlayLayer layer, ResourceLocation topTexture, ResourceLocation sideTexture, int sideBand, @Nullable Predicate<BlockState> allTops) {
 		if (sideBand <= 0 || sideBand > PIXELS) {
 			throw new IllegalArgumentException("sideBand must be in 1.." + PIXELS + " for " + name + ", got " + sideBand);
 		}
 		this.name = name;
+		this.layer = layer;
 		this.topTexture = topTexture;
 		this.sideTexture = sideTexture;
 		this.sideBand = sideBand;
@@ -251,7 +261,7 @@ public final class OverlayRenderer {
 	}
 
 	public void draw(VertexConsumer consumer, PoseStack poseStack, ClientLevel level, BlockPos pos, BlockState state, Mesh mesh, Vec3 cam) {
-		Vec3 offset = state.getOffset(level, pos);
+		Vec3 offset = offsetOf(level, pos, state);
 		poseStack.pushPose();
 		SubLevels.moveTo(poseStack, pos, new Vec3(pos.getX() + offset.x, pos.getY() + offset.y, pos.getZ() + offset.z), cam);
 		// Faces and normals are in the block's own space, so the camera has to be too
@@ -263,7 +273,12 @@ public final class OverlayRenderer {
 			Direction cullFace = quad.cullFace();
 			if (cullFace != null) {
 				neighbor.setWithOffset(pos, cullFace);
-				if (!Block.shouldRenderFace(state, level, pos, cullFace, neighbor)) {
+				//? if <26.1 {
+				boolean covered = !Block.shouldRenderFace(state, level, pos, cullFace, neighbor);
+				//?} else {
+				/*boolean covered = !Block.shouldRenderFace(state, level.getBlockState(neighbor), cullFace);
+				*///?}
+				if (covered) {
 					continue;
 				}
 			}
@@ -309,6 +324,14 @@ public final class OverlayRenderer {
 		poseStack.popPose();
 	}
 
+	private static Vec3 offsetOf(ClientLevel level, BlockPos pos, BlockState state) {
+		//? if <26.1 {
+		return state.getOffset(level, pos);
+		//?} else {
+		/*return state.getOffset(pos);
+		*///?}
+	}
+
 	/** The brightest of the block's own light and the light in front of the face, so overlays on solid blocks aren't black. */
 	static int lightFacing(ClientLevel level, BlockPos pos, Direction face, BlockPos.MutableBlockPos scratch) {
 		int own = LevelRenderer.getLightColor(level, pos);
@@ -323,7 +346,11 @@ public final class OverlayRenderer {
 
 	/** The painted overlay for the block here. Covering overlays don't look at the surroundings. */
 	public Mesh meshAt(ClientLevel level, BlockPos pos, long packed, BlockState state, Surroundings surroundings) {
+		//? if <26.1 {
 		BakedModel model = Minecraft.getInstance().getBlockRenderer().getBlockModel(state);
+		//?} else {
+		/*BlockStateModel model = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(state);
+		*///?}
 		PosEntry entry = positions.get(packed);
 		if (entry != null && entry.state() == state && entry.surroundings().equals(surroundings) && entry.mesh().model() == model) {
 			return entry.mesh();
@@ -333,6 +360,7 @@ public final class OverlayRenderer {
 		List<@Nullable Direction> cullFaces = new ArrayList<>();
 		if (state.getRenderShape() == RenderShape.MODEL) {
 			long seed = state.getSeed(pos);
+			//? if <26.1 {
 			for (@Nullable Direction cullFace : CULL_FACES) {
 				RANDOM.setSeed(seed);
 				for (BakedQuad quad : model.getQuads(state, cullFace, RANDOM)) {
@@ -340,6 +368,23 @@ public final class OverlayRenderer {
 					cullFaces.add(cullFace);
 				}
 			}
+			//?} else {
+			/*RANDOM.setSeed(seed);
+			List<BlockStateModelPart> parts = new ArrayList<>();
+			//? if neoforge {
+			/^model.collectParts(level, pos, state, RANDOM, parts);
+			^///?} else {
+			model.collectParts(RANDOM, parts);
+			//?}
+			for (BlockStateModelPart part : parts) {
+				for (@Nullable Direction cullFace : CULL_FACES) {
+					for (BakedQuad quad : part.getQuads(cullFace)) {
+						quads.add(quad);
+						cullFaces.add(cullFace);
+					}
+				}
+			}
+			*///?}
 		}
 		// Random variants (rotated models...) give different quads: one mesh per variant
 		long hash = quads.size();
@@ -366,7 +411,7 @@ public final class OverlayRenderer {
 		}
 		if (faces.isEmpty() && quads.isEmpty()) {
 			// Drawn by a block entity: follow the hitbox, without the block's offset since it is added when drawing
-			Vec3 offset = state.getOffset(level, pos);
+			Vec3 offset = offsetOf(level, pos, state);
 			for (AABB box : state.getShape(level, pos).toAabbs()) {
 				Face.addBox(box.move(-offset.x, -offset.y, -offset.z), faces);
 			}
@@ -464,12 +509,17 @@ public final class OverlayRenderer {
 			}
 
 			location = UnusualFurniture.id(name + "/" + textureCount++);
-			Minecraft.getInstance().getTextureManager().register(location, new DynamicTexture(image));
+			//? if <26.1 {
+			DynamicTexture texture = new DynamicTexture(image);
+			//?} else {
+			/*DynamicTexture texture = new DynamicTexture(location::toString, image);
+			*///?}
+			Minecraft.getInstance().getTextureManager().register(location, texture);
 		} catch (RuntimeException e) {
 			image.close();
 			throw e;
 		}
-		return new Mesh(model, location, RenderType.entityCutoutNoCull(location), List.copyOf(overlayQuads));
+		return new Mesh(model, location, layer.renderType(location), List.copyOf(overlayQuads));
 	}
 
 	private static boolean allDown(List<Face> faces) {
@@ -1018,6 +1068,7 @@ public final class OverlayRenderer {
 						float plane, float minAlong, float maxAlong, float minY, float maxY,
 						float minX, float maxX, float minZ, float maxZ) {
 		static Optional<Face> ofQuad(BakedQuad quad, @Nullable Direction cullFace) {
+			//? if <26.1 {
 			Direction direction = quad.getDirection();
 			int[] data = quad.getVertices();
 			int stride = data.length / 4;
@@ -1025,6 +1076,10 @@ public final class OverlayRenderer {
 			if (stride < 6 || sprite == null) {
 				return Optional.empty();
 			}
+			//?} else {
+			/*Direction direction = quad.direction();
+			TextureAtlasSprite sprite = quad.materialInfo().sprite();
+			*///?}
 			SpriteContents contents = sprite.contents();
 			float uSpan = sprite.getU1() - sprite.getU0();
 			float vSpan = sprite.getV1() - sprite.getV0();
@@ -1035,12 +1090,22 @@ public final class OverlayRenderer {
 			float[] px = new float[4];
 			float[] py = new float[4];
 			for (int i = 0; i < 4; i++) {
+				//? if <26.1 {
 				int base = i * stride;
 				xyz[i * 3] = Float.intBitsToFloat(data[base]);
 				xyz[i * 3 + 1] = Float.intBitsToFloat(data[base + 1]);
 				xyz[i * 3 + 2] = Float.intBitsToFloat(data[base + 2]);
-				px[i] = (Float.intBitsToFloat(data[base + 4]) - sprite.getU0()) / uSpan * contents.width();
-				py[i] = (Float.intBitsToFloat(data[base + 5]) - sprite.getV0()) / vSpan * contents.height();
+				float u = Float.intBitsToFloat(data[base + 4]);
+				float v = Float.intBitsToFloat(data[base + 5]);
+				//?} else {
+				/*xyz[i * 3] = quad.position(i).x();
+				xyz[i * 3 + 1] = quad.position(i).y();
+				xyz[i * 3 + 2] = quad.position(i).z();
+				float u = UVPair.unpackU(quad.packedUV(i));
+				float v = UVPair.unpackV(quad.packedUV(i));
+				*///?}
+				px[i] = (u - sprite.getU0()) / uSpan * contents.width();
+				py[i] = (v - sprite.getV0()) / vSpan * contents.height();
 			}
 			return Optional.of(create(direction, cullFace, xyz, px, py, contents));
 		}

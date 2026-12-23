@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:magenta_carpet",
+    "minecraft:magenta_carpet"
+  ],
+  "result": {
+    "id": "unusual_furniture:magenta_cloth"
+  }
+}

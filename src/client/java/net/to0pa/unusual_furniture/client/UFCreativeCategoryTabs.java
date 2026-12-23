@@ -10,17 +10,15 @@ import net.to0pa.unusual_furniture.common.reg.UFCreativeTabs.Category;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;
 
-//? <26.1 {
-import net.minecraft.client.gui.GuiGraphics;
-//?} else {
-//import net.minecraft.client.gui.GuiGraphicsExtractor;
-//import net.minecraft.client.renderer.RenderPipelines;
-//?}
+//? if >=26.1 {
+/*import net.minecraft.client.renderer.RenderPipelines;
+*///?}
 
 /**
  * The category tabs on the left side of the creative inventory, shown while the mod's creative tab is selected.
@@ -116,7 +114,7 @@ public final class UFCreativeCategoryTabs {
 		categoryAt(leftPos, topPos, mouseX, mouseY).ifPresent(category -> graphics.renderTooltip(font, category.name(), mouseX, mouseY));
 	}
 	//?} else {
-	//public static void render(GuiGraphicsExtractor graphics, int leftPos, int topPos) {
+	//public static void render(GuiGraphics graphics, int leftPos, int topPos) {
 	//	List<Category> categories = categories();
 	//	for (int i = 0; i < categories.size(); i++) {
 	//		Category category = categories.get(i);
@@ -128,7 +126,7 @@ public final class UFCreativeCategoryTabs {
 	//	}
 	//}
 	//
-	//public static void renderTooltip(GuiGraphicsExtractor graphics, Font font, int leftPos, int topPos, int mouseX, int mouseY) {
+	//public static void renderTooltip(GuiGraphics graphics, Font font, int leftPos, int topPos, int mouseX, int mouseY) {
 	//	categoryAt(leftPos, topPos, mouseX, mouseY).ifPresent(category -> graphics.setTooltipForNextFrame(font, category.name(), mouseX, mouseY));
 	//}
 	//?}

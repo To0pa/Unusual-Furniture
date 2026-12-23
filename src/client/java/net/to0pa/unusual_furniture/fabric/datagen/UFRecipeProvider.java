@@ -18,6 +18,12 @@ import net.minecraft.data.recipes.RecipeOutput;
 /*import java.util.function.Consumer;
 import net.minecraft.data.recipes.FinishedRecipe;
 *///?}
+//? if >=26.1 {
+/*import net.minecraft.core.HolderGetter;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.data.recipes.RecipeProvider;
+import net.minecraft.world.item.Item;
+*///?}
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.data.recipes.SingleItemRecipeBuilder;
@@ -35,13 +41,41 @@ import net.to0pa.unusual_furniture.common.util.WoodSet;
 
 import java.util.concurrent.CompletableFuture;
 
-public class UFRecipeProvider extends FabricRecipeProvider {
+//? if >=26.1 {
+/*public class UFRecipeProvider extends RecipeProvider {
 
-	//? if >=1.20.5 {
+	private final HolderGetter<Item> items;
+
+	private UFRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
+		super(registries, output);
+		this.items = registries.lookupOrThrow(Registries.ITEM);
+	}
+
+	public static class Runner extends FabricRecipeProvider {
+
+		public Runner(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
+			super(output, registriesFuture);
+		}
+
+		@Override
+		protected RecipeProvider createRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
+			return new UFRecipeProvider(registries, output);
+		}
+
+		@Override
+		public String getName() {
+			return "Recipes";
+		}
+	}
+*///?} else {
+public class UFRecipeProvider extends FabricRecipeProvider {
+//?}
+
+	//? if >=1.20.5 && <26.1 {
 	public UFRecipeProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
 		super(output, registriesFuture);
 	}
-	//?} else {
+	//?} else if <1.20.5 {
 	/*public UFRecipeProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
 		super(output);
 	}
@@ -56,7 +90,10 @@ public class UFRecipeProvider extends FabricRecipeProvider {
 	}
 
 	@Override
-	//? if >=1.20.5 {
+	//? if >=26.1 {
+	/*public void buildRecipes() {
+		RecipeOutput exporter = output;
+	*///?} else if >=1.20.5 {
 	public void buildRecipes(RecipeOutput exporter) {
 	//?} else {
 	/*public void buildRecipes(Consumer<FinishedRecipe> exporter) {
@@ -684,10 +721,10 @@ public class UFRecipeProvider extends FabricRecipeProvider {
 				.unlockedBy(getHasName(Items.IRON_INGOT), has(Items.IRON_INGOT))
 				.save(exporter);
 
-		SingleItemRecipeBuilder.stonecutting(Ingredient.of(UFObjects.DECORATED_IRON_BEAM), RecipeCategory.DECORATIONS, UFObjects.FLOOR_LAMP_DECORATION_BAT)
+		SingleItemRecipeBuilder.stonecutting(Ingredient.of(UFObjects.DECORATED_IRON_BEAM), RecipeCategory.DECORATIONS, UFObjects.FLOOR_LAMP_DECORATION_BAT, 1)
 				.unlockedBy(getHasName(UFObjects.DECORATED_IRON_BEAM), has(UFObjects.DECORATED_IRON_BEAM))
 				.save(exporter);
-		SingleItemRecipeBuilder.stonecutting(Ingredient.of(UFObjects.DECORATED_IRON_BEAM), RecipeCategory.DECORATIONS, UFObjects.FLOOR_LAMP_DECORATION_VILLAGER)
+		SingleItemRecipeBuilder.stonecutting(Ingredient.of(UFObjects.DECORATED_IRON_BEAM), RecipeCategory.DECORATIONS, UFObjects.FLOOR_LAMP_DECORATION_VILLAGER, 1)
 				.unlockedBy(getHasName(UFObjects.DECORATED_IRON_BEAM), has(UFObjects.DECORATED_IRON_BEAM))
 				.save(exporter);
 

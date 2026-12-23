@@ -1,6 +1,5 @@
 package net.to0pa.unusual_furniture.common.block;
 
-import java.util.List;
 //? if >=1.21 {
 import java.util.function.BiConsumer;
 //?}
@@ -12,21 +11,19 @@ import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-//? if >=1.20.5 {
-import net.minecraft.world.item.Item;
-//?}
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 //? if >=1.21 {
 import net.minecraft.world.level.Explosion;
 //?}
+//? if >=26.1 {
+/*import net.minecraft.server.level.ServerLevel;
+*///?}
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
@@ -49,7 +46,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.to0pa.unusual_furniture.common.backport.LegacyBlockUse;
 *///?}
 
-public class ManholeBlock extends HorizontalDirectionalBlock implements SimpleWaterloggedBlock {
+public class ManholeBlock extends HorizontalDirectionalBlock implements IDescribedBlock, SimpleWaterloggedBlock {
 
 	public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 	public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
@@ -87,16 +84,6 @@ public class ManholeBlock extends HorizontalDirectionalBlock implements SimpleWa
 			return OPEN_SHAPE;
 		}
 		return CLOSED_SHAPE;
-	}
-
-	@Override
-	//? if >=1.20.5 {
-	public void appendHoverText(ItemStack itemstack, Item.TooltipContext context, List<Component> list, TooltipFlag flag) {
-	//?} else {
-	/*public void appendHoverText(ItemStack itemstack, @Nullable BlockGetter context, List<Component> list, TooltipFlag flag) {
-	*///?}
-		super.appendHoverText(itemstack, context, list, flag);
-		list.add(Component.translatable(this.getDescriptionId() + ".description_0"));
 	}
 
 	@Override
@@ -147,13 +134,17 @@ public class ManholeBlock extends HorizontalDirectionalBlock implements SimpleWa
 	//?}
 	public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
 		this.toggle(state, level, pos, player);
-		return InteractionResult.sidedSuccess(level.isClientSide);
+		return InteractionResult.sidedSuccess(level.isClientSide());
 	}
 
 	// Explosions that trigger blocks (wind charges) only exist since 1.21
 	//? if >=1.21 {
 	@Override
+	//? if >=26.1 {
+	/*public void onExplosionHit(BlockState state, ServerLevel level, BlockPos pos, Explosion explosion, BiConsumer<ItemStack, BlockPos> dropConsumer) {
+	*///?} else {
 	public void onExplosionHit(BlockState state, Level level, BlockPos pos, Explosion explosion, BiConsumer<ItemStack, BlockPos> dropConsumer) {
+	//?}
 		if (explosion.canTriggerBlocks() && !state.getValue(POWERED)) {
 			this.toggle(state, level, pos, null);
 		}
@@ -166,10 +157,15 @@ public class ManholeBlock extends HorizontalDirectionalBlock implements SimpleWa
 		BlockState blockState = state.cycle(OPEN);
 		level.setBlock(pos, blockState, Block.UPDATE_CLIENTS);
 		if (blockState.getValue(WATERLOGGED)) {
-			level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+			scheduleWater(level, pos);
 		}
 
 		this.playSound(player, level, pos, blockState.getValue(OPEN));
+	}
+
+	private static void scheduleWater(Level level, BlockPos pos) {
+		int delay = Fluids.WATER.getTickDelay(level);
+		level.scheduleTick(pos, Fluids.WATER, delay);
 	}
 
 	protected void playSound(@Nullable Player player, Level level, BlockPos pos, boolean isOpened) {
@@ -181,7 +177,7 @@ public class ManholeBlock extends HorizontalDirectionalBlock implements SimpleWa
 
 	@Override
 	public void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston) {
-		if (!level.isClientSide) {
+		if (!level.isClientSide()) {
 			boolean powered = level.hasNeighborSignal(pos);
 			if (powered != state.getValue(POWERED)) {
 				if (state.getValue(OPEN) != powered) {
@@ -191,7 +187,7 @@ public class ManholeBlock extends HorizontalDirectionalBlock implements SimpleWa
 
 				level.setBlock(pos, state.setValue(POWERED, powered), Block.UPDATE_CLIENTS);
 				if (state.getValue(WATERLOGGED)) {
-					level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+					scheduleWater(level, pos);
 				}
 			}
 		}

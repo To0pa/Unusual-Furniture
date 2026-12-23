@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": "minecraft:stripped_warped_hyphae",
+    "b": "minecraft:stick"
+  },
+  "pattern": [
+    "aaa",
+    " b "
+  ],
+  "result": {
+    "id": "unusual_furniture:warped_railing"
+  }
+}

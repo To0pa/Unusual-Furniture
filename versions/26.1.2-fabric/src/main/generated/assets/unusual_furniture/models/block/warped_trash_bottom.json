@@ -1,0 +1,7 @@
+{
+  "parent": "unusual_furniture:custom/trash_bottom",
+  "textures": {
+    "0": "unusual_furniture:block/warped_trash",
+    "particle": "minecraft:block/warped_planks"
+  }
+}

@@ -5,9 +5,10 @@ import org.jspecify.annotations.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+//? if <1.21.2 {
 import net.minecraft.world.InteractionResultHolder;
+//?}
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
@@ -19,7 +20,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 
-public class WaterBagBlockItem extends BlockItem {
+public class WaterBagBlockItem extends UFBlockItem {
 
 	private final Block waterBlock;
 	private final Block floorBlock;
@@ -39,11 +40,19 @@ public class WaterBagBlockItem extends BlockItem {
 	}
 
 	@Override
+	//? if >=1.21.2 {
+	/*public InteractionResult use(Level level, Player player, InteractionHand interactionHand) {
+	*///?} else {
 	public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand interactionHand) {
+	//?}
 		BlockHitResult blockHitResult = getPlayerPOVHitResult(level, player, ClipContext.Fluid.SOURCE_ONLY);
 		BlockHitResult blockHitResult2 = blockHitResult.withPosition(blockHitResult.getBlockPos().above());
 		InteractionResult interactionResult = super.useOn(new UseOnContext(player, interactionHand, blockHitResult2));
+		//? if >=1.21.2 {
+		/*return interactionResult;
+		*///?} else {
 		return new InteractionResultHolder<>(interactionResult, player.getItemInHand(interactionHand));
+		//?}
 	}
 
 	@Override

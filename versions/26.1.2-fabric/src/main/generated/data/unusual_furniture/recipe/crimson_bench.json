@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": "minecraft:crimson_stem",
+    "b": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    "a  ",
+    "aba",
+    "a a"
+  ],
+  "result": {
+    "id": "unusual_furniture:crimson_bench"
+  }
+}

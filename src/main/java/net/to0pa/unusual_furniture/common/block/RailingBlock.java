@@ -13,6 +13,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
@@ -61,7 +62,7 @@ public class RailingBlock extends Block implements SimpleWaterloggedBlock {
 		return state.getValue(AXIS) == Direction.Axis.Z ? Direction.EAST : Direction.SOUTH;
 	}
 
-	private static RailingDirectionProperty getDiagonalConnection(LevelAccessor level, BlockPos pos, Direction side) {
+	private static RailingDirectionProperty getDiagonalConnection(LevelReader level, BlockPos pos, Direction side) {
 		BlockPos up = pos.above().relative(side);
 		if (level.getBlockState(up).is(UFBlockTags.RAILING)) {
 			return RailingDirectionProperty.UP;
@@ -94,15 +95,22 @@ public class RailingBlock extends Block implements SimpleWaterloggedBlock {
 	public void setPlacedBy(Level world, BlockPos pos, BlockState blockstate, @Nullable LivingEntity entity, ItemStack itemstack) {
 		super.setPlacedBy(world, pos, blockstate, entity, itemstack);
 
-		Direction leftDir = getLeft(blockstate);
-		Direction rightDir = getRight(blockstate);
+		updateDiagonals(world, pos, blockstate);
+	}
 
-		for (Direction dir : new Direction[]{leftDir, rightDir}) {
+	/** Diagonal railings are not neighbours, so they are told about the change here. */
+	private static void updateDiagonals(LevelAccessor level, BlockPos pos, BlockState state) {
+		for (Direction dir : new Direction[]{getLeft(state), getRight(state)}) {
 			BlockPos upPos = pos.above().relative(dir);
 			BlockPos downPos = pos.below().relative(dir);
 
-			world.neighborShapeChanged(Direction.DOWN, blockstate, upPos, pos, Block.UPDATE_ALL, 512);
-			world.neighborShapeChanged(Direction.UP, blockstate, downPos, pos, Block.UPDATE_ALL, 512);
+			//? if >=1.21.2 {
+			/*level.neighborShapeChanged(Direction.DOWN, upPos, pos, state, Block.UPDATE_ALL, 512);
+			level.neighborShapeChanged(Direction.UP, downPos, pos, state, Block.UPDATE_ALL, 512);
+			*///?} else {
+			level.neighborShapeChanged(Direction.DOWN, state, upPos, pos, Block.UPDATE_ALL, 512);
+			level.neighborShapeChanged(Direction.UP, state, downPos, pos, Block.UPDATE_ALL, 512);
+			//?}
 		}
 	}
 
@@ -120,16 +128,13 @@ public class RailingBlock extends Block implements SimpleWaterloggedBlock {
 		BlockState newState = updateConnections(level, pos, state);
 
 		if (newState != state) {
-			Direction leftDir = getLeft(state);
-			Direction rightDir = getRight(state);
-
-			for (Direction dir : new Direction[]{leftDir, rightDir}) {
-				BlockPos upPos = pos.above().relative(dir);
-				BlockPos downPos = pos.below().relative(dir);
-
-				level.neighborShapeChanged(Direction.DOWN, newState, upPos, pos, Block.UPDATE_ALL, 512);
-				level.neighborShapeChanged(Direction.UP, newState, downPos, pos, Block.UPDATE_ALL, 512);
+			//? if >=1.21.2 {
+			/*if (level instanceof LevelAccessor accessor) {
+				updateDiagonals(accessor, pos, newState);
 			}
+			*///?} else {
+			updateDiagonals(level, pos, newState);
+			//?}
 		}
 
 		return newState;
@@ -160,7 +165,7 @@ public class RailingBlock extends Block implements SimpleWaterloggedBlock {
 		return SHAPES[state.getValue(AXIS).ordinal()];
 	}
 
-	private BlockState updateConnections(LevelAccessor level, BlockPos pos, BlockState state) {
+	private BlockState updateConnections(LevelReader level, BlockPos pos, BlockState state) {
 		Direction leftDir = getLeft(state);
 		Direction rightDir = getRight(state);
 

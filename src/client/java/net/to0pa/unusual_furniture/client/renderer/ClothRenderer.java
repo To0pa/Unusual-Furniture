@@ -6,7 +6,6 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import it.unimi.dsi.fastutil.longs.Long2ByteMap;
@@ -15,7 +14,6 @@ import net.to0pa.unusual_furniture.common.cloth.Cloth;
 import net.to0pa.unusual_furniture.common.network.ClothSyncPayload;
 import net.to0pa.unusual_furniture.common.reg.UFBlockTags;
 
-import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -51,7 +49,7 @@ public final class ClothRenderer {
 
 	static {
 		for (DyeColor color : DyeColor.values()) {
-			OVERLAYS.put(color, new OverlayRenderer("cloth/" + color.getName(),
+			OVERLAYS.put(color, new OverlayRenderer("cloth/" + color.getName(), OverlayLayer.CLOTH,
 					UnusualFurniture.id("textures/block/" + color.getName() + "_cloth_top.png"),
 					UnusualFurniture.id("textures/block/" + color.getName() + "_cloth_side.png"),
 					SIDE_BAND,
@@ -96,8 +94,11 @@ public final class ClothRenderer {
 		}
 	}
 
-	/** @param poseStack the level's pose stack, empty when the camera rotation is in the model view matrix */
-	public static void render(Camera camera, PoseStack poseStack) {
+	/**
+	 * @param cam       the camera position
+	 * @param poseStack the level's pose stack, empty when the camera rotation is in the model view matrix
+	 */
+	public static void render(Vec3 cam, PoseStack poseStack) {
 		Minecraft minecraft = Minecraft.getInstance();
 		ClientLevel level = minecraft.level;
 		if (level == null) {
@@ -108,7 +109,6 @@ public final class ClothRenderer {
 			return;
 		}
 
-		Vec3 cam = camera.getPosition();
 		double maxDistance = minecraft.options.getEffectiveRenderDistance() * 16.0;
 		double maxDistanceSqr = maxDistance * maxDistance;
 		Map<OverlayRenderer.Mesh, List<Visible>> visible = new IdentityHashMap<>();
@@ -140,9 +140,7 @@ public final class ClothRenderer {
 
 		MultiBufferSource.BufferSource buffers = minecraft.renderBuffers().bufferSource();
 		// One texture at a time: the buffer source draws a batch as soon as another render type is asked for
-		RenderSystem.polygonOffset(-1.0F, -10.0F);
-		RenderSystem.enablePolygonOffset();
-		try {
+		OverlayLayer.CLOTH.draw(() -> {
 			visible.forEach((mesh, list) -> {
 				RenderType renderType = mesh.renderType();
 				if (renderType == null) {
@@ -154,10 +152,7 @@ public final class ClothRenderer {
 				}
 				buffers.endBatch(renderType);
 			});
-		} finally {
-			RenderSystem.polygonOffset(0.0F, 0.0F);
-			RenderSystem.disablePolygonOffset();
-		}
+		});
 	}
 
 	/** Where the blocks around fill the spots against each side, and where the fall along each side stops. */

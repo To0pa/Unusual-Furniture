@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": "unusual_furniture:screw",
+    "b": "minecraft:iron_trapdoor",
+    "c": "minecraft:chest"
+  },
+  "pattern": [
+    " a ",
+    "bcb",
+    " a "
+  ],
+  "result": {
+    "id": "unusual_furniture:toolbox"
+  }
+}

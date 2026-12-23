@@ -21,6 +21,17 @@ plugins {
 	id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
 
+// See https://stonecutter.kikugie.dev/wiki/v2/reference/fletching-table/
+dependencyResolutionManagement {
+	repositories {
+		maven("https://maven.kikugie.dev/snapshots/") { name = "KikuGie Snapshots" }
+	}
+
+	versionCatalogs {
+		create("ft") { from("dev.kikugie.fletching-table:fletching-table.catalog:0.2.0-beta.1") }
+	}
+}
+
 stonecutter {
 	create(rootProject) {
 		fun match(project: String, vararg loaders: String, version: String = project) {
@@ -30,8 +41,7 @@ stonecutter {
 		// See https://stonecutter.kikugie.dev/wiki/v2/guides/tools/minecraft-changes
 		match("1.21.1", "fabric", "neoforge")
 		match("1.20.1", "fabric", "forge")
-		// TODO: newer versions don't care about them atm
-		// match("26.1", "fabric", "neoforge", version = "26.1.2")
+		match("26.1.2", "fabric", "neoforge")
 
 		vcsVersion = "1.21.1-fabric"
 	}
@@ -53,10 +63,9 @@ gradle.lifecycle.beforeProject {
 		strictMaven("https://maven.terraformersmc.com/releases/", "TerraformersMC", "com.terraformersmc")
 		strictMaven("https://maven.gegy.dev", "Gegy", "dev.lambdaurora", "io.github.queerbric")
 		strictMaven("https://repo.sleeping.town", "Sleeping town", "dev.emi")
+		strictMaven("https://maven.kikugie.dev/snapshots", "KikuGie Snapshots", "dev.kikugie.fletching-table")
 		strictMaven("https://maven.ryanhcode.dev/releases", "RyanHCode", "dev.ryanhcode.sable-companion")
 	}
 }
 
 rootProject.name = "unusual_furniture"
-
-includeBuild("build_logic")

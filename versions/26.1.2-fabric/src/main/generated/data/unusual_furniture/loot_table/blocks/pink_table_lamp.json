@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "conditions": [
+            {
+              "condition": "minecraft:any_of",
+              "terms": [
+                {
+                  "block": "unusual_furniture:pink_table_lamp",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "shape": "single"
+                  }
+                },
+                {
+                  "block": "unusual_furniture:pink_table_lamp",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "shape": "bottom"
+                  }
+                }
+              ]
+            }
+          ],
+          "name": "unusual_furniture:pink_table_lamp"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:pink_carpet",
+    "minecraft:pink_carpet"
+  ],
+  "result": {
+    "id": "unusual_furniture:pink_cloth"
+  }
+}

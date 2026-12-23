@@ -59,7 +59,7 @@ public class PlushItem extends Item {
 		}
 
 		ItemStack stack = context.getItemInHand();
-		if (!level.isClientSide) {
+		if (!level.isClientSide()) {
 			float yaw = player != null ? player.getYRot() : context.getRotation();
 			PlushEntity plush = new PlushEntity(level, x, surface, z, stack, PlushEntity.rotationFromYaw(yaw));
 			if (!level.addFreshEntity(plush)) {
@@ -71,7 +71,7 @@ public class PlushItem extends Item {
 		if (player == null || !player.getAbilities().instabuild) {
 			stack.shrink(1);
 		}
-		return InteractionResult.sidedSuccess(level.isClientSide);
+		return InteractionResult.sidedSuccess(level.isClientSide());
 	}
 
 	@Override

@@ -1,17 +1,9 @@
 package net.to0pa.unusual_furniture.common.block;
 
-import java.util.List;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-//? if >=1.20.5 {
-import net.minecraft.world.item.Item;
-//?}
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -32,10 +24,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 //? if <1.20.5 {
 /*import net.minecraft.world.InteractionHand;
 import net.to0pa.unusual_furniture.common.backport.LegacyBlockUse;
-import org.jspecify.annotations.Nullable;
 *///?}
 
-public class CeilingLampBlock extends Block implements SimpleWaterloggedBlock, IToggleableLamp {
+public class CeilingLampBlock extends Block implements IDescribedBlock, SimpleWaterloggedBlock, IToggleableLamp {
 
 	public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 	private static final VoxelShape SHAPE = Shapes.or(
@@ -50,16 +41,6 @@ public class CeilingLampBlock extends Block implements SimpleWaterloggedBlock, I
 				.setValue(WATERLOGGED, false)
 				.setValue(LIT, false)
 				.setValue(REDSTONE_MODE, false));
-	}
-
-	@Override
-	//? if >=1.20.5 {
-	public void appendHoverText(ItemStack itemstack, Item.TooltipContext context, List<Component> list, TooltipFlag flag) {
-	//?} else {
-	/*public void appendHoverText(ItemStack itemstack, @Nullable BlockGetter context, List<Component> list, TooltipFlag flag) {
-	*///?}
-		super.appendHoverText(itemstack, context, list, flag);
-		list.add(Component.translatable(this.getDescriptionId() + ".description_0"));
 	}
 
 	@Override

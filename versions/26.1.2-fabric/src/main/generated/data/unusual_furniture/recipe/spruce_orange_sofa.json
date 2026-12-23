@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": "minecraft:orange_wool",
+    "b": "minecraft:spruce_planks"
+  },
+  "pattern": [
+    "a  ",
+    "aaa",
+    "b b"
+  ],
+  "result": {
+    "id": "unusual_furniture:spruce_orange_sofa"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:brown_carpet",
+    "minecraft:brown_carpet"
+  ],
+  "result": {
+    "id": "unusual_furniture:brown_cloth"
+  }
+}

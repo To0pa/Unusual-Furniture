@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:lime_carpet",
+    "minecraft:lime_carpet"
+  ],
+  "result": {
+    "id": "unusual_furniture:lime_cloth"
+  }
+}

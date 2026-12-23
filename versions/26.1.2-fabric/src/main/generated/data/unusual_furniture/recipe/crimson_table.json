@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": "minecraft:crimson_slab",
+    "b": "minecraft:stripped_crimson_stem"
+  },
+  "pattern": [
+    "aa",
+    "bb",
+    "bb"
+  ],
+  "result": {
+    "id": "unusual_furniture:crimson_table"
+  }
+}

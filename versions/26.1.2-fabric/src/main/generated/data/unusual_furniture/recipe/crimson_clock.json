@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": "minecraft:crimson_slab",
+    "b": "unusual_furniture:screw",
+    "c": "minecraft:clock"
+  },
+  "pattern": [
+    " a ",
+    "bcb",
+    " a "
+  ],
+  "result": {
+    "id": "unusual_furniture:crimson_clock"
+  }
+}

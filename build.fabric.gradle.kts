@@ -6,7 +6,8 @@ plugins {
 	id("dev.kikugie.loom-back-compat")
 	id("me.modmuss50.mod-publish-plugin")
 	`maven-publish`
-	id("unusual_furniture.package-info")
+	alias(ft.plugins.default)
+	alias(ft.plugins.fabric)
 }
 
 // DO NOT set group = ...!
@@ -54,6 +55,22 @@ fabricApi.configureDataGeneration {
 
 tasks.named("runDatagen") {
 	usesService(StonecutterTaskMutexService.create(gradle, name))
+}
+
+fletchingTable {
+	// Registers the classes annotated with `@Mixin` in the mixin configs
+	mixins.configure(sourceSets.main) {
+		mixin("${sc.properties["mod.id"]}.mixins.json")
+	}
+	mixins.configure("client") {
+		mixin("${sc.properties["mod.id"]}.client.mixins.json") { env("CLIENT") }
+	}
+
+	// Adds the classes annotated with `@Entrypoint` to fabric.mod.json
+	fabric.configure(sourceSets.main) {
+		entrypoint("fabric-datagen", "net.fabricmc.fabric.api.datagen.v1.DataGeneratorEntrypoint")
+		sourceSet("client")
+	}
 }
 
 dependencies {

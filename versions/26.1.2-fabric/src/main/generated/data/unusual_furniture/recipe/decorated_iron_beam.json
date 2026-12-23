@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": "minecraft:iron_ingot",
+    "b": "unusual_furniture:screw"
+  },
+  "pattern": [
+    " a ",
+    "bab",
+    " a "
+  ],
+  "result": {
+    "id": "unusual_furniture:decorated_iron_beam"
+  }
+}

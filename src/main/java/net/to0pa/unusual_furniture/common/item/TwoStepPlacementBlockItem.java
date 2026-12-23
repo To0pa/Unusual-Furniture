@@ -21,11 +21,16 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+//? if <1.21.2 {
 import net.minecraft.world.InteractionResultHolder;
+//?}
+//? if >=26.1 {
+/*import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EquipmentSlot;
+*///?}
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
@@ -39,7 +44,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
  * Two-click placement: the first click places a {@link ITwoStepPlaceableBlock#PLACING} block for free,
  * the second confirms it and uses the items. Switching item or walking away cancels it.
  */
-public abstract class TwoStepPlacementBlockItem extends BlockItem {
+public abstract class TwoStepPlacementBlockItem extends UFBlockItem {
 
 	public static final Component FINISH_HINT = Component.translatable("gui.unusual_furniture.placing.finish");
 	/** So the placing click itself never counts as the confirmation. */
@@ -55,7 +60,10 @@ public abstract class TwoStepPlacementBlockItem extends BlockItem {
 	}
 
 	private static Optional<CompoundTag> getPendingTag(ItemStack stack) {
-		//? if >=1.20.5 {
+		//? if >=26.1 {
+		/*CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+		return data == null ? Optional.empty() : data.copyTag().getCompound(PENDING_TAG);
+		*///?} else if >=1.20.5 {
 		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
 		if (data == null || !data.contains(PENDING_TAG)) {
 			return Optional.empty();
@@ -70,16 +78,28 @@ public abstract class TwoStepPlacementBlockItem extends BlockItem {
 		*///?}
 	}
 
+	private static long getLong(CompoundTag pending, String key) {
+		//? if >=26.1 {
+		/*return pending.getLongOr(key, 0L);
+		*///?} else {
+		return pending.getLong(key);
+		//?}
+	}
+
 	public static Optional<BlockPos> getPendingPos(ItemStack stack) {
 		if (!(stack.getItem() instanceof TwoStepPlacementBlockItem)) return Optional.empty();
-		return getPendingTag(stack).map(pending -> BlockPos.of(pending.getLong(POS_KEY)));
+		return getPendingTag(stack).map(pending -> BlockPos.of(getLong(pending, POS_KEY)));
 	}
 
 	public static Optional<ResourceLocation> getPendingDimension(ItemStack stack) {
 		if (!(stack.getItem() instanceof TwoStepPlacementBlockItem)) return Optional.empty();
+		//? if >=26.1 {
+		/*return getPendingTag(stack).flatMap(pending -> pending.getString(DIM_KEY)).map(ResourceLocation::tryParse);
+		*///?} else {
 		return getPendingTag(stack)
 				.filter(pending -> pending.contains(DIM_KEY, Tag.TAG_STRING))
 				.map(pending -> ResourceLocation.tryParse(pending.getString(DIM_KEY)));
+		//?}
 	}
 
 	public static boolean isPlacing(ItemStack stack) {
@@ -189,11 +209,19 @@ public abstract class TwoStepPlacementBlockItem extends BlockItem {
 	}
 
 	@Override
+	//? if >=1.21.2 {
+	/*public InteractionResult use(Level level, Player player, InteractionHand hand) {
+		ItemStack stack = player.getItemInHand(hand);
+		if (isPlacing(stack)) {
+			return confirm(level, player, stack);
+		}
+	*///?} else {
 	public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
 		ItemStack stack = player.getItemInHand(hand);
 		if (isPlacing(stack)) {
 			return new InteractionResultHolder<>(confirm(level, player, stack), stack);
 		}
+	//?}
 		return super.use(level, player, hand);
 	}
 
@@ -215,7 +243,7 @@ public abstract class TwoStepPlacementBlockItem extends BlockItem {
 		if (result.consumesAction() && player != null) {
 			// The item is only used once the placement is confirmed
 			stack.setCount(count);
-			if (!context.getLevel().isClientSide) {
+			if (!context.getLevel().isClientSide()) {
 				setPending(stack, context.getLevel(), context.getClickedPos(), context.getLevel().getGameTime());
 			}
 		}
@@ -223,9 +251,14 @@ public abstract class TwoStepPlacementBlockItem extends BlockItem {
 	}
 
 	@Override
+	//? if >=26.1 {
+	/*public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
+		super.inventoryTick(stack, level, entity, slot);
+	*///?} else {
 	public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
 		super.inventoryTick(stack, level, entity, slot, selected);
-		if (level.isClientSide) return;
+	//?}
+		if (level.isClientSide()) return;
 
 		Optional<BlockPos> pending = getPendingPos(stack);
 		if (pending.isEmpty()) return;
@@ -257,7 +290,7 @@ public abstract class TwoStepPlacementBlockItem extends BlockItem {
 	}
 
 	private InteractionResult confirm(Level level, @Nullable Player player, ItemStack stack) {
-		if (level.isClientSide) return InteractionResult.SUCCESS;
+		if (level.isClientSide()) return InteractionResult.SUCCESS;
 
 		Optional<CompoundTag> stored = getPendingTag(stack);
 		if (stored.isEmpty()) return InteractionResult.PASS;
@@ -266,9 +299,9 @@ public abstract class TwoStepPlacementBlockItem extends BlockItem {
 			return InteractionResult.PASS;
 		}
 		CompoundTag pending = stored.get();
-		if (level.getGameTime() - pending.getLong(TIME_KEY) < CONFIRM_DELAY) return InteractionResult.CONSUME;
+		if (level.getGameTime() - getLong(pending, TIME_KEY) < CONFIRM_DELAY) return InteractionResult.CONSUME;
 
-		BlockPos origin = BlockPos.of(pending.getLong(POS_KEY));
+		BlockPos origin = BlockPos.of(getLong(pending, POS_KEY));
 		if (!level.isLoaded(origin) || !isPlacingBlock(level.getBlockState(origin))) {
 			clearPending(stack);
 			return InteractionResult.PASS;

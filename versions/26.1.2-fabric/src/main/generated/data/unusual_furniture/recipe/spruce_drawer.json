@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": "minecraft:spruce_slab",
+    "b": "minecraft:stick"
+  },
+  "pattern": [
+    "aba",
+    "aaa",
+    "aba"
+  ],
+  "result": {
+    "id": "unusual_furniture:spruce_drawer"
+  }
+}

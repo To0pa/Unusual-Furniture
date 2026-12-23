@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": "minecraft:acacia_slab",
+    "b": "unusual_furniture:screw"
+  },
+  "pattern": [
+    "a",
+    "b",
+    "a"
+  ],
+  "result": {
+    "id": "unusual_furniture:carved_acacia_planks"
+  }
+}

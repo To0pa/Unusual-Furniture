@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": "minecraft:bone",
+    "b": "unusual_furniture:screw",
+    "c": "minecraft:chiseled_stone_bricks"
+  },
+  "pattern": [
+    "a",
+    "b",
+    "c"
+  ],
+  "result": {
+    "id": "unusual_furniture:grave_skeleton"
+  }
+}

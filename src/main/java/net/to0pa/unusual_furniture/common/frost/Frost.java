@@ -129,7 +129,7 @@ public final class Frost {
 	}
 
 	/** Whether this click could scrape frost: an empty main hand on a frosted block with build permission. */
-	public static boolean canScrape(Player player, Level level, InteractionHand hand, BlockPos pos) {
+	private static boolean canScrape(Player player, Level level, InteractionHand hand, BlockPos pos) {
 		return hand == InteractionHand.MAIN_HAND
 				&& player.getMainHandItem().isEmpty()
 				&& !player.isSpectator()
@@ -139,8 +139,8 @@ public final class Frost {
 	}
 
 	/**
-	 * Right-clicking a frosted block with an empty hand scrapes the frost off. Runs on both sides. On blocks with
-	 * their own right-click (doors, chairs...) that comes first, and sneaking scrapes instead.
+	 * Scrapes the frost off a block right-clicked with an empty hand. Runs on both sides. The caller checks that the
+	 * player is sneaking.
 	 */
 	public static boolean tryScrape(Player player, Level level, InteractionHand hand, BlockHitResult hitResult) {
 		BlockPos pos = hitResult.getBlockPos();

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": "minecraft:acacia_slab",
+    "b": "minecraft:stripped_acacia_log"
+  },
+  "pattern": [
+    "aa",
+    "bb",
+    "bb"
+  ],
+  "result": {
+    "id": "unusual_furniture:acacia_table"
+  }
+}

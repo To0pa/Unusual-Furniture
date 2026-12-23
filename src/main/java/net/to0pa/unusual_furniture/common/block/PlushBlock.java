@@ -99,7 +99,7 @@ public class PlushBlock extends HorizontalDirectionalBlock {
 			serverLevel.sendParticles(ParticleTypes.HEART, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 2, 0.2, 0.2, 0.2, 1.0F);
 			convertToEntity(state, serverLevel, pos);
 		}
-		return InteractionResult.sidedSuccess(level.isClientSide);
+		return InteractionResult.sidedSuccess(level.isClientSide());
 	}
 
 	/* --------------------------------------------------------------------- */
@@ -158,7 +158,11 @@ public class PlushBlock extends HorizontalDirectionalBlock {
 	@Override
 	public Item asItem() {
 		if (item == null || item == Items.AIR) {
+			//? if >=26.1 {
+			/*Item found = BuiltInRegistries.ITEM.getValue(BuiltInRegistries.BLOCK.getKey(this));
+			*///?} else {
 			Item found = BuiltInRegistries.ITEM.get(BuiltInRegistries.BLOCK.getKey(this));
+			//?}
 			if (found != Items.AIR) {
 				item = found;
 			}

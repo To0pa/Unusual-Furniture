@@ -130,7 +130,7 @@ public class SofaBlock extends HorizontalDirectionalBlock implements ISittableBl
 	@Override
 	//?}
 	public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-		if (level.isClientSide) {
+		if (level.isClientSide()) {
 			return InteractionResult.SUCCESS;
 		}
 		return this.sitOn(level, pos, player, state.getValue(FACING)) ? InteractionResult.CONSUME : InteractionResult.PASS;

@@ -5,7 +5,6 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import it.unimi.dsi.fastutil.longs.LongIterator;
@@ -14,7 +13,6 @@ import net.to0pa.unusual_furniture.UnusualFurniture;
 import net.to0pa.unusual_furniture.common.frost.Frost;
 import net.to0pa.unusual_furniture.common.network.FrostSyncPayload;
 
-import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -38,7 +36,7 @@ public final class FrostRenderer {
 
 	/** The side texture's frost band ends here; shorter sides start this many rows up from it. */
 	private static final int SIDE_BAND = 8;
-	private static final OverlayRenderer OVERLAY = new OverlayRenderer("frost",
+	private static final OverlayRenderer OVERLAY = new OverlayRenderer("frost", OverlayLayer.FROST,
 			UnusualFurniture.id("textures/block/frost_top.png"),
 			UnusualFurniture.id("textures/block/frost_side.png"),
 			SIDE_BAND);
@@ -70,8 +68,11 @@ public final class FrostRenderer {
 		OVERLAY.clearCache();
 	}
 
-	/** @param poseStack the level's pose stack, empty when the camera rotation is in the model view matrix */
-	public static void render(Camera camera, PoseStack poseStack) {
+	/**
+	 * @param cam       the camera position
+	 * @param poseStack the level's pose stack, empty when the camera rotation is in the model view matrix
+	 */
+	public static void render(Vec3 cam, PoseStack poseStack) {
 		Minecraft minecraft = Minecraft.getInstance();
 		ClientLevel level = minecraft.level;
 		if (level == null) {
@@ -82,7 +83,6 @@ public final class FrostRenderer {
 			return;
 		}
 
-		Vec3 cam = camera.getPosition();
 		double maxDistance = minecraft.options.getEffectiveRenderDistance() * 16.0;
 		double maxDistanceSqr = maxDistance * maxDistance;
 		Map<OverlayRenderer.Mesh, List<Visible>> visible = new IdentityHashMap<>();
@@ -108,10 +108,7 @@ public final class FrostRenderer {
 
 		MultiBufferSource.BufferSource buffers = minecraft.renderBuffers().bufferSource();
 		// One texture at a time: the buffer source draws a batch as soon as another render type is asked for
-		// Deeper polygon offset than cloths so frost wins cleanly when both cover the same face
-		RenderSystem.polygonOffset(-2.0F, -20.0F);
-		RenderSystem.enablePolygonOffset();
-		try {
+		OverlayLayer.FROST.draw(() -> {
 			visible.forEach((mesh, list) -> {
 				RenderType renderType = mesh.renderType();
 				if (renderType == null) {
@@ -127,10 +124,7 @@ public final class FrostRenderer {
 			VertexConsumer edges = buffers.getBuffer(FrostEdges.renderType());
 			visible.values().forEach(list -> list.forEach(entry -> FrostEdges.draw(edges, poseStack, level, entry.pos(), entry.state(), cam)));
 			buffers.endBatch(FrostEdges.renderType());
-		} finally {
-			RenderSystem.polygonOffset(0.0F, 0.0F);
-			RenderSystem.disablePolygonOffset();
-		}
+		});
 	}
 
 	private record Visible(BlockPos pos, BlockState state) {

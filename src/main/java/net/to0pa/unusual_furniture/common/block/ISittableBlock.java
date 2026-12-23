@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
 public interface ISittableBlock {
 
 	default boolean sitOn(Level world, BlockPos pos, Player player, Direction dir) {
-		if (!world.isClientSide && !SeatEntity.isSeatOccupied(world, pos)) {
+		if (!world.isClientSide() && !SeatEntity.isSeatOccupied(world, pos)) {
 			SeatEntity entity = SeatEntity.of(world, pos, dir);
 			SeatEntity.reserveSeat(world, pos, entity);
 			if (world.addFreshEntity(entity) && player.startRiding(entity)) {
@@ -35,7 +35,7 @@ public interface ISittableBlock {
 	}
 
 	static boolean sitOn(Level world, BlockPos pos, Player player) {
-		if (!world.isClientSide && !SeatEntity.isSeatOccupied(world, pos)) {
+		if (!world.isClientSide() && !SeatEntity.isSeatOccupied(world, pos)) {
 			SeatEntity entity = SeatEntity.of(world, pos, null);
 			SeatEntity.reserveSeat(world, pos, entity);
 			if (world.addFreshEntity(entity) && player.startRiding(entity)) {

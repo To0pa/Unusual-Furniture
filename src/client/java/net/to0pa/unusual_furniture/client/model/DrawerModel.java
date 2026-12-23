@@ -1,7 +1,5 @@
 package net.to0pa.unusual_furniture.client.model;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.to0pa.unusual_furniture.UnusualFurniture;
 
 import net.minecraft.client.model.Model;
@@ -13,16 +11,32 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.RenderType;
 
+//? if <26.1 {
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+
+import net.minecraft.client.renderer.RenderType;
+//?} else {
+/*import net.minecraft.client.renderer.rendertype.RenderTypes;
+*///?}
+
+//? if <26.1 {
 public class DrawerModel extends Model {
+//?} else {
+/*public class DrawerModel extends Model<DrawerModel.Openness> {
+*///?}
 	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(UnusualFurniture.id("drawer"), "main_layer");
 	private final ModelPart main;
 	private final ModelPart top;
 	private final ModelPart bottom;
 
 	public DrawerModel(ModelPart root) {
-		super(RenderType::entityCutout);
+		//? if <26.1 {
+		super(RenderType::entitySolid);
+		//?} else {
+		/*super(root, RenderTypes::entitySolid);
+		*///?}
 		this.main = root.getChild("main");
 		this.top = this.main.getChild("top");
 		this.bottom = this.main.getChild("bottom");
@@ -47,26 +61,27 @@ public class DrawerModel extends Model {
 		return LayerDefinition.create(meshdefinition, 64, 64);
 	}
 
-	@Override
-	//? if >=1.21 {
-	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int j, int k) {
-		main.render(poseStack, vertexConsumer, i, j, k);
+	//? if >=26.1 {
+	/*@Override
+	*///?}
+	public void setupAnim(Openness openness) {
+		top.z = -7.0F * openness.top();
+		bottom.z = -10.0F * openness.bottom();
 	}
-	//?} else {
-	/*public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int j, float red, float green, float blue, float alpha) {
-		main.render(poseStack, vertexConsumer, i, j, red, green, blue, alpha);
+
+	//? if >=1.21 && <26.1 {
+	@Override
+	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int light, int overlay, int color) {
+		main.render(poseStack, vertexConsumer, light, overlay, color);
+	}
+	//?} else if <1.21 {
+	/*@Override
+	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int light, int overlay, float red, float green, float blue, float alpha) {
+		main.render(poseStack, vertexConsumer, light, overlay, red, green, blue, alpha);
 	}
 	*///?}
 
-	public ModelPart getMain() {
-		return main;
-	}
-
-	public ModelPart getTop() {
-		return top;
-	}
-
-	public ModelPart getBottom() {
-		return bottom;
+	/** How far each drawer is pulled out, from 0 to 1. */
+	public record Openness(float top, float bottom) {
 	}
 }

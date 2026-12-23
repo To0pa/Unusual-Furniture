@@ -23,11 +23,12 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
-//? <26.1 {
+//? if <26.1 {
 import net.minecraft.client.renderer.RenderType;
 //?} else {
-//import net.minecraft.client.renderer.rendertype.RenderType;
-//?}
+/*import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.world.phys.Vec3;
+*///?}
 //? fabric {
 import net.to0pa.unusual_furniture.fabric.FabricClientAbstraction;
 //?}
@@ -53,11 +54,21 @@ public interface ClientAbstraction {
 
 	<T extends ParticleOptions> void registerClientParticleType(ParticleType<T> type, CommonSpriteParticleRegistration<T> factory);
 
+	//? if <26.1 {
+	/** Since 26.1 the layer comes from the transparency of the block's textures. */
 	void registerRenderType(RenderType renderType, Block... blocks);
+	//?} else {
+	/*// Runs the renderer with the camera position after the level's opaque features, with the camera rotation in the model view matrix
+	void registerLevelOverlayRenderer(Consumer<Vec3> renderer);
+	*///?}
 
 	<T extends Entity> void registerEntityRenderer(EntityType<? extends T> type, EntityRendererProvider<T> provider);
 
+	//? if <26.1 {
 	<T extends BlockEntity> void registerBlockEntityRenderer(Supplier<BlockEntityType<T>> type, BlockEntityRendererProvider<T> provider);
+	//?} else {
+	/*<T extends BlockEntity, S extends BlockEntityRenderState> void registerBlockEntityRenderer(Supplier<BlockEntityType<T>> type, BlockEntityRendererProvider<T, S> provider);
+	*///?}
 
 	void registerLayerDefinition(ModelLayerLocation modelLayer, CommonTexturedModelDataProvider provider);
 

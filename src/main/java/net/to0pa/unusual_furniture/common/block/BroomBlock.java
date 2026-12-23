@@ -11,14 +11,9 @@ import net.to0pa.unusual_furniture.common.util.VoxelShapeUtils;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
-//? if >=1.20.5 {
-import net.minecraft.world.item.Item;
-//?}
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -38,11 +33,8 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-//? if <1.20.5 {
-/*import org.jspecify.annotations.Nullable;
-*///?}
 
-public class BroomBlock extends HorizontalDirectionalBlock implements ITwoStepPlaceableBlock, SimpleWaterloggedBlock {
+public class BroomBlock extends HorizontalDirectionalBlock implements IDescribedBlock, ITwoStepPlaceableBlock, SimpleWaterloggedBlock {
 
 	public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
@@ -113,16 +105,6 @@ public class BroomBlock extends HorizontalDirectionalBlock implements ITwoStepPl
 	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
 		Direction dir = state.getValue(FACING);
 		return state.getValue(PLACEMENT) == BroomProperty.LAYING ? LAYING_SHAPE_MAP.get(dir) : STANDING_SHAPE_MAP.get(dir);
-	}
-
-	@Override
-	//? if >=1.20.5 {
-	public void appendHoverText(ItemStack itemstack, Item.TooltipContext context, List<Component> list, TooltipFlag flag) {
-	//?} else {
-	/*public void appendHoverText(ItemStack itemstack, @Nullable BlockGetter context, List<Component> list, TooltipFlag flag) {
-	*///?}
-		super.appendHoverText(itemstack, context, list, flag);
-		list.add(Component.translatable(this.getDescriptionId() + ".description_0"));
 	}
 
 	@Override

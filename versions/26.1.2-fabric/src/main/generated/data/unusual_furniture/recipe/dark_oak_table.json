@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": "minecraft:dark_oak_slab",
+    "b": "minecraft:stripped_dark_oak_log"
+  },
+  "pattern": [
+    "aa",
+    "bb",
+    "bb"
+  ],
+  "result": {
+    "id": "unusual_furniture:dark_oak_table"
+  }
+}

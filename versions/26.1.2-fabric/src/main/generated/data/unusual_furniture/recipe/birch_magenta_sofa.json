@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": "minecraft:magenta_wool",
+    "b": "minecraft:birch_planks"
+  },
+  "pattern": [
+    "a  ",
+    "aaa",
+    "b b"
+  ],
+  "result": {
+    "id": "unusual_furniture:birch_magenta_sofa"
+  }
+}

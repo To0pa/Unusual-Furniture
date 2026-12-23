@@ -58,7 +58,7 @@ public final class PlacingHintOverlay {
 		List<Component> hints = item.getPlacingHints(mc.player, placing.get());
 		int y = graphics.guiHeight() / 2 + 12;
 		for (Component hint : hints) {
-			graphics.drawCenteredString(mc.font, hint, graphics.guiWidth() / 2, y, 0xFFFFFF);
+			graphics.drawCenteredString(mc.font, hint, graphics.guiWidth() / 2, y, 0xFFFFFFFF);
 			y += mc.font.lineHeight + 2;
 		}
 	}

@@ -1,0 +1,7 @@
+{
+  "parent": "unusual_furniture:custom/sofa",
+  "textures": {
+    "0": "unusual_furniture:block/crimson_light_gray_sofa",
+    "particle": "minecraft:block/crimson_planks"
+  }
+}

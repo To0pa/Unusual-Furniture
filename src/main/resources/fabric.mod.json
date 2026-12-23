@@ -25,17 +25,6 @@
   "icon": "assets/unusual_furniture/logo.png",
   "license": "${license}",
   "environment": "*",
-  "entrypoints": {
-    "main": [
-      "net.to0pa.unusual_furniture.fabric.FabricEntrypoint"
-    ],
-    "client": [
-      "net.to0pa.unusual_furniture.fabric.FabricClientEntrypoint"
-    ],
-    "fabric-datagen": [
-      "net.to0pa.unusual_furniture.fabric.datagen.UnusualFurnitureDatagen"
-    ]
-  },
   "mixins": [
     "unusual_furniture.mixins.json",
     {

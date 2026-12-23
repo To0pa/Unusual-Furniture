@@ -110,7 +110,7 @@ public final class Cloth {
 	}
 
 	/** Whether this click could take a cloth off: an empty main hand on a covered block with build permission. */
-	public static boolean canTakeOff(Player player, Level level, InteractionHand hand, BlockPos pos) {
+	private static boolean canTakeOff(Player player, Level level, InteractionHand hand, BlockPos pos) {
 		return hand == InteractionHand.MAIN_HAND
 				&& player.getMainHandItem().isEmpty()
 				&& !player.isSpectator()
@@ -119,7 +119,10 @@ public final class Cloth {
 				&& isCovered(level, pos);
 	}
 
-	/** Right-clicking a covered block with an empty hand takes the cloth back. Runs on both sides. */
+	/**
+	 * Takes the cloth back from a block right-clicked with an empty hand. Runs on both sides. The caller checks that
+	 * the player is sneaking.
+	 */
 	public static boolean tryTakeOff(Player player, Level level, InteractionHand hand, BlockHitResult hitResult) {
 		BlockPos pos = hitResult.getBlockPos();
 		if (!canTakeOff(player, level, hand, pos)) {

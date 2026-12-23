@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": "minecraft:stick",
+    "b": "minecraft:cyan_wool"
+  },
+  "pattern": [
+    "a",
+    "b"
+  ],
+  "result": {
+    "id": "unusual_furniture:cyan_curtain"
+  }
+}

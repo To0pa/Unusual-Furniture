@@ -36,7 +36,11 @@ public final class FrostCommand {
 
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(Commands.literal("unusual_furniture")
+				//? if >=26.1 {
+				/*.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+				*///?} else {
 				.requires(source -> source.hasPermission(2))
+				//?}
 				.then(Commands.literal("frost")
 						.then(Commands.literal("add")
 								.then(Commands.argument("from", BlockPosArgument.blockPos())

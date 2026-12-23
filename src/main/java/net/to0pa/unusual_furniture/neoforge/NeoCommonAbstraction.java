@@ -56,7 +56,11 @@ public record NeoCommonAbstraction(List<Consumer<IEventBus>> lateActions) implem
 
 	@Override
 	public boolean isDevelopment() {
+		//? if <26.1 {
 		return !FMLEnvironment.production;
+		//?} else {
+		/^return !FMLEnvironment.isProduction();
+		^///?}
 	}
 
 	@Override

@@ -15,7 +15,11 @@ import net.minecraft.world.level.block.state.BlockState;
 class ServerLevelMixin {
 
 	/** Frost and cloths go with their block: breaking or replacing removes them, a state change like opening a door doesn't. */
+	//? if <26.1 {
 	@Inject(method = "onBlockStateChange", at = @At("HEAD"))
+	//?} else {
+	/*@Inject(method = "updatePOIOnBlockStateChange", at = @At("HEAD"))
+	*///?}
 	private void unusual_furniture$onBlockReplaced(BlockPos pos, BlockState oldState, BlockState newState, CallbackInfo ci) {
 		if (!oldState.is(newState.getBlock())) {
 			ServerLevel level = (ServerLevel) (Object) this;

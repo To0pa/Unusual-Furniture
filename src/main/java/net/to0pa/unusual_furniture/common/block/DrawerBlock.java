@@ -30,7 +30,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 //? if <1.20.5 {
 /*import net.minecraft.world.InteractionHand;
@@ -39,7 +39,7 @@ import net.to0pa.unusual_furniture.common.backport.LegacyBlockUse;
 
 public class DrawerBlock extends BaseEntityBlock {
 
-	public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+	public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 	//? if >=1.20.3 {
 	private static final MapCodec<DrawerBlock> CODEC = simpleCodec(DrawerBlock::new);
 	//?}
@@ -82,10 +82,13 @@ public class DrawerBlock extends BaseEntityBlock {
 		return blockState.rotate(mirror.getRotation(blockState.getValue(FACING)));
 	}
 
+	// Since 26.1 blocks drawn by a renderer use a normal model with only a particle texture
+	//? if <26.1 {
 	@Override
 	public RenderShape getRenderShape(BlockState state) {
 		return RenderShape.ENTITYBLOCK_ANIMATED;
 	}
+	//?}
 
 	//? if <1.20.5 {
 	/*@Override
@@ -98,7 +101,7 @@ public class DrawerBlock extends BaseEntityBlock {
 	@Override
 	//?}
 	public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-		if (level.isClientSide) {
+		if (level.isClientSide()) {
 			return InteractionResult.SUCCESS;
 		}
 
@@ -109,6 +112,13 @@ public class DrawerBlock extends BaseEntityBlock {
 		return InteractionResult.CONSUME;
 	}
 
+	//? if >=26.1 {
+	/*// The block entity drops its own contents
+	@Override
+	protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+		Containers.updateNeighboursAfterDestroy(state, level, pos);
+	}
+	*///?} else {
 	@Override
 	public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
 		if (!state.is(newState.getBlock())) {
@@ -120,6 +130,7 @@ public class DrawerBlock extends BaseEntityBlock {
 			super.onRemove(state, level, pos, newState, isMoving);
 		}
 	}
+	//?}
 
 	@Override
 	public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
@@ -130,7 +141,7 @@ public class DrawerBlock extends BaseEntityBlock {
 
 	@Override
 	public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-		return level.isClientSide ? createTickerHelper(type, UFBlockEntityTypes.DRAWER_BLOCK_ENTITY, DrawerBlockEntity::drawerAnimateTick) : null;
+		return level.isClientSide() ? createTickerHelper(type, UFBlockEntityTypes.DRAWER_BLOCK_ENTITY, DrawerBlockEntity::drawerAnimateTick) : null;
 	}
 
 	@Override
@@ -139,7 +150,11 @@ public class DrawerBlock extends BaseEntityBlock {
 	}
 
 	@Override
+	//? if >=26.1 {
+	/*public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
+	*///?} else {
 	public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+	//?}
 		return AbstractContainerMenu.getRedstoneSignalFromBlockEntity(level.getBlockEntity(pos));
 	}
 

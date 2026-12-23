@@ -5,13 +5,12 @@ import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class OpenRiserStairBlockItem extends BlockItem {
+public class OpenRiserStairBlockItem extends UFBlockItem {
 
 	public OpenRiserStairBlockItem(Block block, Properties properties) {
 		super(block, properties);

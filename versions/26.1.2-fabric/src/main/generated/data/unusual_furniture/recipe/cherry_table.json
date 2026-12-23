@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": "minecraft:cherry_slab",
+    "b": "minecraft:stripped_cherry_log"
+  },
+  "pattern": [
+    "aa",
+    "bb",
+    "bb"
+  ],
+  "result": {
+    "id": "unusual_furniture:cherry_table"
+  }
+}

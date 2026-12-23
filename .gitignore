@@ -48,5 +48,3 @@ replay_*.log
 # dotenv
 .env
 
-# generated package-info.java files
-/src/generated/**

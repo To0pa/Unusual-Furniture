@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": "minecraft:light_blue_dye",
+    "b": "minecraft:quartz",
+    "c": "minecraft:yellow_dye"
+  },
+  "pattern": [
+    " a ",
+    "bcb",
+    " b "
+  ],
+  "result": {
+    "id": "unusual_furniture:bauhaus_pot"
+  }
+}

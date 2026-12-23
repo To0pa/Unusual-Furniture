@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": "minecraft:black_wool",
+    "b": "minecraft:jungle_planks"
+  },
+  "pattern": [
+    "a  ",
+    "aaa",
+    "b b"
+  ],
+  "result": {
+    "id": "unusual_furniture:jungle_black_sofa"
+  }
+}

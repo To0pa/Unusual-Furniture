@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": "unusual_furniture:screw",
+    "b": "minecraft:bamboo_slab",
+    "c": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    "aba",
+    "c c"
+  ],
+  "result": {
+    "count": 4,
+    "id": "unusual_furniture:bamboo_barrier"
+  }
+}

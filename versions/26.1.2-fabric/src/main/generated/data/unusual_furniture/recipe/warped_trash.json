@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": "minecraft:iron_nugget",
+    "b": "unusual_furniture:screw",
+    "c": "minecraft:warped_slab"
+  },
+  "pattern": [
+    "aba",
+    "aca",
+    "aca"
+  ],
+  "result": {
+    "id": "unusual_furniture:warped_trash"
+  }
+}

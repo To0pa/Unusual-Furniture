@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": "unusual_furniture:screw",
+    "b": "minecraft:cobbled_deepslate_slab",
+    "c": "minecraft:dark_oak_slab"
+  },
+  "pattern": [
+    "aba",
+    "cbc",
+    "c c"
+  ],
+  "result": {
+    "id": "unusual_furniture:dark_oak_blackboard_menu"
+  }
+}

@@ -25,7 +25,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 final class FrostEdges {
 
-	private static final RenderType RENDER_TYPE = RenderType.entityCutoutNoCull(UnusualFurniture.id("textures/block/frost_edge.png"));
+	private static final RenderType RENDER_TYPE = OverlayLayer.FROST.renderType(UnusualFurniture.id("textures/block/frost_edge.png"));
 	private static final int PIECES = 4;
 	/** How deep the pieces reach into the next block. */
 	private static final double REACH = 3.0 / 16.0;

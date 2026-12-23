@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": "minecraft:stripped_dark_oak_wood",
+    "b": "minecraft:stick"
+  },
+  "pattern": [
+    "aaa",
+    " b "
+  ],
+  "result": {
+    "id": "unusual_furniture:dark_oak_railing"
+  }
+}

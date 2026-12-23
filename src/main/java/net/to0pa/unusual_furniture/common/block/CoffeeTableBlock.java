@@ -18,6 +18,9 @@ import net.to0pa.unusual_furniture.common.block.properties.CoffeeTableProperty;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+//? if >=26.1 {
+/*import net.minecraft.server.level.ServerLevel;
+*///?}
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -141,22 +144,34 @@ public class CoffeeTableBlock extends TableBlock {
 	@Override
 	public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
 		super.onPlace(state, level, pos, oldState, movedByPiston);
-		if (!level.isClientSide && !oldState.is(this)) {
+		if (!level.isClientSide() && !oldState.is(this)) {
 			refreshGroup(level, pos, new HashSet<>());
 		}
 	}
 
+	//? if >=26.1 {
+	/*@Override
+	protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+		super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+		refreshNeighborGroups(level, pos);
+	}
+	*///?} else {
 	@Override
 	public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
 		super.onRemove(state, level, pos, newState, movedByPiston);
-		if (!level.isClientSide && !newState.is(this)) {
-			// Removing one can split the group in up to four; skip neighbors already processed
-			Set<BlockPos> visited = new HashSet<>();
-			for (Direction dir : Direction.Plane.HORIZONTAL) {
-				BlockPos neighbor = pos.relative(dir);
-				if (!visited.contains(neighbor) && level.isLoaded(neighbor) && level.getBlockState(neighbor).is(this)) {
-					refreshGroup(level, neighbor, visited);
-				}
+		if (!level.isClientSide() && !newState.is(this)) {
+			refreshNeighborGroups(level, pos);
+		}
+	}
+	//?}
+
+	/** Removing one can split the group in up to four; skips neighbors already processed. */
+	private void refreshNeighborGroups(Level level, BlockPos pos) {
+		Set<BlockPos> visited = new HashSet<>();
+		for (Direction dir : Direction.Plane.HORIZONTAL) {
+			BlockPos neighbor = pos.relative(dir);
+			if (!visited.contains(neighbor) && level.isLoaded(neighbor) && level.getBlockState(neighbor).is(this)) {
+				refreshGroup(level, neighbor, visited);
 			}
 		}
 	}

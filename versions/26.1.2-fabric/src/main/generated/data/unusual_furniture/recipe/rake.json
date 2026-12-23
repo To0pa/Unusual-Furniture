@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": "minecraft:stick",
+    "b": "unusual_furniture:screw",
+    "c": "minecraft:iron_nugget"
+  },
+  "pattern": [
+    " a ",
+    " b ",
+    "ccc"
+  ],
+  "result": {
+    "id": "unusual_furniture:rake"
+  }
+}

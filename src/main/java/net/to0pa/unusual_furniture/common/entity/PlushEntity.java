@@ -9,8 +9,13 @@ import org.jspecify.annotations.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
+//? if >=26.1 {
+/*import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+*///?} else {
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
+//?}
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -154,6 +159,21 @@ public class PlushEntity extends Entity {
 		return getRotation() * 360.0F / ROTATIONS;
 	}
 
+	//? if >=26.1 {
+	/*@Override
+	protected void readAdditionalSaveData(ValueInput input) {
+		input.read(TAG_ITEM, ItemStack.CODEC).ifPresent(this::setItem);
+		input.getInt(TAG_ROTATION).or(() -> input.getInt(LEGACY_TAG_ROTATION)).ifPresent(this::setRotation);
+	}
+
+	@Override
+	protected void addAdditionalSaveData(ValueOutput output) {
+		if (!getItem().isEmpty()) {
+			output.store(TAG_ITEM, ItemStack.CODEC, getItem());
+		}
+		output.putInt(TAG_ROTATION, getRotation());
+	}
+	*///?} else {
 	@Override
 	protected void readAdditionalSaveData(CompoundTag tag) {
 		if (tag.contains(TAG_ITEM, Tag.TAG_COMPOUND)) {
@@ -181,6 +201,7 @@ public class PlushEntity extends Entity {
 		}
 		tag.putInt(TAG_ROTATION, getRotation());
 	}
+	//?}
 
 	/* --------------------------------------------------------------------- */
 	/* Behaviour                                                             */
@@ -189,7 +210,7 @@ public class PlushEntity extends Entity {
 	@Override
 	public void tick() {
 		super.tick();
-		if (level().isClientSide) {
+		if (level().isClientSide()) {
 			return;
 		}
 		if (getItem().isEmpty()) {
@@ -220,11 +241,11 @@ public class PlushEntity extends Entity {
 				return InteractionResult.PASS;
 			}
 			// Sneak + right-click turns it a step
-			if (!level().isClientSide) {
+			if (!level().isClientSide()) {
 				setRotation(getRotation() + 1);
 				playSound(SoundEvents.WOOL_HIT, 0.5F, 1.2F);
 			}
-			return InteractionResult.sidedSuccess(level().isClientSide);
+			return InteractionResult.sidedSuccess(level().isClientSide());
 		}
 
 		// Same as the plush blocks: squeak and hearts
@@ -232,7 +253,7 @@ public class PlushEntity extends Entity {
 			serverLevel.playSound(null, getX(), getY(), getZ(), UFSoundEvents.SQUEAK, SoundSource.NEUTRAL, 0.2F, 1.0F);
 			serverLevel.sendParticles(ParticleTypes.HEART, getX(), getY() + 1.0, getZ(), 2, 0.2, 0.2, 0.2, 1.0F);
 		}
-		return InteractionResult.sidedSuccess(level().isClientSide);
+		return InteractionResult.sidedSuccess(level().isClientSide());
 	}
 
 	@Override
@@ -241,21 +262,38 @@ public class PlushEntity extends Entity {
 			return player.isSpectator()
 					|| !player.mayBuild()
 					|| !level().mayInteract(player, blockPosition())
+					//? if >=26.1 {
+					/*|| hurtOrSimulate(damageSources().playerAttack(player), 0.0F);
+					*///?} else {
 					|| hurt(damageSources().playerAttack(player), 0.0F);
+					//?}
 		}
 		return false;
 	}
 
+	//? if >=26.1 {
+	/*@Override
+	public boolean hurtServer(ServerLevel serverLevel, DamageSource source, float amount) {
+		return !isInvulnerableToBase(source) && onHurt(source);
+	}
+
+	@Override
+	public boolean hurtClient(DamageSource source) {
+		return !isInvulnerableToBase(source) && onHurt(source);
+	}
+	*///?} else {
 	@Override
 	public boolean hurt(DamageSource source, float amount) {
-		if (isInvulnerableTo(source)) {
-			return false;
-		}
+		return !isInvulnerableTo(source) && onHurt(source);
+	}
+	//?}
+
+	private boolean onHurt(DamageSource source) {
 		if (source.getEntity() instanceof Player player
 				&& (player.isSpectator() || !player.mayBuild() || !level().mayInteract(player, blockPosition()))) {
 			return false;
 		}
-		if (!level().isClientSide && !isRemoved()) {
+		if (!level().isClientSide() && !isRemoved()) {
 			markHurt();
 			breakPlush(source.getEntity());
 		}
@@ -271,7 +309,7 @@ public class PlushEntity extends Entity {
 		playSound(SoundEvents.WOOL_BREAK, 1.0F, 1.0F);
 		discard();
 		boolean creative = breaker instanceof Player player && player.getAbilities().instabuild;
-		if (!creative && level().getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
+		if (!creative && level() instanceof ServerLevel serverLevel && serverLevel.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
 			spawnAtLocation(drop);
 		}
 		gameEvent(GameEvent.ENTITY_DIE, breaker);

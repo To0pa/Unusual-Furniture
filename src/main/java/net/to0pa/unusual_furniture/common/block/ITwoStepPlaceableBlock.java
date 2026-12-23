@@ -36,7 +36,7 @@ public interface ITwoStepPlaceableBlock {
 
 	default void schedulePlacingCheck(BlockState state, Level level, BlockPos pos) {
 		Block block = (Block) this;
-		if (isPlacing(state) && !level.isClientSide && !level.getBlockTicks().hasScheduledTick(pos, block)) {
+		if (isPlacing(state) && !level.isClientSide() && !level.getBlockTicks().hasScheduledTick(pos, block)) {
 			level.scheduleTick(pos, block, PLACING_CHECK_DELAY);
 		}
 	}

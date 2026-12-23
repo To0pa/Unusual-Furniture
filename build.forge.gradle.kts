@@ -5,7 +5,7 @@ plugins {
 	id("net.neoforged.moddev.legacyforge")
 	id("me.modmuss50.mod-publish-plugin")
 	`maven-publish`
-	id("unusual_furniture.package-info")
+	alias(ft.plugins.default)
 }
 
 // DO NOT set group = ...!
@@ -24,7 +24,6 @@ sourceSets {
 	main {
 		java.srcDir("src/client/java")
 		resources.srcDir("src/client/resources")
-		java.srcDir(rootProject.tasks.named("generateClientPackageInfos"))
 		// Data generation runs on Fabric, the other loader of the same version reads its output
 		resources.srcDir(rootProject.file("versions/${sc.current.version}-fabric/src/main/generated"))
 		resources.exclude(".cache/**")
@@ -65,10 +64,19 @@ mixin {
 	config(clientMixinConfig)
 }
 
+fletchingTable {
+	// Registers the classes annotated with `@Mixin` in the mixin configs
+	mixins.configure(sourceSets.main) {
+		mixin(mixinConfig)
+		mixin(clientMixinConfig, "client") { env("CLIENT") }
+	}
+}
+
 dependencies {
 	annotationProcessor("org.spongepowered:mixin:${sc.properties["deps.mixin"]}:processor")
 	compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:${sc.properties["deps.mixinextras"]}")!!)
-	implementation(jarJar("io.github.llamalad7:mixinextras-forge:${sc.properties["deps.mixinextras"]}")!!)
+	implementation("io.github.llamalad7:mixinextras-forge:${sc.properties["deps.mixinextras"]}")
+    jarJar("io.github.llamalad7:mixinextras-forge:${sc.properties["deps.mixinextras"]}:slim")
 	compileOnly("org.jspecify:jspecify:${sc.properties["deps.jspecify"]}")
 }
 

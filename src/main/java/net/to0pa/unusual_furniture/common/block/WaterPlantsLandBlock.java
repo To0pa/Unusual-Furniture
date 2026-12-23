@@ -1,17 +1,13 @@
 package net.to0pa.unusual_furniture.common.block;
 
-import java.util.List;
-
 import net.to0pa.unusual_furniture.common.block.properties.WaterPlantProperty;
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -33,11 +29,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 //? if >=1.20.3 {
 import com.mojang.serialization.MapCodec;
 //?}
-//? if >=1.20.5 {
-import net.minecraft.world.item.Item;
-//?}
 
-public class WaterPlantsLandBlock extends BushBlock implements SimpleWaterloggedBlock {
+public class WaterPlantsLandBlock extends BushBlock implements IDescribedBlock, SimpleWaterloggedBlock {
 
 	public static final EnumProperty<WaterPlantProperty> PLANT_TYPE = EnumProperty.create("plant_type", WaterPlantProperty.class);
 	public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
@@ -102,8 +95,8 @@ public class WaterPlantsLandBlock extends BushBlock implements SimpleWaterlogged
 	@Override
 	public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
 		super.setPlacedBy(level, pos, state, placer, stack);
-		if (!level.isClientSide && state.getValue(PLANT_TYPE) == WaterPlantProperty.SINGLE) {
-			if (level.random.nextFloat() < 0.5f) {
+		if (!level.isClientSide() && state.getValue(PLANT_TYPE) == WaterPlantProperty.SINGLE) {
+			if (level.getRandom().nextFloat() < 0.5f) {
 				BlockPos abovePos = pos.above();
 				FluidState aboveFluid = level.getFluidState(abovePos);
 				if (aboveFluid.getType() != Fluids.LAVA && level.getBlockState(abovePos).canBeReplaced() && pos.getY() < level.getMaxBuildHeight() - 1) {
@@ -120,7 +113,7 @@ public class WaterPlantsLandBlock extends BushBlock implements SimpleWaterlogged
 	//?} else {
 	/*public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
 	*///?}
-		if (!level.isClientSide) {
+		if (!level.isClientSide()) {
 			WaterPlantProperty type = state.getValue(PLANT_TYPE);
 			if (type == WaterPlantProperty.BOTTOM) {
 				BlockPos abovePos = pos.above();
@@ -161,15 +154,5 @@ public class WaterPlantsLandBlock extends BushBlock implements SimpleWaterlogged
 		BlockState state = super.getStateForPlacement(context);
 		if (state == null) return null;
 		return state.setValue(WATERLOGGED, level.getFluidState(pos).getType() == Fluids.WATER);
-	}
-
-	@Override
-	//? if >=1.20.5 {
-	public void appendHoverText(ItemStack itemstack, Item.TooltipContext context, List<Component> list, TooltipFlag flag) {
-	//?} else {
-	/*public void appendHoverText(ItemStack itemstack, @Nullable BlockGetter context, List<Component> list, TooltipFlag flag) {
-	*///?}
-		super.appendHoverText(itemstack, context, list, flag);
-		list.add(Component.translatable(this.getDescriptionId() + ".description_0"));
 	}
 }

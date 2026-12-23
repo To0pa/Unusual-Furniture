@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:green_carpet",
+    "minecraft:green_carpet"
+  ],
+  "result": {
+    "id": "unusual_furniture:green_cloth"
+  }
+}

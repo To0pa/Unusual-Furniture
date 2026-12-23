@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": "minecraft:bamboo_slab",
+    "b": "minecraft:stick"
+  },
+  "pattern": [
+    "aa",
+    "bb"
+  ],
+  "result": {
+    "id": "unusual_furniture:bamboo_stool"
+  }
+}

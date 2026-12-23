@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": "minecraft:crimson_planks",
+    "b": "minecraft:torch"
+  },
+  "pattern": [
+    " a ",
+    "aba"
+  ],
+  "result": {
+    "id": "unusual_furniture:crimson_ceiling_lamp"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "unusual_furniture:custom/connected_table/top_2",
+  "textures": {
+    "0": "unusual_furniture:block/jungle_table_connected",
+    "particle": "unusual_furniture:block/carved_jungle"
+  }
+}

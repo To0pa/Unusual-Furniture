@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": "minecraft:iron_ingot",
+    "b": "minecraft:redstone_lamp",
+    "c": "unusual_furniture:screw"
+  },
+  "pattern": [
+    "a",
+    "b",
+    "c"
+  ],
+  "result": {
+    "count": 2,
+    "id": "unusual_furniture:street_lantern"
+  }
+}

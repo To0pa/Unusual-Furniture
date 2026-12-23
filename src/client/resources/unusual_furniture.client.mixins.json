@@ -5,10 +5,5 @@
   "compatibilityLevel": "${java}",
   "injectors": {
     "defaultRequire": 1
-  },
-  "client": [
-    "CreativeModeInventoryScreenMixin",
-    "LevelRendererMixin",
-    "MouseHandlerMixin"
-  ]
+  }
 }

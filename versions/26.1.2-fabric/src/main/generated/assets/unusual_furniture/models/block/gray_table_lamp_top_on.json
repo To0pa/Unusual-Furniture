@@ -1,0 +1,8 @@
+{
+  "parent": "unusual_furniture:custom/lamp_top_on",
+  "textures": {
+    "1": "unusual_furniture:block/light",
+    "2": "unusual_furniture:block/gray_table_lamp",
+    "particle": "minecraft:block/gray_wool"
+  }
+}

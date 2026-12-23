@@ -75,8 +75,8 @@ public class WallMushroomPatchBlock extends AbstractWallBagBlock {
 	@Override
 	public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
 		super.onPlace(state, level, pos, oldState, movedByPiston);
-		if (!level.isClientSide && !oldState.is(this)) {
-			level.setBlock(pos, state.setValue(PLANT_TYPE, level.random.nextInt(PLANT_TYPE.getPossibleValues().stream().max(Integer::compareTo).orElse(0) + 1)), Block.UPDATE_ALL);
+		if (!level.isClientSide() && !oldState.is(this)) {
+			level.setBlock(pos, state.setValue(PLANT_TYPE, level.getRandom().nextInt(PLANT_TYPE.getPossibleValues().stream().max(Integer::compareTo).orElse(0) + 1)), Block.UPDATE_ALL);
 		}
 	}
 

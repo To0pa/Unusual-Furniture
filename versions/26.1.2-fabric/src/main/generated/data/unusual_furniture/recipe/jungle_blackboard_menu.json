@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": "unusual_furniture:screw",
+    "b": "minecraft:cobbled_deepslate_slab",
+    "c": "minecraft:jungle_slab"
+  },
+  "pattern": [
+    "aba",
+    "cbc",
+    "c c"
+  ],
+  "result": {
+    "id": "unusual_furniture:jungle_blackboard_menu"
+  }
+}

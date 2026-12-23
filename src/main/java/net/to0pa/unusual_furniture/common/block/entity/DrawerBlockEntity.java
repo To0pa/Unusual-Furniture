@@ -12,6 +12,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.ContainerHelper;
+//? if >=26.1 {
+/*import net.minecraft.world.entity.ContainerUser;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+*///?}
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -51,7 +56,11 @@ public class DrawerBlockEntity extends BaseContainerBlockEntity {
 		}
 
 		@Override
+		//? if >=26.1 {
+		/*public boolean isOwnContainer(Player player) {
+		*///?} else {
 		protected boolean isOwnContainer(Player player) {
+		//?}
 			if (!(player.containerMenu instanceof ChestMenu menu)) {
 				return false;
 			}
@@ -88,7 +97,21 @@ public class DrawerBlockEntity extends BaseContainerBlockEntity {
 		this.items = items;
 	}
 
-	//? if >=1.20.5 {
+	//? if >=26.1 {
+	/*@Override
+	public void loadAdditional(ValueInput input) {
+		super.loadAdditional(input);
+
+		this.items = NonNullList.withSize(getContainerSize(), ItemStack.EMPTY);
+		ContainerHelper.loadAllItems(input, items);
+	}
+
+	@Override
+	public void saveAdditional(ValueOutput output) {
+		super.saveAdditional(output);
+		ContainerHelper.saveAllItems(output, items);
+	}
+	*///?} else if >=1.20.5 {
 	@Override
 	public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
 		super.loadAdditional(tag, registries);
@@ -163,6 +186,21 @@ public class DrawerBlockEntity extends BaseContainerBlockEntity {
 	}
 	*///?}
 
+	//? if >=26.1 {
+	/*@Override
+	public void startOpen(ContainerUser user) {
+		if (!remove && !user.getLivingEntity().isSpectator() && level != null) {
+			openersCounter.incrementOpeners(user.getLivingEntity(), level, worldPosition, getBlockState(), user.getContainerInteractionRange());
+		}
+	}
+
+	@Override
+	public void stopOpen(ContainerUser user) {
+		if (!remove && !user.getLivingEntity().isSpectator() && level != null) {
+			openersCounter.decrementOpeners(user.getLivingEntity(), level, worldPosition, getBlockState());
+		}
+	}
+	*///?} else {
 	@Override
 	public void startOpen(Player player) {
 		if (!remove && !player.isSpectator() && level != null) {
@@ -176,6 +214,7 @@ public class DrawerBlockEntity extends BaseContainerBlockEntity {
 			openersCounter.decrementOpeners(player, level, worldPosition, getBlockState());
 		}
 	}
+	//?}
 
 	@Override
 	public boolean triggerEvent(int id, int data) {

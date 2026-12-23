@@ -117,7 +117,7 @@ public class TrashBlock extends HorizontalDirectionalBlock implements SimpleWate
 	//?} else {
 	/*public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
 	*///?}
-		if (!level.isClientSide) {
+		if (!level.isClientSide()) {
 			BlockPos other = state.getValue(SHAPE) == 0 ? pos.above() : pos.below();
 			BlockState otherState = level.getBlockState(other);
 

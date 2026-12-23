@@ -9,6 +9,11 @@ import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
+//? if >=26.1 {
+/^import net.neoforged.neoforge.event.level.LevelEvent;
+
+import net.minecraft.server.level.ServerLevel;
+^///?}
 
 import net.to0pa.unusual_furniture.UFEventHandler;
 import net.to0pa.unusual_furniture.UnusualFurniture;
@@ -31,7 +36,12 @@ public class NeoforgeEntrypoint {
 		for (var action : NeoCommonAbstraction.instance().lateActions()) {
 			action.accept(modBus);
 		}
-		if (FMLEnvironment.dist.isClient()) {
+		//? if <26.1 {
+		boolean isClient = FMLEnvironment.dist.isClient();
+		//?} else {
+		/^boolean isClient = FMLEnvironment.getDist().isClient();
+		^///?}
+		if (isClient) {
 			UnusualFurnitureClient.initEarly();
 		}
 		NeoCommonAbstraction.instance().lateActions().clear();
@@ -83,6 +93,15 @@ public class NeoforgeEntrypoint {
 			event.setCancellationResult(result);
 		}
 	}
+
+	//? if >=26.1 {
+	/^@SubscribeEvent
+	static void migrateSavedData(LevelEvent.Load event) {
+		if (event.getLevel() instanceof ServerLevel level) {
+			UFEventHandler.migrateSavedData(level);
+		}
+	}
+	^///?}
 
 	@SubscribeEvent
 	static void addToCreativeTab(BuildCreativeModeTabContentsEvent event) {

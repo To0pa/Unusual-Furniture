@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": "minecraft:warped_slab",
+    "b": "unusual_furniture:screw"
+  },
+  "pattern": [
+    "a",
+    "b",
+    "a"
+  ],
+  "result": {
+    "id": "unusual_furniture:carved_warped_planks"
+  }
+}

@@ -3,18 +3,31 @@ package net.to0pa.unusual_furniture.client.particle;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
-import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SpriteSet;
-import net.minecraft.client.particle.TextureSheetParticle;
 import net.minecraft.core.particles.SimpleParticleType;
+//? if <26.1 {
+import net.minecraft.client.particle.ParticleRenderType;
+import net.minecraft.client.particle.TextureSheetParticle;
+//?} else {
+/*import net.minecraft.client.particle.SingleQuadParticle;
+import net.minecraft.util.RandomSource;
+*///?}
 
+//? if <26.1 {
 public class FurnitureSmokeParticle extends TextureSheetParticle {
+//?} else {
+/*public class FurnitureSmokeParticle extends SingleQuadParticle {
+*///?}
 	private final SpriteSet spriteSet;
 	private float angularVelocity;
 	private final float angularAcceleration;
 
 	protected FurnitureSmokeParticle(ClientLevel world, double x, double y, double z, double vx, double vy, double vz, SpriteSet spriteSet) {
+		//? if <26.1 {
 		super(world, x, y, z);
+		//?} else {
+		/*super(world, x, y, z, spriteSet.first());
+		*///?}
 		this.spriteSet = spriteSet;
 		this.setSize(1.5F, 1.5F);
 		this.quadSize *= 1.3F;
@@ -30,9 +43,15 @@ public class FurnitureSmokeParticle extends TextureSheetParticle {
 	}
 
 	@Override
+	//? if <26.1 {
 	public ParticleRenderType getRenderType() {
 		return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
 	}
+	//?} else {
+	/*protected Layer getLayer() {
+		return Layer.TRANSLUCENT;
+	}
+	*///?}
 
 	@Override
 	public void tick() {
@@ -52,7 +71,12 @@ public class FurnitureSmokeParticle extends TextureSheetParticle {
 			this.spriteSet = spriteSet;
 		}
 
+		@Override
+		//? if <26.1 {
 		public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+		//?} else {
+		/*public Particle createParticle(SimpleParticleType typeIn, ClientLevel worldIn, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random) {
+		*///?}
 			return new FurnitureSmokeParticle(worldIn, x, y, z, xSpeed, ySpeed, zSpeed, this.spriteSet);
 		}
 	}

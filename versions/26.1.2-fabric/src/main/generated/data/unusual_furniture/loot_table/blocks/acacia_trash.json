@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "conditions": [
+            {
+              "block": "unusual_furniture:acacia_trash",
+              "condition": "minecraft:block_state_property",
+              "properties": {
+                "shape": "0"
+              }
+            }
+          ],
+          "name": "unusual_furniture:acacia_trash"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ]
+}

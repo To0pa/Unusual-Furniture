@@ -4,11 +4,10 @@ import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.Block;
 
-public class HangingPotBlockItem extends BlockItem {
+public class HangingPotBlockItem extends UFBlockItem {
 
 	public HangingPotBlockItem(Block block, Properties properties) {
 		super(block, properties);

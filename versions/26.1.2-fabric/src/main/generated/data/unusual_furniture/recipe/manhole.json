@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": "unusual_furniture:screw",
+    "b": "minecraft:iron_trapdoor"
+  },
+  "pattern": [
+    "aba"
+  ],
+  "result": {
+    "id": "unusual_furniture:manhole"
+  }
+}

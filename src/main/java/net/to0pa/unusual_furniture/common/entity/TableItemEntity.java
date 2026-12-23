@@ -6,11 +6,17 @@ import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+//? if >=26.1 {
+/*import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+*///?} else {
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
+//?}
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -77,7 +83,7 @@ public class TableItemEntity extends Entity {
 		if (stack.isEmpty() || hit.getDirection() != Direction.UP || player.isSpectator() || !player.mayBuild() || !level.mayInteract(player, pos)) {
 			return false;
 		}
-		if (!level.isClientSide) {
+		if (!level.isClientSide()) {
 			Vec3 raw = hit.getLocation();
 			double edgeInset = 1.0E-3;
 			Vec3 at = new Vec3(
@@ -138,6 +144,21 @@ public class TableItemEntity extends Entity {
 		return entityData.get(DATA_SLIDING);
 	}
 
+	//? if >=26.1 {
+	/*@Override
+	protected void readAdditionalSaveData(ValueInput input) {
+		input.read(TAG_ITEM, ItemStack.CODEC).ifPresent(this::setItem);
+		setYaw(input.getFloatOr(TAG_YAW, 0.0F));
+	}
+
+	@Override
+	protected void addAdditionalSaveData(ValueOutput output) {
+		if (!getItem().isEmpty()) {
+			output.store(TAG_ITEM, ItemStack.CODEC, getItem());
+		}
+		output.putFloat(TAG_YAW, getYaw());
+	}
+	*///?} else {
 	@Override
 	protected void readAdditionalSaveData(CompoundTag tag) {
 		if (tag.contains(TAG_ITEM, Tag.TAG_COMPOUND)) {
@@ -161,6 +182,7 @@ public class TableItemEntity extends Entity {
 		}
 		tag.putFloat(TAG_YAW, getYaw());
 	}
+	//?}
 
 	/* --------------------------------------------------------------------- */
 	/* Behaviour                                                             */
@@ -169,7 +191,7 @@ public class TableItemEntity extends Entity {
 	@Override
 	public void tick() {
 		super.tick();
-		if (level().isClientSide) {
+		if (level().isClientSide()) {
 			return;
 		}
 		if (getItem().isEmpty()) {
@@ -214,16 +236,16 @@ public class TableItemEntity extends Entity {
 		if (player.isSpectator() || !player.mayBuild() || !level().mayInteract(player, blockPosition())) {
 			return InteractionResult.PASS;
 		}
-		if (!level().isClientSide) {
+		if (!level().isClientSide()) {
 			takeItem(player);
 		}
-		return InteractionResult.sidedSuccess(level().isClientSide);
+		return InteractionResult.sidedSuccess(level().isClientSide());
 	}
 
 	@Override
 	public boolean skipAttackInteraction(Entity attacker) {
 		if (attacker instanceof Player player) {
-			if (!player.isSpectator() && player.mayBuild() && level().mayInteract(player, blockPosition()) && !level().isClientSide) {
+			if (!player.isSpectator() && player.mayBuild() && level().mayInteract(player, blockPosition()) && !level().isClientSide()) {
 				if (player.getAbilities().instabuild) {
 					dropItem(player);
 				} else {
@@ -235,16 +257,29 @@ public class TableItemEntity extends Entity {
 		return false;
 	}
 
+	//? if >=26.1 {
+	/*@Override
+	public boolean hurtServer(ServerLevel serverLevel, DamageSource source, float amount) {
+		return !isInvulnerableToBase(source) && onHurt(source);
+	}
+
+	@Override
+	public boolean hurtClient(DamageSource source) {
+		return !isInvulnerableToBase(source) && onHurt(source);
+	}
+	*///?} else {
 	@Override
 	public boolean hurt(DamageSource source, float amount) {
-		if (isInvulnerableTo(source)) {
-			return false;
-		}
+		return !isInvulnerableTo(source) && onHurt(source);
+	}
+	//?}
+
+	private boolean onHurt(DamageSource source) {
 		if (source.getEntity() instanceof Player player
 				&& (player.isSpectator() || !player.mayBuild() || !level().mayInteract(player, blockPosition()))) {
 			return false;
 		}
-		if (!level().isClientSide && !isRemoved()) {
+		if (!level().isClientSide() && !isRemoved()) {
 			dropItem(source.getEntity());
 		}
 		return true;
@@ -273,7 +308,7 @@ public class TableItemEntity extends Entity {
 		playSound(SoundEvents.ITEM_FRAME_REMOVE_ITEM, 1.0F, 1.0F);
 		discard();
 		boolean creative = breaker instanceof Player player && player.getAbilities().instabuild;
-		if (!creative && level().getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
+		if (!creative && level() instanceof ServerLevel serverLevel && serverLevel.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
 			spawnAtLocation(drop, 0.1F);
 		}
 		gameEvent(GameEvent.ENTITY_DIE, breaker);

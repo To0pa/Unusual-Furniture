@@ -19,12 +19,19 @@ import net.to0pa.unusual_furniture.common.reg.UFEntityTypes;
 import net.to0pa.unusual_furniture.common.reg.UFObjects;
 import net.to0pa.unusual_furniture.common.reg.UFParticleTypes;
 
-import net.minecraft.client.renderer.BiomeColors;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.level.GrassColor;
 import net.minecraft.world.level.block.Block;
+
+//? if <26.1 {
+import net.minecraft.client.renderer.BiomeColors;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.world.level.GrassColor;
+//?} else {
+/*import com.mojang.blaze3d.vertex.PoseStack;
+
+import net.minecraft.client.color.block.BlockTintSources;
+*///?}
 
 public class UnusualFurnitureClient {
 
@@ -53,6 +60,7 @@ public class UnusualFurnitureClient {
 	}
 
 	public static void init() {
+		//? if <26.1 {
 		ClientAbstraction.INSTANCE.registerRenderType(RenderType.cutoutMipped(),
 				UFObjects.LEGACY_INDUSTRIAL_TABLE,
 				UFObjects.COFFEE_TABLE
@@ -81,13 +89,25 @@ public class UnusualFurnitureClient {
 				UFObjects.BROOM,
 				UFObjects.RAKE
 		);
+		//?} else {
+		/*ClientAbstraction.INSTANCE.registerLevelOverlayRenderer(cameraPosition -> {
+			// Cloths before frost so frost sits on top when both are present
+			PoseStack poseStack = new PoseStack();
+			ClothRenderer.render(cameraPosition, poseStack);
+			FrostRenderer.render(cameraPosition, poseStack);
+		});
+		*///?}
 		ClientAbstraction.INSTANCE.registerBlockColors(
+				//? if <26.1 {
 				(blockState, tintGetter, blockPos, tintIndex) -> {
 					if (tintGetter != null && blockPos != null) {
 						return BiomeColors.getAverageFoliageColor(tintGetter, blockPos);
 					}
 					return GrassColor.getDefaultColor();
 				},
+				//?} else {
+				/*BlockTintSources.foliage(),
+				*///?}
 				UFObjects.TROPICAL_PLANT,
 				BuiltInRegistries.BLOCK.get(UnusualFurniture.id("tropical_plant_wall")),
 				BuiltInRegistries.BLOCK.get(UnusualFurniture.id("water_plant")));

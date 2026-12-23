@@ -1,6 +1,5 @@
 package net.to0pa.unusual_furniture.common.block;
 
-import java.util.List;
 import java.util.Map;
 
 import net.to0pa.unusual_furniture.common.util.VoxelShapeUtils;
@@ -8,9 +7,6 @@ import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -32,11 +28,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 //? if >=1.20.3 {
 import com.mojang.serialization.MapCodec;
 //?}
-//? if >=1.20.5 {
-import net.minecraft.world.item.Item;
-//?}
 
-public class PosterBlock extends DirectionalBlock implements SimpleWaterloggedBlock {
+public class PosterBlock extends DirectionalBlock implements IDescribedBlock, SimpleWaterloggedBlock {
 
 	//? if >=1.20.3 {
 	private static final MapCodec<PosterBlock> CODEC = simpleCodec(PosterBlock::new);
@@ -93,8 +86,8 @@ public class PosterBlock extends DirectionalBlock implements SimpleWaterloggedBl
 	@Override
 	public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
 		super.onPlace(state, level, pos, oldState, movedByPiston);
-		if (!level.isClientSide && !oldState.is(this)) {
-			level.setBlock(pos, state.setValue(POSTER_TYPE, level.random.nextInt(POSTER_TYPE.getPossibleValues().stream().max(Integer::compareTo).orElse(0) + 1)), Block.UPDATE_ALL);
+		if (!level.isClientSide() && !oldState.is(this)) {
+			level.setBlock(pos, state.setValue(POSTER_TYPE, level.getRandom().nextInt(POSTER_TYPE.getPossibleValues().stream().max(Integer::compareTo).orElse(0) + 1)), Block.UPDATE_ALL);
 		}
 	}
 
@@ -103,16 +96,6 @@ public class PosterBlock extends DirectionalBlock implements SimpleWaterloggedBl
 		var facing = state.getValue(FACING);
 		var little_fix = facing.getAxis() == Direction.Axis.Y ? facing.getOpposite() : facing;
 		return SHAPE_MAP.get(little_fix);
-	}
-
-	@Override
-	//? if >=1.20.5 {
-	public void appendHoverText(ItemStack itemstack, Item.TooltipContext context, List<Component> list, TooltipFlag flag) {
-	//?} else {
-	/*public void appendHoverText(ItemStack itemstack, @Nullable BlockGetter context, List<Component> list, TooltipFlag flag) {
-	*///?}
-		super.appendHoverText(itemstack, context, list, flag);
-		list.add(Component.translatable(this.getDescriptionId() + ".description_0"));
 	}
 
 	//? if >=1.20.3 {

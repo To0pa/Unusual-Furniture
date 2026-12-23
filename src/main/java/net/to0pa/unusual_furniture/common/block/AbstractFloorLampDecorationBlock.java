@@ -7,16 +7,11 @@ import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-//? if >=1.20.5 {
-import net.minecraft.world.item.Item;
-//?}
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -37,7 +32,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public abstract class AbstractFloorLampDecorationBlock extends HorizontalDirectionalBlock implements SimpleWaterloggedBlock, ITwoStepPlaceableBlock {
+public abstract class AbstractFloorLampDecorationBlock extends HorizontalDirectionalBlock implements IDescribedBlock, SimpleWaterloggedBlock, ITwoStepPlaceableBlock {
 
 	public static final int MAX_NUMBER_OF_ARMS = 2;
 	// 0 = 1 arm, 1 = 2 arms, 2 = 4 arms
@@ -70,7 +65,7 @@ public abstract class AbstractFloorLampDecorationBlock extends HorizontalDirecti
 	public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity entity, ItemStack stack) {
 		super.setPlacedBy(level, pos, state, entity, stack);
 
-		if (!level.isClientSide) {
+		if (!level.isClientSide()) {
 			int arms = state.getValue(NUMBER_OF_ARMS);
 			Player player = entity instanceof Player p ? p : null;
 			if (canPlaceArms(level, player, pos, state, arms)) {
@@ -79,6 +74,13 @@ public abstract class AbstractFloorLampDecorationBlock extends HorizontalDirecti
 		}
 	}
 
+	//? if >=26.1 {
+	/*@Override
+	protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+		removeArms(level, pos, Block.UPDATE_ALL, -1, state.getValue(FACING));
+		super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+	}
+	*///?} else {
 	@Override
 	public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
 		if (state.getBlock() != newState.getBlock()) {
@@ -86,16 +88,7 @@ public abstract class AbstractFloorLampDecorationBlock extends HorizontalDirecti
 		}
 		super.onRemove(state, level, pos, newState, isMoving);
 	}
-
-	@Override
-	//? if >=1.20.5 {
-	public void appendHoverText(ItemStack itemstack, Item.TooltipContext context, List<Component> list, TooltipFlag flag) {
-	//?} else {
-	/*public void appendHoverText(ItemStack itemstack, @Nullable BlockGetter context, List<Component> list, TooltipFlag flag) {
-	*///?}
-		super.appendHoverText(itemstack, context, list, flag);
-		list.add(Component.translatable(this.getDescriptionId() + ".description_0"));
-	}
+	//?}
 
 	/** 0 = 1 arm, 1 = 2 arms, 2 = 4 arms. Returns false if they do not fit. */
 	public boolean setArms(Level level, @Nullable Player player, BlockPos pos, BlockState state, int arms) {
@@ -131,7 +124,7 @@ public abstract class AbstractFloorLampDecorationBlock extends HorizontalDirecti
 	public void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean isMoving) {
 		super.neighborChanged(state, level, pos, neighborBlock, neighborPos, isMoving);
 
-		if (level.isClientSide) return;
+		if (level.isClientSide()) return;
 
 		int arms = state.getValue(NUMBER_OF_ARMS);
 		if (!armsStillIntact(level, pos, state, arms)) {

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "unusual_furniture:fire_hydrant",
+    "minecraft:red_dye"
+  ],
+  "result": {
+    "id": "unusual_furniture:emergency_fire_hydrant"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": "minecraft:iron_nugget",
+    "b": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    "aaa",
+    " b "
+  ],
+  "result": {
+    "id": "unusual_furniture:coffee_table"
+  }
+}

@@ -10,18 +10,13 @@ import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
-//? if >=1.20.5 {
-import net.minecraft.world.item.Item;
-//?}
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -46,7 +41,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 *///?}
 
 /** Column lamp (base, pole, shade): switched from the shade, broken together, drops one lamp. */
-public class TableLampBlock extends Block implements IToggleableLamp, ITwoStepPlaceableBlock, SimpleWaterloggedBlock {
+public class TableLampBlock extends Block implements IDescribedBlock, IToggleableLamp, ITwoStepPlaceableBlock, SimpleWaterloggedBlock {
 
 	public static final EnumProperty<FloorLampProperty> SHAPE = EnumProperty.create("shape", FloorLampProperty.class);
 	public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
@@ -237,7 +232,7 @@ public class TableLampBlock extends Block implements IToggleableLamp, ITwoStepPl
 	//?} else {
 	/*public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
 	*///?}
-		if (!level.isClientSide) {
+		if (!level.isClientSide()) {
 			// Bottom/single owns the drop; other parts drop nothing
 			for (BlockPos part : getColumn(level, pos)) {
 				if (!part.equals(pos)) {
@@ -280,15 +275,5 @@ public class TableLampBlock extends Block implements IToggleableLamp, ITwoStepPl
 	@Override
 	public BlockPos getPlacingOrigin(BlockGetter level, BlockPos pos) {
 		return getBase(level, pos);
-	}
-
-	@Override
-	//? if >=1.20.5 {
-	public void appendHoverText(ItemStack itemstack, Item.TooltipContext context, List<Component> list, TooltipFlag flag) {
-	//?} else {
-	/*public void appendHoverText(ItemStack itemstack, @Nullable BlockGetter context, List<Component> list, TooltipFlag flag) {
-	*///?}
-		super.appendHoverText(itemstack, context, list, flag);
-		list.add(Component.translatable(this.getDescriptionId() + ".description_0"));
 	}
 }

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": "minecraft:crimson_stairs",
+    "b": "minecraft:stick"
+  },
+  "pattern": [
+    " ab",
+    "ab "
+  ],
+  "result": {
+    "id": "unusual_furniture:crimson_open_riser_stairs"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "unusual_furniture:custom/blackboard_menu",
+  "textures": {
+    "0": "unusual_furniture:block/bamboo_blackboard_menu",
+    "particle": "minecraft:block/bamboo_planks"
+  }
+}

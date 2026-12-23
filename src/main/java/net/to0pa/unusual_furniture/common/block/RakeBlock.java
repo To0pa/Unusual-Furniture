@@ -14,6 +14,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
+//? if >=26.1 {
+/*import net.minecraft.world.entity.InsideBlockEffectApplier;
+*///?}
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -53,9 +56,14 @@ public class RakeBlock extends BroomBlock {
 	//?}
 
 	@Override
+	//? if >=26.1 {
+	/*public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier, boolean isPrecise) {
+		super.entityInside(state, level, pos, entity, effectApplier, isPrecise);
+	*///?} else {
 	public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
-		inYourFace(state, level, pos, entity);
 		super.entityInside(state, level, pos, entity);
+	//?}
+		inYourFace(state, level, pos, entity);
 	}
 
 	@Override
@@ -83,7 +91,11 @@ public class RakeBlock extends BroomBlock {
 			livingEntity.hurt(livingEntity.damageSources().generic(), 4.0F);
 			livingEntity.setDeltaMovement(directionToUnitVector(state.getValue(FACING)).scale(0.5F));
 			livingEntity.hurtMarked = true;
+			//? if >=26.1 {
+			/*serverLevel.playSound(null, pos, SoundEvents.SHIELD_BLOCK.value(), SoundSource.PLAYERS, 1.0F, 1.5F);
+			*///?} else {
 			serverLevel.playSound(null, pos, SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 1.0F, 1.5F);
+			//?}
 			serverLevel.setBlock(pos, state.setValue(PLACEMENT, BroomProperty.STANDING), RakeBlock.UPDATE_ALL);
 		}
 	}

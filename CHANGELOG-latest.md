@@ -1,2 +1,2 @@
-- Fix some blocks not being waterloggable
-- Fix a duplication bug
+- Add support for Minecraft 26.1.2 on Fabric and NeoForge
+- Frost and cloth now only come off when sneaking and right-clicking with an empty hand

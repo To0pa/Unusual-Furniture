@@ -59,7 +59,7 @@ public class FrostBagItem extends Item {
 				context.getItemInHand().shrink(1);
 			}
 		}
-		return InteractionResult.sidedSuccess(level.isClientSide);
+		return InteractionResult.sidedSuccess(level.isClientSide());
 	}
 
 	@Override

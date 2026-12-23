@@ -7,6 +7,7 @@ import java.util.function.Consumer;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import dev.kikugie.fletching_table.mixin.MixinEnvironment;
 import net.to0pa.unusual_furniture.UnusualFurniture;
 import net.to0pa.unusual_furniture.client.UFCreativeCategoryTabs;
 import net.to0pa.unusual_furniture.client.UFCreativeTabGrouping;
@@ -20,6 +21,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -30,17 +32,16 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 
 //? <26.1 {
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
 import net.minecraft.world.inventory.ClickType;
 //?} else {
 //import net.minecraft.client.input.MouseButtonEvent;
-//import net.minecraft.client.gui.GuiGraphicsExtractor;
 //import net.minecraft.client.renderer.RenderPipelines;
 //import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 //import net.minecraft.world.inventory.ContainerInput;
 //?}
 
+@MixinEnvironment(type = MixinEnvironment.Env.CLIENT)
 @Mixin(CreativeModeInventoryScreen.class)
 //? <26.1 {
 abstract class CreativeModeInventoryScreenMixin extends EffectRenderingInventoryScreen<CreativeModeInventoryScreen.ItemPickerMenu> {
@@ -171,7 +172,7 @@ abstract class CreativeModeInventoryScreenMixin extends EffectRenderingInventory
 	}
 	//?} else {
 	//@Inject(method = "extractBackground", at = @At("RETURN"))
-	//private void unusual_furniture$renderBackgroundOverlays(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+	//private void unusual_furniture$renderBackgroundOverlays(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
 	//	if (!UFCreativeTabGrouping.isGroupedTab(selectedTab)) {
 	//		return;
 	//	}
@@ -184,7 +185,7 @@ abstract class CreativeModeInventoryScreenMixin extends EffectRenderingInventory
 	//}
 	//
 	//@Inject(method = "extractRenderState", at = @At("RETURN"))
-	//private void unusual_furniture$renderForegroundOverlays(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+	//private void unusual_furniture$renderForegroundOverlays(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
 	//	if (!UFCreativeTabGrouping.isGroupedTab(selectedTab)) {
 	//		return;
 	//	}

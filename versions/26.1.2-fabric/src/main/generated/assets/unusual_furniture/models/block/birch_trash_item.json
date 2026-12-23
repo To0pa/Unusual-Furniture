@@ -1,0 +1,7 @@
+{
+  "parent": "unusual_furniture:custom/trash_item",
+  "textures": {
+    "0": "unusual_furniture:block/birch_trash",
+    "particle": "minecraft:block/birch_planks"
+  }
+}
