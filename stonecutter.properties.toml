@@ -2,7 +2,7 @@
 mod.id = "unusual_furniture"
 mod.name = "Unusual Furniture"
 mod.group = "net.to0pa"
-mod.version = "2.1.3"
+mod.version = "2.1.4"
 mod.description = "Vanilla styled furniture mod!"
 mod.license = "CC-BY-ND-4.0"
 

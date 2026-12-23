@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.4
+- Added pale oak variants on 26.1.2 (oops)
+- You can tuck chairs into tables now
+
 ## 2.1.3
 - Add support for Minecraft 26.1.2 on Fabric and NeoForge
 - Frost and cloth now only come off when sneaking and right-clicking with an empty hand
