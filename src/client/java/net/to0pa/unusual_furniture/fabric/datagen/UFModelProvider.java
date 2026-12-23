@@ -14,6 +14,7 @@ import net.to0pa.unusual_furniture.common.block.BenchBlock;
 import net.to0pa.unusual_furniture.common.block.BroomBlock;
 import net.to0pa.unusual_furniture.common.block.CarvedPlanksBlock;
 import net.to0pa.unusual_furniture.common.block.CeilingLampBlock;
+import net.to0pa.unusual_furniture.common.block.ChairBlock;
 import net.to0pa.unusual_furniture.common.block.CoffeeTableBlock;
 import net.to0pa.unusual_furniture.common.block.ConnectedTableBlock;
 import net.to0pa.unusual_furniture.common.block.CurtainBlock;
@@ -493,6 +494,11 @@ public class UFModelProvider extends FabricModelProvider {
 	private static final ModelTemplate CHAIR = new ModelTemplate(
 			Optional.of(UnusualFurniture.id("custom/chair")),
 			Optional.empty(),
+			SLOT_0, TextureSlot.PARTICLE);
+
+	private static final ModelTemplate CHAIR_TUCKED = new ModelTemplate(
+			Optional.of(UnusualFurniture.id("custom/chair_tucked")),
+			Optional.of("_tucked"),
 			SLOT_0, TextureSlot.PARTICLE);
 
 	private static final ModelTemplate STOOL = new ModelTemplate(
@@ -1163,7 +1169,8 @@ public class UFModelProvider extends FabricModelProvider {
 
 	private void registerChair(BlockModelGenerators blockModelGenerators, Block block, TextureMapping textureMapping) {
 		ResourceLocation identifier = CHAIR.create(block, textureMapping, blockModelGenerators.modelOutput);
-		accept(blockModelGenerators, block, identifier, horizontalFacing());
+		ResourceLocation tucked = CHAIR_TUCKED.create(block, textureMapping, blockModelGenerators.modelOutput);
+		accept(blockModelGenerators, block, models(ChairBlock.TUCKED, tucked, identifier), horizontalFacing());
 		blockModelGenerators.delegateItemModel(block, identifier);
 	}
 

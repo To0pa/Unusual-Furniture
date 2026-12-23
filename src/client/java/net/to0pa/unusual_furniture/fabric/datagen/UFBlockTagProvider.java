@@ -31,6 +31,10 @@ public class UFBlockTagProvider extends FabricTagProvider.BlockTagProvider {
 				.add(UFObjects.LEGACY_TABLE_BLOCKS.keys(Block[]::new));
 		getOrCreateTagBuilder(UFBlockTags.COFFEE_TABLE)
 				.add(UFObjects.COFFEE_TABLE_BLOCKS.keys(Block[]::new));
+		// Not the legacy tables: their top already hangs over the blocks around them
+		getOrCreateTagBuilder(UFBlockTags.CHAIRS_TUCK_UNDER)
+				.add(UFObjects.TABLE_BLOCKS.keys(Block[]::new))
+				.addTag(UFBlockTags.COFFEE_TABLE);
 		getOrCreateTagBuilder(UFBlockTags.CHAIR)
 				.add(UFObjects.CHAIR_BLOCKS.keys(Block[]::new));
 		getOrCreateTagBuilder(UFBlockTags.STOOL)

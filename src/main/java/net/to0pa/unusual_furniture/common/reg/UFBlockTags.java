@@ -13,6 +13,8 @@ public final class UFBlockTags {
 	public static final TagKey<Block> TABLE = createTag("table");
 	public static final TagKey<Block> COFFEE_TABLE = createTag("coffee_table");
 	public static final TagKey<Block> CHAIR = createTag("chair");
+	/** Tables that chairs facing them can be tucked under. */
+	public static final TagKey<Block> CHAIRS_TUCK_UNDER = createTag("chairs_tuck_under");
 	public static final TagKey<Block> STOOL = createTag("stool");
 	public static final TagKey<Block> SOFA = createTag("sofa");
 	public static final TagKey<Block> CEILING_LAMP = createTag("ceiling_lamp");
