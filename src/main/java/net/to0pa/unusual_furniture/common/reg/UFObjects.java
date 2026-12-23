@@ -45,6 +45,7 @@ import net.to0pa.unusual_furniture.common.block.IndustrialTableBlock;
 import net.to0pa.unusual_furniture.common.block.IronBeamBlock;
 import net.to0pa.unusual_furniture.common.block.IronLampBlock;
 import net.to0pa.unusual_furniture.common.block.LargeHangingPotBlock;
+import net.to0pa.unusual_furniture.common.block.LedgeBlock;
 import net.to0pa.unusual_furniture.common.block.ManholeBlock;
 import net.to0pa.unusual_furniture.common.block.MushroomPatchBlock;
 import net.to0pa.unusual_furniture.common.block.OpenRiserStairBlock;
@@ -53,7 +54,6 @@ import net.to0pa.unusual_furniture.common.block.PlushBlock;
 import net.to0pa.unusual_furniture.common.block.PosterBlock;
 import net.to0pa.unusual_furniture.common.block.RailingBlock;
 import net.to0pa.unusual_furniture.common.block.RakeBlock;
-import net.to0pa.unusual_furniture.common.block.ShelfBlock;
 import net.to0pa.unusual_furniture.common.block.SofaBlock;
 import net.to0pa.unusual_furniture.common.block.SphereLampBlock;
 import net.to0pa.unusual_furniture.common.block.StonePotBlock;
@@ -195,8 +195,8 @@ public final class UFObjects {
 
 	public static final RegistryGroup<Item> CLOTH_ITEMS = FURNITURE_ITEMS.child("cloths");
 
-	public static final RegistryGroup<Block> SHELF_BLOCKS = FURNITURE_BLOCKS.child();
-	public static final RegistryGroup<Item> SHELF_ITEMS = FURNITURE_ITEMS.child("shelves");
+	public static final RegistryGroup<Block> LEDGE_BLOCKS = FURNITURE_BLOCKS.child();
+	public static final RegistryGroup<Item> LEDGE_ITEMS = FURNITURE_ITEMS.child("ledges");
 
 	public static final RegistryGroup<Block> BAG_BLOCKS = PROPS_BLOCKS.child();
 	public static final RegistryGroup<Item> BAG_ITEMS = PROPS_ITEMS.child("bags");
@@ -276,6 +276,9 @@ public final class UFObjects {
 			new WoodDef("dark_oak", Blocks.DARK_OAK_PLANKS, Blocks.DARK_OAK_LOG, Blocks.DARK_OAK_WOOD),
 			new WoodDef("mangrove", Blocks.MANGROVE_PLANKS, Blocks.MANGROVE_LOG, Blocks.MANGROVE_WOOD),
 			new WoodDef("cherry", Blocks.CHERRY_PLANKS, Blocks.CHERRY_LOG, Blocks.CHERRY_WOOD),
+			//? if >=1.21.4 {
+			/*new WoodDef("pale_oak", Blocks.PALE_OAK_PLANKS, Blocks.PALE_OAK_LOG, Blocks.PALE_OAK_WOOD),
+			*///?}
 			new WoodDef("bamboo", Blocks.BAMBOO_PLANKS, Blocks.BAMBOO_BLOCK, Blocks.BAMBOO_BLOCK),
 			new WoodDef("crimson", Blocks.CRIMSON_PLANKS, Blocks.CRIMSON_STEM, Blocks.CRIMSON_HYPHAE),
 			new WoodDef("warped", Blocks.WARPED_PLANKS, Blocks.WARPED_STEM, Blocks.WARPED_HYPHAE)
@@ -327,7 +330,8 @@ public final class UFObjects {
 		for (WoodDef wood : WOODS) {
 			String w = wood.name();
 
-			TableBlock legacyTable = registerLegacyTable("legacy_" + w + "_table", wood.plank(),
+			// Pale oak was added after the old tables were replaced
+			@Nullable TableBlock legacyTable = w.equals("pale_oak") ? null : registerLegacyTable("legacy_" + w + "_table", wood.plank(),
 					p -> p.strength(1.0F, 10.0F)
 							.noOcclusion()
 							.instrument(NoteBlockInstrument.BASS));
@@ -355,7 +359,7 @@ public final class UFObjects {
 					p -> p.strength(1.0F, 10.0F)
 							.noOcclusion()
 							.instrument(NoteBlockInstrument.BASS));
-			ShelfBlock shelf = registerShelf(w + "_shelf", wood.plank(),
+			LedgeBlock ledge = registerLedge(w + "_ledge", wood.plank(),
 					p -> p.strength(1.0F, 10.0F)
 							.noOcclusion());
 			CarvedPlanksBlock carved = registerCarvedPlanks("carved_" + w + "_planks", wood.plank(),
@@ -395,7 +399,7 @@ public final class UFObjects {
 			WoodSet set = new WoodSet(
 					wood.plank(), wood.log(), wood.wood(),
 					legacyTable, table, chair, stool, lamp,
-					drawer, bench, shelf, carved, stairs,
+					drawer, bench, ledge, carved, stairs,
 					railing, beam, barrier, trash, clock,
 					blackboardMenu
 			);
@@ -812,7 +816,7 @@ public final class UFObjects {
 	private static CeilingLampBlock registerCeilingLamp(String name, Block base, UnaryOperator<BlockBehaviour.Properties> modifier) { return simple(name, CeilingLampBlock::new, base, modifier, WOODEN_CEILING_LAMP_BLOCKS, WOODEN_CEILING_LAMP_ITEMS); }
 	private static DrawerBlock registerDrawer(String name, Block base, UnaryOperator<BlockBehaviour.Properties> modifier) { return simple(name, DrawerBlock::new, base, modifier, DRAWER_BLOCKS, DRAWER_ITEMS); }
 	private static BenchBlock registerBench(String name, Block base, UnaryOperator<BlockBehaviour.Properties> modifier) { return simple(name, BenchBlock::new, base, modifier, BENCH_BLOCKS, BENCH_ITEMS); }
-	private static ShelfBlock registerShelf(String name, Block base, UnaryOperator<BlockBehaviour.Properties> modifier) { return simple(name, ShelfBlock::new, base, modifier, SHELF_BLOCKS, SHELF_ITEMS); }
+	private static LedgeBlock registerLedge(String name, Block base, UnaryOperator<BlockBehaviour.Properties> modifier) { return simple(name, LedgeBlock::new, base, modifier, LEDGE_BLOCKS, LEDGE_ITEMS); }
 	private static CarvedPlanksBlock registerCarvedPlanks(String name, Block base, UnaryOperator<BlockBehaviour.Properties> modifier) { return simple(name, CarvedPlanksBlock::new, base, modifier, CARVED_PLANK_BLOCKS, CARVED_PLANK_ITEMS); }
 	private static OpenRiserStairBlock registerOpenRiserStair(String name, Block base, UnaryOperator<BlockBehaviour.Properties> modifier) { return registerWithItem(name, OpenRiserStairBlock::new, modifier.apply(blockPropertiesOf(name, base)), OpenRiserStairBlockItem::new, OPEN_RISER_STAIR_BLOCKS, OPEN_RISER_STAIR_ITEMS); }
 	private static RailingBlock registerRailing(String name, Block base, UnaryOperator<BlockBehaviour.Properties> modifier) { return simple(name, RailingBlock::new, base, modifier, RAILING_BLOCKS, RAILING_ITEMS); }

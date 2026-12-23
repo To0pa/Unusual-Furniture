@@ -58,6 +58,16 @@ neoForge {
 	}
 }
 
+// IntelliJ adds its own launch task with the Java of the project SDK, which can be older than what
+// the Minecraft version needs. This makes it use the toolchain, like the Gradle run tasks.
+val toolchainLauncher = javaToolchains.launcherFor(java.toolchain)
+val ideLaunchTasks = tasks.withType<JavaExec>().matching { it.name.endsWith("Main.main()") }
+ideLaunchTasks.configureEach { javaLauncher = toolchainLauncher }
+// IntelliJ sets the executable after creating the task, so it can only be replaced later
+gradle.taskGraph.whenReady {
+	ideLaunchTasks.configureEach { setExecutable(toolchainLauncher.get().executablePath.asFile.absolutePath) }
+}
+
 fletchingTable {
 	// Registers the classes annotated with `@Mixin` in the mixin configs
 	mixins.configure(sourceSets.main) {

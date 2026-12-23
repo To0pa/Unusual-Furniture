@@ -1,2 +1,4 @@
 - Add support for Minecraft 26.1.2 on Fabric and NeoForge
 - Frost and cloth now only come off when sneaking and right-clicking with an empty hand
+- Add pale oak furniture on 26.1.2
+- Rename shelves to ledges, the ones already placed or in inventories are converted

@@ -166,12 +166,12 @@ public class UFModelProvider extends FabricModelProvider {
 							.put(SLOT_1, texture(UnusualFurniture.id("block/light")))
 							.put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(wool)));
 		});
-		UFObjects.SHELF_BLOCKS.forEachEntry((block, reLo) -> {
+		UFObjects.LEDGE_BLOCKS.forEachEntry((block, reLo) -> {
 			WoodSet woodSet = UFObjects.getWoodSet(block).orElseThrow(() -> new AssertionError("WoodSet is null"));
 			Block planks = woodSet.plank();
 			Block table = woodSet.table();
 			Block particle = planks == Blocks.BAMBOO_PLANKS ? Blocks.STRIPPED_BAMBOO_BLOCK : planks;
-			registerShelf(blockModelGenerators, block,
+			registerLedge(blockModelGenerators, block,
 					new TextureMapping().put(SLOT_0, TextureMapping.getBlockTexture(table))
 							.put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(particle)));
 		});
@@ -640,8 +640,8 @@ public class UFModelProvider extends FabricModelProvider {
 			Optional.of("_top_open_right"),
 			SLOT_0, TextureSlot.PARTICLE, TextureSlot.ALL);
 
-	private static final ModelTemplate SHELF = new ModelTemplate(
-			Optional.of(UnusualFurniture.id("custom/shelf")),
+	private static final ModelTemplate LEDGE = new ModelTemplate(
+			Optional.of(UnusualFurniture.id("custom/ledge")),
 			Optional.empty(),
 			SLOT_0, TextureSlot.PARTICLE);
 
@@ -1265,8 +1265,8 @@ public class UFModelProvider extends FabricModelProvider {
 		blockModelGenerators.delegateItemModel(block, singleClosedCurtain);
 	}
 
-	private void registerShelf(BlockModelGenerators blockModelGenerators, Block block, TextureMapping textureMapping) {
-		ResourceLocation identifier = SHELF.create(block, textureMapping, blockModelGenerators.modelOutput);
+	private void registerLedge(BlockModelGenerators blockModelGenerators, Block block, TextureMapping textureMapping) {
+		ResourceLocation identifier = LEDGE.create(block, textureMapping, blockModelGenerators.modelOutput);
 		accept(blockModelGenerators, block, identifier, horizontalFacing());
 		blockModelGenerators.delegateItemModel(block, identifier);
 	}

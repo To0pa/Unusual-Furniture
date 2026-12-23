@@ -1,0 +1,7 @@
+{
+  "parent": "unusual_furniture:custom/ledge",
+  "textures": {
+    "0": "unusual_furniture:block/cherry_table",
+    "particle": "minecraft:block/cherry_planks"
+  }
+}

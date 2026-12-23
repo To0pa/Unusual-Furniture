@@ -247,7 +247,7 @@ public class UFRecipeProvider extends FabricRecipeProvider {
 					.save(exporter);
 		});
 
-		UFObjects.SHELF_BLOCKS.forEachEntry((block, reLo) -> {
+		UFObjects.LEDGE_BLOCKS.forEachEntry((block, reLo) -> {
 			WoodSet woodSet = UFObjects.getWoodSet(block).orElseThrow(() -> new AssertionError("WoodSet is null"));
 			var plankSlab = plankVariant(woodSet, BlockFamily.Variant.SLAB);
 			ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, block)

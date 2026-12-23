@@ -45,13 +45,13 @@ public class UFBlockTagProvider extends FabricTagProvider.BlockTagProvider {
 				.add(UFObjects.BENCH_BLOCKS.keys(Block[]::new));
 		getOrCreateTagBuilder(UFBlockTags.CURTAIN)
 				.add(UFObjects.CURTAIN_BLOCKS.keys(Block[]::new));
-		getOrCreateTagBuilder(UFBlockTags.SHELF)
-				.add(UFObjects.SHELF_BLOCKS.keys(Block[]::new));
+		getOrCreateTagBuilder(UFBlockTags.LEDGE)
+				.add(UFObjects.LEDGE_BLOCKS.keys(Block[]::new));
 		getOrCreateTagBuilder(UFBlockTags.ALLOWS_PLACING_ITEMS)
 				.add(UFObjects.TABLE_BLOCKS.keys(Block[]::new))
 				.add(UFObjects.LEGACY_TABLE_BLOCKS.keys(Block[]::new))
 				.add(UFObjects.COFFEE_TABLE)
-				.addTag(UFBlockTags.SHELF);
+				.addTag(UFBlockTags.LEDGE);
 		getOrCreateTagBuilder(UFBlockTags.CLOTH_COVERS_ALL_TOPS)
 				.forceAddTag(BlockTags.STAIRS)
 				.addTag(UFBlockTags.OPEN_RISER_STAIRS)
@@ -110,7 +110,7 @@ public class UFBlockTagProvider extends FabricTagProvider.BlockTagProvider {
 				.add(UFObjects.DRAWER_BLOCKS.keys(Block[]::new))
 				.add(UFObjects.BENCH_BLOCKS.keys(Block[]::new))
 				.add(UFObjects.CURTAIN_BLOCKS.keys(Block[]::new))
-				.add(UFObjects.SHELF_BLOCKS.keys(Block[]::new))
+				.add(UFObjects.LEDGE_BLOCKS.keys(Block[]::new))
 				.add(UFObjects.POT_BLOCKS.stream().filter((entry) ->
 								entry.getValue().getPath().contains("wood"))
 						.map(Map.Entry::getKey).toArray(Block[]::new))
@@ -149,7 +149,7 @@ public class UFBlockTagProvider extends FabricTagProvider.BlockTagProvider {
 				.addTag(UFBlockTags.CEILING_LAMP);
 
 		getOrCreateTagBuilder(createTag("offgrid", "facing_attaching"))
-				.addTag(UFBlockTags.SHELF)
+				.addTag(UFBlockTags.LEDGE)
 				.add(UFObjects.CLOCK_BLOCKS.keys(Block[]::new))
 				.add(UFObjects.POSTER);
 
@@ -170,7 +170,7 @@ public class UFBlockTagProvider extends FabricTagProvider.BlockTagProvider {
 				.addTag(UFBlockTags.CEILING_LAMP)
 				.addTag(UFBlockTags.BENCH)
 				.addTag(UFBlockTags.TABLE_LAMP)
-				.addTag(UFBlockTags.SHELF)
+				.addTag(UFBlockTags.LEDGE)
 				.addTag(UFBlockTags.POT)
 				.addTag(UFBlockTags.FLOOR_LAMP_DECORATIONS);
 

@@ -48,6 +48,7 @@ public final class UFRegistryAliases {
 			alias(aliases, "carved_" + name, "carved_" + name + "_planks");
 			// The connected coffee tables became the tables (the large tables kept no alias: their id is reused)
 			alias(aliases, name + "_coffee_table", name + "_table");
+			alias(aliases, name + "_shelf", name + "_ledge");
 		}
 		alias(aliases, "copper_celling_lamp", "copper_ceiling_lamp");
 		alias(aliases, "industrial_table", "legacy_industrial_table");

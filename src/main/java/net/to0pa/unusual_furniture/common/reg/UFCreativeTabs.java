@@ -50,7 +50,7 @@ public final class UFCreativeTabs {
 			group(UFObjects.BENCH_ITEMS),
 			group(UFObjects.CURTAIN_ITEMS),
 			group(UFObjects.CLOTH_ITEMS),
-			group(UFObjects.SHELF_ITEMS)
+			group(UFObjects.LEDGE_ITEMS)
 	);
 
 	// Folders first, then the items that are not in a folder

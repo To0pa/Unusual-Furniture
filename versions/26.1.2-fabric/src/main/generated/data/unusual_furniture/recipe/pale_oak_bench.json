@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": "minecraft:pale_oak_log",
+    "b": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    "a  ",
+    "aba",
+    "a a"
+  ],
+  "result": {
+    "id": "unusual_furniture:pale_oak_bench"
+  }
+}

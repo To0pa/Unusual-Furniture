@@ -14,11 +14,12 @@ import net.to0pa.unusual_furniture.common.block.CeilingLampBlock;
 import net.to0pa.unusual_furniture.common.block.ChairBlock;
 import net.to0pa.unusual_furniture.common.block.ConnectedTableBlock;
 import net.to0pa.unusual_furniture.common.block.DrawerBlock;
+import net.to0pa.unusual_furniture.common.block.LedgeBlock;
 import net.to0pa.unusual_furniture.common.block.OpenRiserStairBlock;
 import net.to0pa.unusual_furniture.common.block.RailingBlock;
-import net.to0pa.unusual_furniture.common.block.ShelfBlock;
 import net.to0pa.unusual_furniture.common.block.StoolBlock;
 import net.to0pa.unusual_furniture.common.block.TableBlock;
+import org.jspecify.annotations.Nullable;
 
 import net.minecraft.world.level.block.Block;
 
@@ -26,14 +27,14 @@ public record WoodSet(
 		Block plank,
 		Block log,
 		Block wood,
-		TableBlock legacy_table,
+		@Nullable TableBlock legacy_table,
 		ConnectedTableBlock table,
 		ChairBlock chair,
 		StoolBlock stool,
 		CeilingLampBlock ceiling_lamp,
 		DrawerBlock drawer,
 		BenchBlock bench,
-		ShelfBlock shelf,
+		LedgeBlock ledge,
 		CarvedPlanksBlock carved_planks,
 		OpenRiserStairBlock open_riser_stairs,
 		RailingBlock railing,
@@ -55,7 +56,7 @@ public record WoodSet(
 				ceiling_lamp,
 				drawer,
 				bench,
-				shelf,
+				ledge,
 				carved_planks,
 				open_riser_stairs,
 				railing,

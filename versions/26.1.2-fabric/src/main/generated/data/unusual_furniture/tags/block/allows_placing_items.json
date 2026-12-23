@@ -8,6 +8,7 @@
     "unusual_furniture:dark_oak_table",
     "unusual_furniture:mangrove_table",
     "unusual_furniture:cherry_table",
+    "unusual_furniture:pale_oak_table",
     "unusual_furniture:bamboo_table",
     "unusual_furniture:crimson_table",
     "unusual_furniture:warped_table",
@@ -24,6 +25,6 @@
     "unusual_furniture:legacy_crimson_table",
     "unusual_furniture:legacy_warped_table",
     "unusual_furniture:coffee_table",
-    "#unusual_furniture:shelf"
+    "#unusual_furniture:ledge"
   ]
 }
