@@ -52,7 +52,7 @@ public final class UFCreativeTabGrouping {
 	}
 
 	/**
-	 * The items of the selected category, with its groups shown as folders.
+	 * The items of the selected category that the filters let through, with its groups shown as folders.
 	 */
 	public static List<ItemStack> buildDisplayItems() {
 		clearState();
@@ -93,7 +93,9 @@ public final class UFCreativeTabGrouping {
 
 	private static void appendEntry(TabEntry entry, List<ItemStack> items) {
 		if (entry instanceof TabEntry.Single single) {
-			items.add(new ItemStack(single.item()));
+			if (UFCreativeFilter.isShown(single.item().asItem())) {
+				items.add(new ItemStack(single.item()));
+			}
 		} else if (entry instanceof TabEntry.Group group) {
 			if (group.subFolders()) {
 				appendNestedGroup(group.group(), items);
@@ -107,7 +109,14 @@ public final class UFCreativeTabGrouping {
 	private static void appendNestedGroup(RegistryGroup<Item> group, List<ItemStack> items) {
 		if (appendFolder(group, items)) {
 			group.entries().keySet().forEach(item -> addMember(item, items));
-			group.children().forEach(child -> appendFlatGroup(child, items));
+			group.children().forEach(child -> {
+				List<Item> shownItems = shownItems(child);
+				if (shownItems.size() == 1) {
+					addMember(shownItems.get(0), items);
+				} else {
+					appendFlatGroup(child, items);
+				}
+			});
 		}
 	}
 
@@ -118,18 +127,28 @@ public final class UFCreativeTabGrouping {
 		}
 	}
 
+	private static List<Item> shownItems(RegistryGroup<Item> group) {
+		return group.flatten().keySet().stream().filter(UFCreativeFilter::isShown).toList();
+	}
+
 	/**
-	 * Adds the icon that opens and closes the group, unless the group has no items.
+	 * Adds the icon that opens and closes the group. A group with a single shown item is not a folder,
+	 * the item is added directly.
 	 *
 	 * @return whether the group is open, so its members follow the icon
 	 */
 	private static boolean appendFolder(RegistryGroup<Item> group, List<ItemStack> items) {
-		Optional<Item> iconItem = group.firstEntry();
-		if (iconItem.isEmpty()) {
+		List<Item> shownItems = shownItems(group);
+		if (shownItems.isEmpty()) {
 			return false;
 		}
-		String groupKey = group.key().orElseGet(() -> BuiltInRegistries.ITEM.getKey(iconItem.get()).getPath());
-		ItemStack icon = new ItemStack(iconItem.get());
+		Item iconItem = shownItems.get(0);
+		ItemStack icon = new ItemStack(iconItem);
+		if (shownItems.size() == 1) {
+			items.add(icon);
+			return false;
+		}
+		String groupKey = group.key().orElseGet(() -> BuiltInRegistries.ITEM.getKey(iconItem).getPath());
 		//? if >=1.20.5 {
 		icon.set(DataComponents.CREATIVE_SLOT_LOCK, Unit.INSTANCE);
 		//?}
@@ -139,6 +158,9 @@ public final class UFCreativeTabGrouping {
 	}
 
 	private static void addMember(Item item, List<ItemStack> items) {
+		if (!UFCreativeFilter.isShown(item)) {
+			return;
+		}
 		ItemStack member = new ItemStack(item);
 		groupMembers.add(member);
 		items.add(member);

@@ -10,6 +10,7 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import dev.kikugie.fletching_table.mixin.MixinEnvironment;
 import net.to0pa.unusual_furniture.UnusualFurniture;
 import net.to0pa.unusual_furniture.client.UFCreativeCategoryTabs;
+import net.to0pa.unusual_furniture.client.UFCreativeFilterPanel;
 import net.to0pa.unusual_furniture.client.UFCreativeTabGrouping;
 import net.to0pa.unusual_furniture.client.UFGuiSprites;
 import org.jspecify.annotations.Nullable;
@@ -82,6 +83,7 @@ abstract class CreativeModeInventoryScreenMixin extends EffectRenderingInventory
 
 	@Inject(method = "selectTab", at = @At("RETURN"))
 	private void unusual_furniture$regroupOnTabSelect(CreativeModeTab tab, CallbackInfo ci) {
+		UFCreativeFilterPanel.closePopup();
 		if (!UFCreativeTabGrouping.isGroupedTab(tab)) {
 			UFCreativeTabGrouping.clearState();
 			return;
@@ -132,6 +134,7 @@ abstract class CreativeModeInventoryScreenMixin extends EffectRenderingInventory
 				UNUSUAL_FURNITURE$SLOT_SPRITE_SIZE, UNUSUAL_FURNITURE$SLOT_SPRITE_SIZE
 		)));
 		UFCreativeCategoryTabs.render(guiGraphics, this.leftPos, this.topPos);
+		UFCreativeFilterPanel.renderStrip(guiGraphics, this.leftPos, this.topPos, mouseX, mouseY);
 	}
 
 	@Inject(method = "render", at = @At("RETURN"))
@@ -148,19 +151,22 @@ abstract class CreativeModeInventoryScreenMixin extends EffectRenderingInventory
 				UNUSUAL_FURNITURE$BADGE_SPRITE_SIZE, UNUSUAL_FURNITURE$BADGE_SPRITE_SIZE
 		)));
 		guiGraphics.pose().popPose();
-		UFCreativeCategoryTabs.renderTooltip(guiGraphics, this.font, this.leftPos, this.topPos, mouseX, mouseY);
+		UFCreativeFilterPanel.renderPopup(guiGraphics, this.font, this.leftPos, this.topPos, mouseX, mouseY);
+		if (!unusual_furniture$isOverFilterPanel(mouseX, mouseY)) {
+			UFCreativeCategoryTabs.renderTooltip(guiGraphics, this.font, this.leftPos, this.topPos, mouseX, mouseY);
+		}
 	}
 
 	@Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
-	private void unusual_furniture$clickCategoryTab(double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> cir) {
-		if (button == 0 && unusual_furniture$handleCategoryTabClick(mouseX, mouseY)) {
+	private void unusual_furniture$clickSidePanels(double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> cir) {
+		if (unusual_furniture$handleFilterPanelClick(mouseX, mouseY, button) || button == 0 && unusual_furniture$handleCategoryTabClick(mouseX, mouseY)) {
 			cir.setReturnValue(true);
 		}
 	}
 
 	@Inject(method = "hasClickedOutside", at = @At("HEAD"), cancellable = true)
-	private void unusual_furniture$categoryTabsAreInside(double mouseX, double mouseY, int guiLeft, int guiTop, int mouseButton, CallbackInfoReturnable<Boolean> cir) {
-		if (unusual_furniture$isOverCategoryTab(mouseX, mouseY)) {
+	private void unusual_furniture$sidePanelsAreInside(double mouseX, double mouseY, int guiLeft, int guiTop, int mouseButton, CallbackInfoReturnable<Boolean> cir) {
+		if (unusual_furniture$isOverFilterPanel(mouseX, mouseY) || unusual_furniture$isOverCategoryTab(mouseX, mouseY)) {
 			this.hasClickedOutside = false;
 			cir.setReturnValue(false);
 		}
@@ -182,6 +188,7 @@ abstract class CreativeModeInventoryScreenMixin extends EffectRenderingInventory
 	//			UNUSUAL_FURNITURE$SLOT_SPRITE_SIZE, UNUSUAL_FURNITURE$SLOT_SPRITE_SIZE
 	//	)));
 	//	UFCreativeCategoryTabs.render(graphics, this.leftPos, this.topPos);
+	//	UFCreativeFilterPanel.renderStrip(graphics, this.leftPos, this.topPos, mouseX, mouseY);
 	//}
 	//
 	//@Inject(method = "extractRenderState", at = @At("RETURN"))
@@ -195,19 +202,22 @@ abstract class CreativeModeInventoryScreenMixin extends EffectRenderingInventory
 	//			this.leftPos + slot.x + 9, this.topPos + slot.y + 9,
 	//			UNUSUAL_FURNITURE$BADGE_SPRITE_SIZE, UNUSUAL_FURNITURE$BADGE_SPRITE_SIZE
 	//	)));
-	//	UFCreativeCategoryTabs.renderTooltip(graphics, this.font, this.leftPos, this.topPos, mouseX, mouseY);
+	//	UFCreativeFilterPanel.renderPopup(graphics, this.font, this.leftPos, this.topPos, mouseX, mouseY);
+	//	if (!unusual_furniture$isOverFilterPanel(mouseX, mouseY)) {
+	//		UFCreativeCategoryTabs.renderTooltip(graphics, this.font, this.leftPos, this.topPos, mouseX, mouseY);
+	//	}
 	//}
 	//
 	//@Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
-	//private void unusual_furniture$clickCategoryTab(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> cir) {
-	//	if (event.button() == 0 && unusual_furniture$handleCategoryTabClick(event.x(), event.y())) {
+	//private void unusual_furniture$clickSidePanels(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> cir) {
+	//	if (unusual_furniture$handleFilterPanelClick(event.x(), event.y(), event.button()) || event.button() == 0 && unusual_furniture$handleCategoryTabClick(event.x(), event.y())) {
 	//		cir.setReturnValue(true);
 	//	}
 	//}
 	//
 	//@Inject(method = "hasClickedOutside", at = @At("HEAD"), cancellable = true)
-	//private void unusual_furniture$categoryTabsAreInside(double mouseX, double mouseY, int guiLeft, int guiTop, CallbackInfoReturnable<Boolean> cir) {
-	//	if (unusual_furniture$isOverCategoryTab(mouseX, mouseY)) {
+	//private void unusual_furniture$sidePanelsAreInside(double mouseX, double mouseY, int guiLeft, int guiTop, CallbackInfoReturnable<Boolean> cir) {
+	//	if (unusual_furniture$isOverFilterPanel(mouseX, mouseY) || unusual_furniture$isOverCategoryTab(mouseX, mouseY)) {
 	//		this.hasClickedOutside = false;
 	//		cir.setReturnValue(false);
 	//	}
@@ -218,6 +228,34 @@ abstract class CreativeModeInventoryScreenMixin extends EffectRenderingInventory
 	//	return UFCreativeTabGrouping.isGroupedTab(selectedTab) ? UFCreativeTabGrouping.selectedCategory().title() : original;
 	//}
 	//?}
+
+	/** The filter popup covers a part of the slots, which must not react to the mouse behind it. */
+	@Override
+	protected boolean isHovering(int x, int y, int width, int height, double mouseX, double mouseY) {
+		return !unusual_furniture$isOverFilterPanel(mouseX, mouseY) && super.isHovering(x, y, width, height, mouseX, mouseY);
+	}
+
+	@Unique
+	private boolean unusual_furniture$isOverFilterPanel(double mouseX, double mouseY) {
+		return UFCreativeTabGrouping.isGroupedTab(selectedTab)
+				&& UFCreativeFilterPanel.isOver(this.leftPos, this.topPos, mouseX, mouseY);
+	}
+
+	/** @return whether the click was on the filter panel, so nothing behind it may react */
+	@Unique
+	private boolean unusual_furniture$handleFilterPanelClick(double mouseX, double mouseY, int button) {
+		if (!UFCreativeTabGrouping.isGroupedTab(selectedTab)) {
+			return false;
+		}
+		if (button != 0) {
+			return unusual_furniture$isOverFilterPanel(mouseX, mouseY);
+		}
+		UFCreativeFilterPanel.ClickResult result = UFCreativeFilterPanel.click(this.leftPos, this.topPos, mouseX, mouseY);
+		if (result == UFCreativeFilterPanel.ClickResult.FILTER_CHANGED) {
+			unusual_furniture$regroupItems();
+		}
+		return result != UFCreativeFilterPanel.ClickResult.OUTSIDE;
+	}
 
 	@Unique
 	private boolean unusual_furniture$isOverCategoryTab(double mouseX, double mouseY) {

@@ -1,18 +1,33 @@
 {
   "variants": {
-    "facing=east": {
+    "facing=east,tucked=false": {
       "model": "unusual_furniture:block/pale_oak_chair",
       "y": 90
     },
-    "facing=north": {
+    "facing=east,tucked=true": {
+      "model": "unusual_furniture:block/pale_oak_chair_tucked",
+      "y": 90
+    },
+    "facing=north,tucked=false": {
       "model": "unusual_furniture:block/pale_oak_chair"
     },
-    "facing=south": {
+    "facing=north,tucked=true": {
+      "model": "unusual_furniture:block/pale_oak_chair_tucked"
+    },
+    "facing=south,tucked=false": {
       "model": "unusual_furniture:block/pale_oak_chair",
       "y": 180
     },
-    "facing=west": {
+    "facing=south,tucked=true": {
+      "model": "unusual_furniture:block/pale_oak_chair_tucked",
+      "y": 180
+    },
+    "facing=west,tucked=false": {
       "model": "unusual_furniture:block/pale_oak_chair",
+      "y": 270
+    },
+    "facing=west,tucked=true": {
+      "model": "unusual_furniture:block/pale_oak_chair_tucked",
       "y": 270
     }
   }

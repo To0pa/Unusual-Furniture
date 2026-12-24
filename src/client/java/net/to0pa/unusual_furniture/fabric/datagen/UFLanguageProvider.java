@@ -97,6 +97,15 @@ public class UFLanguageProvider extends FabricLanguageProvider {
 
 		translationBuilder.add("gui.unusual_furniture.group.expand", "Click to expand");
 		translationBuilder.add("gui.unusual_furniture.group.collapse", "Click to collapse");
+		translationBuilder.add("gui.unusual_furniture.filter.wood", "Woods");
+		translationBuilder.add("gui.unusual_furniture.filter.dye", "Dyes");
+		translationBuilder.add("gui.unusual_furniture.filter.choose", "Click to choose which ones are shown");
+		translationBuilder.add("gui.unusual_furniture.filter.show", "Click to show");
+		translationBuilder.add("gui.unusual_furniture.filter.hide", "Click to hide");
+		UFObjects.WOODS.forEach(wood -> translationBuilder.add(
+				"gui.unusual_furniture.filter.wood." + wood.name(),
+				capitalizeString(wood.name().replace("_", " "))
+		));
 		translationBuilder.add("gui.unusual_furniture.placing.finish", "Click again to finish placing");
 		translationBuilder.add("gui.unusual_furniture.placing.arms", "Scroll to change the number of arms");
 		translationBuilder.add("gui.unusual_furniture.placing.position", "Scroll to change the position");
