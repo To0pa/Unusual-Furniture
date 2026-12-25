@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": {
+      "item": "minecraft:green_wool"
+    },
+    "b": {
+      "tag": "unusual_furniture:pale_oak_planks"
+    }
+  },
+  "pattern": [
+    "a  ",
+    "aaa",
+    "b b"
+  ],
+  "result": {
+    "item": "unusual_furniture:pale_oak_green_sofa"
+  },
+  "show_notification": true
+}

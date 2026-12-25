@@ -147,7 +147,7 @@ public final class UFCreativeTabs {
 	}
 
 	private static void collectGroup(RegistryGroup<Item> group, CreativeModeTab.Output output) {
-		group.entries().keySet().forEach(output::accept);
+		group.entries().keySet().stream().filter(PaleOak::isShown).forEach(output::accept);
 		group.children().forEach(child -> collectGroup(child, output));
 	}
 

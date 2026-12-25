@@ -277,8 +277,11 @@ public final class UFObjects {
 			new WoodDef("mangrove", Blocks.MANGROVE_PLANKS, Blocks.MANGROVE_LOG, Blocks.MANGROVE_WOOD),
 			new WoodDef("cherry", Blocks.CHERRY_PLANKS, Blocks.CHERRY_LOG, Blocks.CHERRY_WOOD),
 			//? if >=1.21.4 {
-			/*new WoodDef("pale_oak", Blocks.PALE_OAK_PLANKS, Blocks.PALE_OAK_LOG, Blocks.PALE_OAK_WOOD),
-			*///?}
+			/*new WoodDef(PaleOak.WOOD_NAME, Blocks.PALE_OAK_PLANKS, Blocks.PALE_OAK_LOG, Blocks.PALE_OAK_WOOD),
+			*///?} else {
+			// Birch stands in for the wood: Vanilla Backport may be missing, or register its blocks after these
+			new WoodDef(PaleOak.WOOD_NAME, Blocks.BIRCH_PLANKS, Blocks.BIRCH_LOG, Blocks.BIRCH_WOOD),
+			//?}
 			new WoodDef("bamboo", Blocks.BAMBOO_PLANKS, Blocks.BAMBOO_BLOCK, Blocks.BAMBOO_BLOCK),
 			new WoodDef("crimson", Blocks.CRIMSON_PLANKS, Blocks.CRIMSON_STEM, Blocks.CRIMSON_HYPHAE),
 			new WoodDef("warped", Blocks.WARPED_PLANKS, Blocks.WARPED_STEM, Blocks.WARPED_HYPHAE)
@@ -331,7 +334,7 @@ public final class UFObjects {
 			String w = wood.name();
 
 			// Pale oak was added after the old tables were replaced
-			@Nullable TableBlock legacyTable = w.equals("pale_oak") ? null : registerLegacyTable("legacy_" + w + "_table", wood.plank(),
+			@Nullable TableBlock legacyTable = w.equals(PaleOak.WOOD_NAME) ? null : registerLegacyTable("legacy_" + w + "_table", wood.plank(),
 					p -> p.strength(1.0F, 10.0F)
 							.noOcclusion()
 							.instrument(NoteBlockInstrument.BASS));
@@ -407,7 +410,7 @@ public final class UFObjects {
 			WOOD_SETS.put(w, set);
 
 			for (Block block : set.stream().toList()) {
-				BLOCK_TO_WOODSET.put(block, set);
+				BLOCK_TO_WOODSET.putIfAbsent(block, set);
 			}
 		}
 

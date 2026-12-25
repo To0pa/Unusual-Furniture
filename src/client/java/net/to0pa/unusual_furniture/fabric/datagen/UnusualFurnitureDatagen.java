@@ -5,6 +5,9 @@ import dev.kikugie.fletching_table.fabric.Entrypoint;
 
 import net.fabricmc.fabric.api.datagen.v1.DataGeneratorEntrypoint;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
+//? if <26.1 {
+import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
+//?}
 
 @Entrypoint("fabric-datagen")
 public class UnusualFurnitureDatagen implements DataGeneratorEntrypoint {
@@ -17,11 +20,12 @@ public class UnusualFurnitureDatagen implements DataGeneratorEntrypoint {
 		pack.addProvider(UFItemTagProvider::new);
 		pack.addProvider(UFEntityTypeTagProvider::new);
 		pack.addProvider(UFLanguageProvider::new);
-		pack.addProvider(UFModelProvider::new);
 		//? if <26.1 {
-		pack.addProvider(UFRecipeProvider::new);
+		pack.addProvider((FabricDataOutput output) -> new PaleOakProvider(new UFModelProvider(output)));
+		pack.addProvider((output, registries) -> new PaleOakProvider(new UFRecipeProvider(output, registries)));
 		//?} else {
-		/*pack.addProvider(UFRecipeProvider.Runner::new);
+		/*pack.addProvider(UFModelProvider::new);
+		pack.addProvider(UFRecipeProvider.Runner::new);
 		*///?}
 	}
 }
