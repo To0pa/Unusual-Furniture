@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": {
+      "tag": "unusual_furniture:pale_oak_slab"
+    },
+    "b": {
+      "item": "minecraft:stick"
+    }
+  },
+  "pattern": [
+    "aa",
+    "aa",
+    "bb"
+  ],
+  "result": {
+    "count": 1,
+    "id": "unusual_furniture:pale_oak_chair"
+  }
+}

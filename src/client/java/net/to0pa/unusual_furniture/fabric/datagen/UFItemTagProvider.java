@@ -1,6 +1,9 @@
 package net.to0pa.unusual_furniture.fabric.datagen;
 
 //? fabric {
+//? if <1.21.4 {
+import java.util.List;
+//?}
 import java.util.concurrent.CompletableFuture;
 
 import net.minecraft.core.HolderLookup;
@@ -14,6 +17,9 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
+//? if <1.21.4 {
+import net.to0pa.unusual_furniture.UnusualFurniture;
+//?}
 import net.to0pa.unusual_furniture.common.reg.UFItemTags;
 
 public class UFItemTagProvider extends FabricTagProvider.ItemTagProvider {
@@ -23,6 +29,10 @@ public class UFItemTagProvider extends FabricTagProvider.ItemTagProvider {
 	private static final TagKey<Item> WATER_BUCKETS_FORGE = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("forge", "buckets/water"));
 	private static final TagKey<Item> MUSHROOMS_COMMON = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "mushrooms"));
 	private static final TagKey<Item> MUSHROOMS_FORGE = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("forge", "mushrooms"));
+	//? if <1.21.4 {
+	/** The pale oak blocks in the recipes. Each gets a tag that is empty without Vanilla Backport, so the recipes still load. */
+	private static final List<String> PALE_OAK_INGREDIENTS = List.of("pale_oak_log", "pale_oak_planks", "pale_oak_slab", "pale_oak_stairs", "stripped_pale_oak_log", "stripped_pale_oak_wood");
+	//?}
 
 	public UFItemTagProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> completableFuture) {
 		super(output, completableFuture, null);
@@ -52,6 +62,13 @@ public class UFItemTagProvider extends FabricTagProvider.ItemTagProvider {
 				.add(Items.KELP)
 				.add(Items.LILY_PAD)
 				.add(Items.SEA_PICKLE);
+
+		//? if <1.21.4 {
+		for (String ingredient : PALE_OAK_INGREDIENTS) {
+			getOrCreateTagBuilder(TagKey.create(Registries.ITEM, UnusualFurniture.id(ingredient)))
+					.addOptional(ResourceLocation.fromNamespaceAndPath("minecraft", ingredient));
+		}
+		//?}
 	}
 }
 //?}

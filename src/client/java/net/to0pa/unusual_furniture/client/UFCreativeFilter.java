@@ -5,6 +5,7 @@ import java.util.Optional;
 import java.util.function.Function;
 
 import net.to0pa.unusual_furniture.common.item.ClothItem;
+import net.to0pa.unusual_furniture.common.reg.PaleOak;
 import net.to0pa.unusual_furniture.common.reg.UFObjects;
 import net.to0pa.unusual_furniture.common.util.DyeSet;
 import net.to0pa.unusual_furniture.common.util.WoodSet;
@@ -23,11 +24,11 @@ import net.minecraft.world.level.block.Block;
  * items without any variant of the filter are always shown.
  */
 public enum UFCreativeFilter {
-	WOOD("wood", UFObjects.WOODS.stream().map(UFCreativeFilter::woodOption).toList(), UFCreativeFilter::woodOf),
+	WOOD("wood", UFObjects.WOODS.stream().map(UFCreativeFilter::woodOption).filter(option -> PaleOak.isShown(option.base().asItem())).toList(), UFCreativeFilter::woodOf),
 	DYE("dye", UFObjects.DYES.stream().map(UFCreativeFilter::dyeOption).toList(), UFCreativeFilter::dyeOf);
 
 	/**
-	 * @param base the block the variants are made of: planks or wool
+	 * @param base the block that tells the variant apart: carved planks or wool
 	 */
 	public record Option(Block base, ItemStack icon, Component name) {}
 
@@ -43,8 +44,11 @@ public enum UFCreativeFilter {
 		this.selected = options;
 	}
 
-	/** Whether every filter lets the item through. */
+	/** Whether the item can be obtained and every filter lets it through. */
 	public static boolean isShown(Item item) {
+		if (!PaleOak.isShown(item)) {
+			return false;
+		}
 		for (UFCreativeFilter filter : values()) {
 			Optional<Block> base = filter.baseGetter.apply(item);
 			if (base.isPresent() && filter.selected.stream().noneMatch(option -> option.base() == base.get())) {
@@ -86,7 +90,8 @@ public enum UFCreativeFilter {
 	}
 
 	private static Option woodOption(UFObjects.WoodDef wood) {
-		return new Option(wood.plank(), new ItemStack(wood.plank()), Component.translatable("gui.unusual_furniture.filter.wood." + wood.name()));
+		Item planks = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("minecraft", wood.name() + "_planks"));
+		return new Option(UFObjects.WOOD_SETS.get(wood.name()).carved_planks(), new ItemStack(planks), Component.translatable("gui.unusual_furniture.filter.wood." + wood.name()));
 	}
 
 	private static Option dyeOption(UFObjects.DyeDef dye) {
@@ -95,7 +100,7 @@ public enum UFCreativeFilter {
 	}
 
 	private static Optional<Block> woodOf(Item item) {
-		return item instanceof BlockItem blockItem ? UFObjects.getWoodSet(blockItem.getBlock()).map(WoodSet::plank) : Optional.empty();
+		return item instanceof BlockItem blockItem ? UFObjects.getWoodSet(blockItem.getBlock()).map(WoodSet::carved_planks) : Optional.empty();
 	}
 
 	private static Optional<Block> dyeOf(Item item) {

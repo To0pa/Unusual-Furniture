@@ -1,4 +1,3 @@
-- Add support for Minecraft 26.1.2 on Fabric and NeoForge
-- Frost and cloth now only come off when sneaking and right-clicking with an empty hand
-- Add pale oak furniture on 26.1.2
-- Rename shelves to ledges, the ones already placed or in inventories are converted
+- Fix sofas next to a corner sofa keeping the armrest between them
+- Add pale oak furniture on 1.20.1 and 1.21.1 when Vanilla Backport is installed
+- Fix chairs not tucking under pale oak tables on 26.1.2

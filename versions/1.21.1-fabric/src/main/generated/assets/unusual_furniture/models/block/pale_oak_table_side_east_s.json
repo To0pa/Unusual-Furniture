@@ -1,0 +1,7 @@
+{
+  "parent": "unusual_furniture:custom/connected_table/side_east_s",
+  "textures": {
+    "0": "unusual_furniture:block/pale_oak_table_connected",
+    "particle": "unusual_furniture:block/carved_pale_oak"
+  }
+}

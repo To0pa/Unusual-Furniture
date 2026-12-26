@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "unusual_furniture:block/pale_oak_clock",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "unusual_furniture:block/pale_oak_clock"
+    },
+    "facing=south": {
+      "model": "unusual_furniture:block/pale_oak_clock",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "unusual_furniture:block/pale_oak_clock",
+      "y": 270
+    }
+  }
+}

@@ -2,6 +2,7 @@ package net.to0pa.unusual_furniture.common.block;
 
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.Optional;
 
 //? if >=1.20.3 {
 import com.mojang.serialization.MapCodec;
@@ -150,13 +151,17 @@ public class SofaBlock extends HorizontalDirectionalBlock implements ISittableBl
 	}
 
 	public ModularSofaProperty getShape(BlockState state, BlockGetter level, BlockPos pos) {
+		return getCornerShape(state, level, pos).orElseGet(() -> getStraightShape(state, level, pos));
+	}
+
+	private Optional<ModularSofaProperty> getCornerShape(BlockState state, BlockGetter level, BlockPos pos) {
 		Direction direction = state.getValue(FACING);
 
 		BlockState backState = level.getBlockState(pos.relative(direction.getOpposite()));
 		if (backState.is(UFBlockTags.SOFA) && backState.getBlock() instanceof SofaBlock) {
 			Direction dir = backState.getValue(FACING);
 			if (dir.getAxis() != direction.getAxis() && canTakeShape(state, level, pos, dir)) {
-				return dir == direction.getCounterClockWise() ? ModularSofaProperty.OUTER_LEFT : ModularSofaProperty.OUTER_RIGHT;
+				return Optional.of(dir == direction.getCounterClockWise() ? ModularSofaProperty.OUTER_LEFT : ModularSofaProperty.OUTER_RIGHT);
 			}
 		}
 
@@ -164,14 +169,16 @@ public class SofaBlock extends HorizontalDirectionalBlock implements ISittableBl
 		if (frontState.is(UFBlockTags.SOFA) && frontState.getBlock() instanceof SofaBlock) {
 			Direction dir = frontState.getValue(FACING);
 			if (dir.getAxis() != direction.getAxis() && canTakeShape(state, level, pos, dir.getOpposite())) {
-				return dir == direction.getCounterClockWise() ? ModularSofaProperty.INNER_LEFT : ModularSofaProperty.INNER_RIGHT;
+				return Optional.of(dir == direction.getCounterClockWise() ? ModularSofaProperty.INNER_LEFT : ModularSofaProperty.INNER_RIGHT);
 			}
 		}
+		return Optional.empty();
+	}
 
-		BlockState leftState = level.getBlockState(pos.relative(direction.getCounterClockWise()));
-		BlockState rightState = level.getBlockState(pos.relative(direction.getClockWise()));
-		boolean connectLeft = leftState.is(UFBlockTags.SOFA) && leftState.hasProperty(FACING) && leftState.getValue(FACING) == direction;
-		boolean connectRight = rightState.is(UFBlockTags.SOFA) && rightState.hasProperty(FACING) && rightState.getValue(FACING) == direction;
+	private ModularSofaProperty getStraightShape(BlockState state, BlockGetter level, BlockPos pos) {
+		Direction direction = state.getValue(FACING);
+		boolean connectLeft = connectsTo(state, level, pos, direction.getCounterClockWise());
+		boolean connectRight = connectsTo(state, level, pos, direction.getClockWise());
 		if (!connectLeft && !connectRight) {
 			return ModularSofaProperty.SINGLE;
 		} else if (!connectLeft) {
@@ -181,6 +188,26 @@ public class SofaBlock extends HorizontalDirectionalBlock implements ISittableBl
 		} else {
 			return ModularSofaProperty.MIDDLE;
 		}
+	}
+
+	private boolean connectsTo(BlockState state, BlockGetter level, BlockPos pos, Direction side) {
+		BlockPos otherPos = pos.relative(side);
+		BlockState other = level.getBlockState(otherPos);
+		if (!other.is(UFBlockTags.SOFA) || !other.hasProperty(FACING)) {
+			return false;
+		}
+		Direction otherDirection = other.getValue(FACING);
+		if (otherDirection == state.getValue(FACING)) {
+			return true;
+		}
+		if (otherDirection.getAxis() != side.getAxis()) {
+			return false;
+		}
+		// An outer corner turns to the sofa behind it, an inner one to the sofa in front of it
+		boolean behindOther = otherDirection == side;
+		return getCornerShape(other, level, otherPos)
+				.filter(corner -> behindOther == (corner == ModularSofaProperty.OUTER_LEFT || corner == ModularSofaProperty.OUTER_RIGHT))
+				.isPresent();
 	}
 
 	@Override

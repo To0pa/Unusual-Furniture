@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": {
+      "tag": "unusual_furniture:pale_oak_stairs"
+    },
+    "b": {
+      "item": "minecraft:stick"
+    }
+  },
+  "pattern": [
+    " ab",
+    "ab "
+  ],
+  "result": {
+    "item": "unusual_furniture:pale_oak_open_riser_stairs"
+  },
+  "show_notification": true
+}

@@ -101,6 +101,7 @@ Block states, block and item models, the `en_us` language file, recipes, loot ta
 - The providers have to compile and give the same data on every version. Check the diff of all the `generated/` folders.
 - Name shared (`c:`) tags explicitly: Fabric API's convention tags have different ids on 1.20.1.
 - Give a recipe saved under a custom name a namespaced id (`UnusualFurniture.id(...).toString()`), or 1.20.1 puts it under `minecraft:`.
+- Pale oak only exists in vanilla since 1.21.4. Before that its furniture is still registered, and Vanilla Backport adds the wood: without it the optional item tags in the recipes are empty, so nothing can be crafted, and `common/reg/PaleOak` leaves the furniture out of the creative tab. Birch stands in for the wood in `UFObjects.WOODS`, and `PaleOakProvider` puts pale oak in the generated models and recipes. A recipe that needs another pale oak block needs a tag for it in `UFItemTagProvider`.
 - NeoForge oxidizes and waxes copper through the data maps in `src/main/resources/data/neoforge/`, which are written by hand.
 
 ### Existing worlds
