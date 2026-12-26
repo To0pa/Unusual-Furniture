@@ -1,7 +1,6 @@
 {
-  "parent": "unusual_furniture:custom/lamp_base_on",
+  "parent": "unusual_furniture:custom/lamp_base",
   "textures": {
-    "1": "unusual_furniture:block/light",
     "2": "unusual_furniture:block/blue_table_lamp",
     "particle": "minecraft:block/blue_wool"
   }

@@ -164,7 +164,6 @@ public class UFModelProvider extends FabricModelProvider {
 					new TextureMapping().put(SLOT_2, TextureMapping.getBlockTexture(block, "_off"))
 							.put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(wool)),
 					new TextureMapping().put(SLOT_2, TextureMapping.getBlockTexture(block))
-							.put(SLOT_1, texture(UnusualFurniture.id("block/light")))
 							.put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(wool)));
 		});
 		UFObjects.LEDGE_BLOCKS.forEachEntry((block, reLo) -> {
@@ -927,9 +926,9 @@ public class UFModelProvider extends FabricModelProvider {
 			SLOT_2, TextureSlot.PARTICLE);
 
 	private static final ModelTemplate LAMP_BASE_ON = new ModelTemplate(
-			Optional.of(UnusualFurniture.id("custom/lamp_base_on")),
+			Optional.of(UnusualFurniture.id("custom/lamp_base")),
 			Optional.of("_base_on"),
-			SLOT_1, SLOT_2, TextureSlot.PARTICLE);
+			SLOT_2, TextureSlot.PARTICLE);
 
 	private static final ModelTemplate LAMP_DOWN = new ModelTemplate(
 			Optional.of(UnusualFurniture.id("custom/lamp_down")),
@@ -947,9 +946,9 @@ public class UFModelProvider extends FabricModelProvider {
 			SLOT_2, TextureSlot.PARTICLE);
 
 	private static final ModelTemplate LAMP_TOP_ON = new ModelTemplate(
-			Optional.of(UnusualFurniture.id("custom/lamp_top_on")),
+			Optional.of(UnusualFurniture.id("custom/lamp_top")),
 			Optional.of("_top_on"),
-			SLOT_1, SLOT_2, TextureSlot.PARTICLE);
+			SLOT_2, TextureSlot.PARTICLE);
 
 	private static final ModelTemplate CAT_PLUSH = new ModelTemplate(
 			Optional.of(UnusualFurniture.id("custom/cat_plush")),
