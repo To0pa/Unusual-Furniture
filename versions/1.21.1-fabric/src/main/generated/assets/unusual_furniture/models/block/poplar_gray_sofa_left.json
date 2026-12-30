@@ -1,0 +1,7 @@
+{
+  "parent": "unusual_furniture:custom/sofa_left",
+  "textures": {
+    "0": "unusual_furniture:block/poplar_gray_sofa",
+    "particle": "minecraft:block/poplar_planks"
+  }
+}

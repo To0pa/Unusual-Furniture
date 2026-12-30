@@ -21,8 +21,8 @@ public class UnusualFurnitureDatagen implements DataGeneratorEntrypoint {
 		pack.addProvider(UFEntityTypeTagProvider::new);
 		pack.addProvider(UFLanguageProvider::new);
 		//? if <26.1 {
-		pack.addProvider((FabricDataOutput output) -> new PaleOakProvider(new UFModelProvider(output)));
-		pack.addProvider((output, registries) -> new PaleOakProvider(new UFRecipeProvider(output, registries)));
+		pack.addProvider((FabricDataOutput output) -> new BackportedWoodProvider(new UFModelProvider(output)));
+		pack.addProvider((output, registries) -> new BackportedWoodProvider(new UFRecipeProvider(output, registries)));
 		//?} else {
 		/*pack.addProvider(UFModelProvider::new);
 		pack.addProvider(UFRecipeProvider.Runner::new);

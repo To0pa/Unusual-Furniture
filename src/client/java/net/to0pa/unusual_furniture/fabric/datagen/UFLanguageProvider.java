@@ -148,6 +148,7 @@ public class UFLanguageProvider extends FabricLanguageProvider {
 				Map.entry("warped_ceiling_lamp", "§7Right-click with a Wrench to toggle redstone mode"),
 				Map.entry("cherry_ceiling_lamp", "§7Right-click with a Wrench to toggle redstone mode"),
 				Map.entry("pale_oak_ceiling_lamp", "§7Right-click with a Wrench to toggle redstone mode"),
+				Map.entry("poplar_ceiling_lamp", "§7Right-click with a Wrench to toggle redstone mode"),
 				Map.entry("copper_ceiling_lamp", "§7Right-click with a Wrench to toggle redstone mode"),
 				Map.entry("toolbox", "§7Right-click to open"),
 				Map.entry("manhole", "§7Right-click to open"),

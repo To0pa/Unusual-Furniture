@@ -5,7 +5,7 @@ import java.util.Optional;
 import java.util.function.Function;
 
 import net.to0pa.unusual_furniture.common.item.ClothItem;
-import net.to0pa.unusual_furniture.common.reg.PaleOak;
+import net.to0pa.unusual_furniture.common.reg.BackportedWoods;
 import net.to0pa.unusual_furniture.common.reg.UFObjects;
 import net.to0pa.unusual_furniture.common.util.DyeSet;
 import net.to0pa.unusual_furniture.common.util.WoodSet;
@@ -24,7 +24,7 @@ import net.minecraft.world.level.block.Block;
  * items without any variant of the filter are always shown.
  */
 public enum UFCreativeFilter {
-	WOOD("wood", UFObjects.WOODS.stream().map(UFCreativeFilter::woodOption).filter(option -> PaleOak.isShown(option.base().asItem())).toList(), UFCreativeFilter::woodOf),
+	WOOD("wood", UFObjects.WOODS.stream().map(UFCreativeFilter::woodOption).filter(option -> BackportedWoods.isShown(option.base().asItem())).toList(), UFCreativeFilter::woodOf),
 	DYE("dye", UFObjects.DYES.stream().map(UFCreativeFilter::dyeOption).toList(), UFCreativeFilter::dyeOf);
 
 	/**
@@ -46,7 +46,7 @@ public enum UFCreativeFilter {
 
 	/** Whether the item can be obtained and every filter lets it through. */
 	public static boolean isShown(Item item) {
-		if (!PaleOak.isShown(item)) {
+		if (!BackportedWoods.isShown(item)) {
 			return false;
 		}
 		for (UFCreativeFilter filter : values()) {

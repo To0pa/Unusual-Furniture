@@ -268,31 +268,22 @@ public final class OverlayRenderer {
 		Vec3 eye = SubLevels.toBlockSpace(pos, cam);
 		PoseStack.Pose pose = poseStack.last();
 		BlockPos.MutableBlockPos neighbor = new BlockPos.MutableBlockPos();
-		float lift = lies() ? CLOTH_LIFT : FROST_LIFT;
-		for (OverlayQuad quad : mesh.quads()) {
+		int coveredSides = coveredSides(level, pos, state, mesh, neighbor);
+		float[][] corners = mesh.corners().get(coveredSides);
+		for (int q = 0; q < corners.length; q++) {
+			OverlayQuad quad = mesh.quads().get(q);
 			Direction cullFace = quad.cullFace();
-			if (cullFace != null) {
-				neighbor.setWithOffset(pos, cullFace);
-				//? if <26.1 {
-				boolean covered = !Block.shouldRenderFace(state, level, pos, cullFace, neighbor);
-				//?} else {
-				/*boolean covered = !Block.shouldRenderFace(state, level.getBlockState(neighbor), cullFace);
-				*///?}
-				if (covered) {
-					continue;
-				}
+			if (cullFace != null && (coveredSides & LiftedCorners.sideBit(cullFace)) != 0) {
+				continue;
 			}
 			float nx = quad.normal()[0];
 			float ny = quad.normal()[1];
 			float nz = quad.normal()[2];
-			float liftX = nx * lift;
-			float liftY = ny * lift;
-			float liftZ = nz * lift;
-			float[] xyz = quad.xyz();
+			float[] xyz = corners[q];
 			if (quad.backCulled()) {
-				double viewX = pos.getX() - eye.x + offset.x + xyz[0] + liftX;
-				double viewY = pos.getY() - eye.y + offset.y + xyz[1] + liftY;
-				double viewZ = pos.getZ() - eye.z + offset.z + xyz[2] + liftZ;
+				double viewX = pos.getX() - eye.x + offset.x + xyz[0];
+				double viewY = pos.getY() - eye.y + offset.y + xyz[1];
+				double viewZ = pos.getZ() - eye.z + offset.z + xyz[2];
 				if (viewX * nx + viewY * ny + viewZ * nz >= 0) {
 					continue;
 				}
@@ -300,18 +291,15 @@ public final class OverlayRenderer {
 			int light = lightFacing(level, pos, quad.face(), neighbor);
 			float[] uv = quad.uv();
 			for (int i = 0; i < 4; i++) {
-				float vx = xyz[i * 3] + liftX;
-				float vy = xyz[i * 3 + 1] + liftY;
-				float vz = xyz[i * 3 + 2] + liftZ;
 				//? if >=1.21 {
-				consumer.addVertex(pose, vx, vy, vz)
+				consumer.addVertex(pose, xyz[i * 3], xyz[i * 3 + 1], xyz[i * 3 + 2])
 						.setColor(-1)
 						.setUv(uv[i * 2], uv[i * 2 + 1])
 						.setOverlay(OverlayTexture.NO_OVERLAY)
 						.setLight(light)
 						.setNormal(pose, nx, ny, nz);
 				//?} else {
-				/*consumer.vertex(pose.pose(), vx, vy, vz)
+				/*consumer.vertex(pose.pose(), xyz[i * 3], xyz[i * 3 + 1], xyz[i * 3 + 2])
 						.color(255, 255, 255, 255)
 						.uv(uv[i * 2], uv[i * 2 + 1])
 						.overlayCoords(OverlayTexture.NO_OVERLAY)
@@ -322,6 +310,29 @@ public final class OverlayRenderer {
 			}
 		}
 		poseStack.popPose();
+	}
+
+	/** The sides of the block hidden by the blocks next to it, as {@link LiftedCorners#sideBit} flags. */
+	private static int coveredSides(ClientLevel level, BlockPos pos, BlockState state, Mesh mesh, BlockPos.MutableBlockPos neighbor) {
+		int checked = 0;
+		int covered = 0;
+		for (OverlayQuad quad : mesh.quads()) {
+			Direction cullFace = quad.cullFace();
+			if (cullFace == null || (checked & LiftedCorners.sideBit(cullFace)) != 0) {
+				continue;
+			}
+			checked |= LiftedCorners.sideBit(cullFace);
+			neighbor.setWithOffset(pos, cullFace);
+			//? if <26.1 {
+			boolean drawn = Block.shouldRenderFace(state, level, pos, cullFace, neighbor);
+			//?} else {
+			/*boolean drawn = Block.shouldRenderFace(state, level.getBlockState(neighbor), cullFace);
+			*///?}
+			if (!drawn) {
+				covered |= LiftedCorners.sideBit(cullFace);
+			}
+		}
+		return covered;
 	}
 
 	private static Vec3 offsetOf(ClientLevel level, BlockPos pos, BlockState state) {
@@ -519,7 +530,7 @@ public final class OverlayRenderer {
 			image.close();
 			throw e;
 		}
-		return new Mesh(model, location, layer.renderType(location), List.copyOf(overlayQuads));
+		return new Mesh(model, location, layer.renderType(location), List.copyOf(overlayQuads), new LiftedCorners(overlayQuads, lies() ? CLOTH_LIFT : FROST_LIFT));
 	}
 
 	private static boolean allDown(List<Face> faces) {
@@ -581,7 +592,8 @@ public final class OverlayRenderer {
 
 	private int overlayColor(Face face, int texX, int texY, float x, float y, float z, List<Face> faces, List<Face> undersides, NativeImage topImg, NativeImage sideImg) {
 		if (face.direction() == Direction.UP) {
-			if (underAnotherPart(x, y, z, undersides)) {
+			// Frost inside another part would come out of its sides as a thin line, since it is lifted
+			if (underAnotherPart(x, y, z, undersides) || insideAnotherPart(x, y, z, faces)) {
 				return 0;
 			}
 			if (lies()) {
@@ -993,6 +1005,45 @@ public final class OverlayRenderer {
 		return false;
 	}
 
+	/**
+	 * Whether another part of the model goes up all around this pixel of a top face, like the upper step of stairs
+	 * around the back of the lower one: looking sideways from just above it, only the backs of that part's sides are
+	 * seen. One side may be missing from the model.
+	 */
+	private static boolean insideAnotherPart(float x, float y, float z, List<Face> faces) {
+		float above = y + INSET_EPSILON;
+		int backs = 0;
+		for (Direction toward : Direction.Plane.HORIZONTAL) {
+			int step = toward.getStepX() + toward.getStepZ();
+			float from = planeOf(toward, x, z);
+			float nearest = Float.MAX_VALUE;
+			boolean back = false;
+			for (Face side : faces) {
+				if (side.direction().getAxis() != toward.getAxis() || above < side.minY() || above > side.maxY() || !side.isInPlane()) {
+					continue;
+				}
+				float along = alongSide(side.direction(), x, z);
+				float distance = (side.plane() - from) * step;
+				if (along < side.minAlong() || along > side.maxAlong() || distance < 0 || distance > nearest + EPSILON) {
+					continue;
+				}
+				boolean sideBack = side.direction() == toward;
+				// Both faces of a flat part: it is seen from the front
+				back = Math.abs(distance - nearest) <= EPSILON ? back && sideBack : sideBack;
+				nearest = Math.min(nearest, distance);
+			}
+			if (nearest == Float.MAX_VALUE) {
+				continue;
+			}
+			// A pixel only partly inside keeps its frost
+			if (!back || nearest < 0.5F / PIXELS - EPSILON) {
+				return false;
+			}
+			backs++;
+		}
+		return backs >= 3;
+	}
+
 	/** Horizontal position across a side face, left to right when looking at it. */
 	private static float alongSide(Direction direction, float x, float z) {
 		return switch (direction) {
@@ -1301,13 +1352,13 @@ public final class OverlayRenderer {
 	 * {@code backCulled}: drawn only from the front, like the block's own faces. Without it, both faces of a
 	 * two-sided cross model (grass, flowers) showed their frost, the back one mirrored through the front one.
 	 */
-	private record OverlayQuad(float[] xyz, float[] uv, Direction face, @Nullable Direction cullFace, float[] normal, boolean backCulled) {
+	record OverlayQuad(float[] xyz, float[] uv, Direction face, @Nullable Direction cullFace, float[] normal, boolean backCulled) {
 	}
 
 	/** The painted overlay of one model variant. Without a render type there is nothing to draw. */
-	public record Mesh(BakedModel model, @Nullable ResourceLocation texture, @Nullable RenderType renderType, List<OverlayQuad> quads) {
+	public record Mesh(BakedModel model, @Nullable ResourceLocation texture, @Nullable RenderType renderType, List<OverlayQuad> quads, LiftedCorners corners) {
 		static Mesh empty(BakedModel model) {
-			return new Mesh(model, null, null, List.of());
+			return new Mesh(model, null, null, List.of(), new LiftedCorners(List.of(), 0));
 		}
 
 		void release() {

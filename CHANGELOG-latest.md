@@ -1,3 +1,5 @@
 - Fix sofas next to a corner sofa keeping the armrest between them
 - Add pale oak furniture on 1.20.1 and 1.21.1 when Vanilla Backport is installed
+- Add poplar furniture on 1.20.1 and 1.21.1 when Vanilla Backport 1.2 or newer is installed
 - Fix chairs not tucking under pale oak tables on 26.1.2
+- Fix thin gaps between the faces of cloths and frost

@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "minecraft:stripped_poplar_log",
+      "required": false
+    }
+  ]
+}

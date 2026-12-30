@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": {
+      "tag": "unusual_furniture:poplar_slab"
+    }
+  },
+  "pattern": [
+    "a",
+    "a",
+    "a"
+  ],
+  "result": {
+    "count": 1,
+    "id": "unusual_furniture:poplar_beam"
+  }
+}

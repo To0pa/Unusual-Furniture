@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": {
+      "tag": "unusual_furniture:poplar_slab"
+    },
+    "b": {
+      "tag": "unusual_furniture:stripped_poplar_log"
+    }
+  },
+  "pattern": [
+    "aa",
+    "bb",
+    "bb"
+  ],
+  "result": {
+    "item": "unusual_furniture:poplar_table"
+  },
+  "show_notification": true
+}

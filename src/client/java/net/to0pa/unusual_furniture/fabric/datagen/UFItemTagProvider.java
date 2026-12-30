@@ -19,6 +19,7 @@ import net.minecraft.world.item.Items;
 
 //? if <1.21.4 {
 import net.to0pa.unusual_furniture.UnusualFurniture;
+import net.to0pa.unusual_furniture.common.reg.BackportedWoods;
 //?}
 import net.to0pa.unusual_furniture.common.reg.UFItemTags;
 
@@ -30,8 +31,8 @@ public class UFItemTagProvider extends FabricTagProvider.ItemTagProvider {
 	private static final TagKey<Item> MUSHROOMS_COMMON = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "mushrooms"));
 	private static final TagKey<Item> MUSHROOMS_FORGE = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("forge", "mushrooms"));
 	//? if <1.21.4 {
-	/** The pale oak blocks in the recipes. Each gets a tag that is empty without Vanilla Backport, so the recipes still load. */
-	private static final List<String> PALE_OAK_INGREDIENTS = List.of("pale_oak_log", "pale_oak_planks", "pale_oak_slab", "pale_oak_stairs", "stripped_pale_oak_log", "stripped_pale_oak_wood");
+	/** The blocks of each backported wood in the recipes, %s being its name. Each gets a tag that is empty without Vanilla Backport, so the recipes still load. */
+	private static final List<String> BACKPORTED_WOOD_INGREDIENTS = List.of("%s_log", "%s_planks", "%s_slab", "%s_stairs", "stripped_%s_log", "stripped_%s_wood");
 	//?}
 
 	public UFItemTagProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> completableFuture) {
@@ -64,9 +65,12 @@ public class UFItemTagProvider extends FabricTagProvider.ItemTagProvider {
 				.add(Items.SEA_PICKLE);
 
 		//? if <1.21.4 {
-		for (String ingredient : PALE_OAK_INGREDIENTS) {
-			getOrCreateTagBuilder(TagKey.create(Registries.ITEM, UnusualFurniture.id(ingredient)))
-					.addOptional(ResourceLocation.fromNamespaceAndPath("minecraft", ingredient));
+		for (String wood : BackportedWoods.NAMES) {
+			for (String ingredient : BACKPORTED_WOOD_INGREDIENTS) {
+				String name = ingredient.formatted(wood);
+				getOrCreateTagBuilder(TagKey.create(Registries.ITEM, UnusualFurniture.id(name)))
+						.addOptional(ResourceLocation.fromNamespaceAndPath("minecraft", name));
+			}
 		}
 		//?}
 	}

@@ -1,0 +1,7 @@
+{
+  "parent": "unusual_furniture:custom/trash_bottom",
+  "textures": {
+    "0": "unusual_furniture:block/poplar_trash",
+    "particle": "minecraft:block/poplar_planks"
+  }
+}

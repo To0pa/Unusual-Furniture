@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_poplar_slab": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#unusual_furniture:poplar_slab"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_stripped_poplar_log": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#unusual_furniture:stripped_poplar_log"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "unusual_furniture:poplar_table"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_stripped_poplar_log",
+      "has_poplar_slab"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "unusual_furniture:poplar_table"
+    ]
+  }
+}

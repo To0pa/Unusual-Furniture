@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "minecraft:poplar_stairs",
+      "required": false
+    }
+  ]
+}

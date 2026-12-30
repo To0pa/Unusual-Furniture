@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "unusual_furniture:block/carved_poplar",
+    "east": "unusual_furniture:block/carved_poplar_top",
+    "north": "unusual_furniture:block/carved_poplar_top",
+    "particle": "unusual_furniture:block/carved_poplar_top",
+    "south": "unusual_furniture:block/carved_poplar_top",
+    "up": "unusual_furniture:block/carved_poplar",
+    "west": "unusual_furniture:block/carved_poplar_top"
+  }
+}
